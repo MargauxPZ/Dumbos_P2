@@ -1,0 +1,184 @@
+using UnityEngine;
+
+namespace WhenElephantsFly
+{
+    /// <summary>
+    /// Wayfinding: a glowing guide bubble floats ahead of the elephant along the route, leaving a light
+    /// trail; it waits and pulses when the elephant strays. A small chevron at the screen edge points to
+    /// it when it is out of view, and a one-line hint appears at the start.
+    /// Progress is tracked locally along the route, so it never jumps to the spiral's neighbouring loop.
+    /// </summary>
+    public class DreamGuide : MonoBehaviour
+    {
+        public DreamRoute route;
+        public Transform elephant;
+        public Camera viewCamera;
+        [Tooltip("How far ahead of the elephant (along the route) the bubble floats, metres.")]
+        public float lead = 18;
+        public float height = 6.2f;   // floats above the elephant's head in the gameplay framing
+        [Tooltip("Beyond this distance from the route the bubble stops and waits, pulsing.")]
+        public float strayDistance = 9;
+        public float moveSmoothTime = .9f;
+        [Header("Hints")]
+        public bool showStartHint = true;
+        public string startHint = "Follow the glowing bubble";
+        public float hintSeconds = 7;
+        public bool showEdgeChevron = true;
+
+        Transform bubble, glow;
+        ParticleSystem trail;
+        Vector3 velocity;
+        float progress, pulse, startTime;
+        Texture2D chevron, dot;
+        GUIStyle hintStyle;   // cached: no per-frame allocations (avoids GC hitches)
+        Vector3? flyTarget;
+        bool hidden;
+
+        public float Progress => progress;
+
+        /// <summary>Finale: fly into the finish ring and vanish (the ring's burst takes over).</summary>
+        public void FlyInto(Vector3 point) { flyTarget = point; }
+
+        /// <summary>After a restart: reappear ahead of the elephant.</summary>
+        public void ShowAgain()
+        {
+            flyTarget = null;
+            hidden = false;
+            if (bubble) bubble.gameObject.SetActive(true);
+            if (trail) trail.Play();
+            SnapNow();
+        }
+
+        void Start()
+        {
+            bubble = transform.Find("Bubble");
+            glow = transform.Find("Bubble/Glow");
+            trail = GetComponentInChildren<ParticleSystem>();
+            if (!viewCamera) viewCamera = Camera.main;
+            progress = route ? route.NearestAlong(elephant.position, 0, 1000) : 0;
+            transform.position = Target(progress + lead);
+            startTime = Time.time;
+            chevron = MakeChevron();
+            dot = MakeDot();
+        }
+
+        Vector3 Target(float s) => route.Evaluate(s, out _) + Vector3.up * height;
+
+        /// <summary>Place the bubble at once (start, teleports, screenshots).</summary>
+        public void SnapNow()
+        {
+            if (!route || !elephant) return;
+            progress = route.NearestAlong(elephant.position, 0, 1000);
+            transform.position = Target(Mathf.Min(progress + lead, route.Length));
+            velocity = Vector3.zero;
+        }
+
+        void Update()
+        {
+            if (!route || !elephant) return;
+            if (flyTarget.HasValue)
+            {
+                transform.position = Vector3.SmoothDamp(transform.position, flyTarget.Value, ref velocity, .45f);
+                if (!hidden && Vector3.Distance(transform.position, flyTarget.Value) < .6f)
+                {
+                    hidden = true;
+                    if (bubble) bubble.gameObject.SetActive(false);
+                    if (trail) trail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                }
+                return;
+            }
+            // Local search around the last progress: the spiral's next loop is ~33 m away and must never win.
+            progress = route.NearestAlong(elephant.position, progress, 22, out float off);   // one local scan per frame
+            bool waiting = off > strayDistance;
+            float goal = Mathf.Min(progress + (waiting ? lead * .5f : lead), route.Length);
+            var target = Target(goal) + Vector3.up * Mathf.Sin(Time.time * 1.3f) * .35f;
+            transform.position = Vector3.SmoothDamp(transform.position, target, ref velocity, moveSmoothTime);
+
+            // Breathing pulse; stronger while waiting for the player to come back.
+            pulse = Mathf.Lerp(pulse, waiting ? 1 : 0, Time.deltaTime * 2);
+            float beat = 1 + Mathf.Sin(Time.time * (waiting ? 5f : 2.2f)) * (waiting ? .12f : .04f);
+            if (bubble) bubble.localScale = Vector3.one * 2.6f * beat;
+            if (glow) glow.localScale = Vector3.one * (3.4f + pulse * 1.6f) * beat;
+            if (glow && viewCamera) glow.rotation = Quaternion.LookRotation(glow.position - viewCamera.transform.position);
+        }
+
+        void OnGUI()
+        {
+            if (!viewCamera) return;
+            float alpha = showStartHint ? Mathf.Clamp01(1 - (Time.time - startTime - (hintSeconds - 1.5f)) / 1.5f) : 0;
+            if (alpha > 0)
+            {
+                if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                hintStyle.fontSize = Mathf.Max(18, Screen.height / 30);
+                var style = hintStyle;
+                var r = new Rect(0, Screen.height * .78f, Screen.width, Screen.height * .08f);
+                GUI.color = new Color(0, 0, 0, .35f * alpha);
+                GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), startHint, style);
+                GUI.color = new Color(1, 1, 1, alpha);
+                GUI.Label(r, startHint, style);
+                GUI.color = Color.white;
+            }
+            if (!showEdgeChevron || flyTarget.HasValue) return;
+            var rect = viewCamera.pixelRect;   // the DigiPhant panel can shrink the game view
+            var vp = viewCamera.WorldToViewportPoint(transform.position);
+            bool visible = vp.z > 0 && vp.x > .04f && vp.x < .96f && vp.y > .06f && vp.y < .94f;
+            if (visible) return;
+            // Direction to the bubble on screen (behind the camera: mirror so the arrow still points the right way).
+            var dir = new Vector2(vp.x - .5f, vp.y - .5f);
+            if (vp.z < 0) dir = -dir;
+            if (dir.sqrMagnitude < 1e-4f) dir = Vector2.down;
+            dir.Normalize();
+            float edgeX = rect.x + rect.width * (.5f + dir.x * .44f), edgeY = Screen.height - (rect.y + rect.height * (.5f + dir.y * .42f));
+            float size = Mathf.Max(36, Screen.height / 18f);
+            float angle = Mathf.Atan2(-dir.y, dir.x) * Mathf.Rad2Deg;
+            var m = GUI.matrix;
+            GUI.color = new Color(1, 1, 1, .85f);
+            GUI.DrawTexture(new Rect(edgeX - size * .7f, edgeY - size * .7f, size * 1.4f, size * 1.4f), dot);
+            GUIUtility.RotateAroundPivot(angle, new Vector2(edgeX, edgeY));
+            GUI.DrawTexture(new Rect(edgeX - size * .5f, edgeY - size * .5f, size, size), chevron);
+            GUI.matrix = m;
+            GUI.color = Color.white;
+        }
+
+        /// <summary>Rounded chevron pointing right, white with a soft edge (drawn rotated on screen).</summary>
+        static Texture2D MakeChevron()
+        {
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = x / (n - 1f) * 2 - 1, v = y / (n - 1f) * 2 - 1;
+                // Distance to a ">" made of two thick rounded strokes.
+                float d1 = Segment(u, v, -.35f, .55f, .35f, 0), d2 = Segment(u, v, -.35f, -.55f, .35f, 0);
+                float a = Mathf.Clamp01((.17f - Mathf.Min(d1, d2)) / .05f);
+                t.SetPixel(x, y, new Color(1, 1, 1, a));
+            }
+            t.Apply();
+            return t;
+        }
+
+        static Texture2D MakeDot()
+        {
+            const int n = 64;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float d = new Vector2(x / (n - 1f) * 2 - 1, y / (n - 1f) * 2 - 1).magnitude;
+                float a = Mathf.Clamp01((.95f - d) / .08f) * .45f;
+                t.SetPixel(x, y, new Color(.30f, .22f, .85f, a));
+            }
+            t.Apply();
+            return t;
+        }
+
+        static float Segment(float px, float py, float ax, float ay, float bx, float by)
+        {
+            var p = new Vector2(px, py); var a = new Vector2(ax, ay); var b = new Vector2(bx, by);
+            var ab = b - a;
+            float h = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - a - ab * h).magnitude;
+        }
+    }
+}

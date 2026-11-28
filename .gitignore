@@ -1,0 +1,46 @@
+# Unity: regenerated on each machine
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Builds and local captures (share chosen builds/videos separately)
+/[Bb]uilds/
+/[Cc]aptures/
+
+# IDE and generated project files
+.vscode/
+.idea/
+.vs/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Course starter: clone it separately (see DIGIPHANT_SETUP.md)
+/DigiPhantStarter/
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
+sysinfo.txt
+crashlytics-build.properties

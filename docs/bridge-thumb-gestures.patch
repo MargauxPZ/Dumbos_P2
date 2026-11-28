@@ -1,0 +1,59 @@
+--- a/bridge.py
++++ b/bridge.py
+@@ -143,6 +143,15 @@
+     import mediapipe as mp
+     from mediapipe.tasks import python
+     from mediapipe.tasks.python import vision
++    # TrialTeam addition: thumb gestures (MediaPipe Gesture Recognizer), sent on port + 3.
++    thumbs, thumb_state, thumb_hands = None, None, []
++    try:
++        import dream_gestures
++        if dream_gestures.MODEL.exists():
++            thumbs = dream_gestures.ThumbControl(vision, python)
++            print('Thumb gestures on (MediaPipe Gesture Recognizer).')
++    except Exception as error:
++        print(f'Thumb gestures unavailable: {error}')
+ 
+     options = vision.PoseLandmarkerOptions(
+         base_options=python.BaseOptions(model_asset_path=str(args.model)),
+@@ -202,7 +211,8 @@
+                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                 timestamp = max(previous_timestamp + 1, time.monotonic_ns() // 1_000_000)
+                 previous_timestamp = timestamp
+-                result = detector.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), timestamp)
++                mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
++                result = detector.detect_for_video(mp_image, timestamp)
+                 observations = []
+                 for landmarks in result.pose_landmarks:
+                     center, values, confidence = extract_features(landmarks, args.upper_body_only)
+@@ -212,6 +222,11 @@
+                 packet = {'version': 1, 'performerCount': args.people, 'upperBodyOnly': args.upper_body_only, 'people': [dict(slot=slot, values=observations[i][1], confidence=observations[i][2])
+                                                  for slot, i in assignments.items()]}
+                 sender.sendto(json.dumps(packet, allow_nan=False).encode(), ('127.0.0.1', args.port))
++                if thumbs is not None:
++                    p1 = next((observations[i][3] for slot, i in assignments.items() if slot == 1), None)
++                    wrists = [(p1[k].x, p1[k].y) for k in (15, 16)] if p1 is not None else None
++                    thumb_state, thumb_hands = thumbs.update(mp_image, timestamp, wrists)
++                    sender.sendto(thumbs.packet(), ('127.0.0.1', args.port + 3))
+                 h, w = frame.shape[:2]
+                 # Draw every detection, even while waiting for the full group or
+                 # rejecting an ambiguous identity. Only assigned bodies drive Unity.
+@@ -247,6 +262,8 @@
+                 if tracker.positions is None:
+                     message = f'Waiting for {args.people} visible people' if args.no_window else f'Stand side by side: waiting for {args.people} visible people | Q: quit'
+                 cv2.putText(frame, message, (12, 26), cv2.FONT_HERSHEY_SIMPLEX, .55, (255, 255, 255), 2)
++                if thumbs is not None and thumb_state is not None:
++                    dream_gestures.draw(frame, cv2, thumb_hands, thumb_state)
+                 now = time.monotonic()
+                 if now - last_preview >= .1:
+                     jpeg = encode_preview(frame, cv2)
+@@ -267,6 +284,9 @@
+                     tracker.reset()
+     finally:
+         sender.sendto(b'{"version":1,"people":[]}', ('127.0.0.1', args.port))
++        if thumbs is not None:
++            sender.sendto(b'{"version":1,"travel":0,"turn":0,"gesture":"none","hands":0}', ('127.0.0.1', args.port + 3))
++            thumbs.close()
+         sender.close()
+         camera.release()
+         cv2.destroyAllWindows()

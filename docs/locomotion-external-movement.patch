@@ -1,0 +1,26 @@
+--- a/DigiPhantLocomotion.cs
++++ b/DigiPhantLocomotion.cs
+@@ -60,6 +60,12 @@
+         [Min(0)] public float stageRadius = 15;
+         [Range(-1, 1)] public float testForward;
+         [Range(-1, 1)] public float testSteering;
++        /// <summary>
++        /// Optional replacement for the camera-mode travel/steering drivers (TrialTeam addition for thumb
++        /// gestures). Returns (forward, turn) in -1..1, or null to use the normal pose mappings.
++        /// Unused (null) by default, so scenes without it behave exactly as before.
++        /// </summary>
++        public Func<Vector2?> externalMovement;
+         public string CurrentAction { get; private set; } = "Idle";
+         public float CurrentSpeed { get; private set; }
+         public bool AnimationActive => graph.IsValid();
+@@ -154,7 +160,9 @@
+             dt = Mathf.Clamp(dt, 0, .1f);
+             float desiredForward = testForward, desiredTurn = testSteering;
+             bool valid = true;
+-            if (controller.inputMode == InputMode.Camera)
++            var external = controller.inputMode == InputMode.Camera ? externalMovement?.Invoke() : null;
++            if (external.HasValue) { desiredForward = external.Value.x; desiredTurn = external.Value.y; }
++            else if (controller.inputMode == InputMode.Camera)
+             {
+                 bool moving = forward.TryRead(controller, now, out desiredForward);
+                 bool turning = steering.TryRead(controller, now, out desiredTurn);
