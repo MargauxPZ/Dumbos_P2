@@ -1,7 +1,7 @@
 # When Elephants Fly: dream world
 
 A continuous surreal environment for the DigiPhant elephant, built from the team's six reference images
-(`docs/references/`). Design: `docs/superpowers/specs/2026-11-25-dream-world-design.md`.
+(`docs/references/`). Design: `docs/design/2026-11-25-dream-world-design.md`.
 
 **Status:** regions 01 (inflatable landscape), 02 (gummy meadow), 03 (Paris street with the impossible donut),
 04 (fried-egg sunset over the ocean), 05 (powdered-sugar mountain with the giant hands) and 06 (beignet hot-air
@@ -57,7 +57,7 @@ Other menu items:
 | Checker hills | Cube-sphere "quilted pillow" meshes with procedural quilted checker textures and normal maps | Checks curve over the surface like welded panels, with no pinching at the poles. |
 | Bubbles and glass | Custom `Iridescent Glass` shader: thin-film interference, Fresnel reflection from the probe, sharp highlight, optional cheap refraction | Soap-bubble iridescence that URP doesn't provide, at a low cost per pixel. |
 | Ambient occlusion | Copied renderers with SSAO radius 1.2–1.6 m (template: 0.3 m), high-quality blur | Contact shading at this world's scale, without grain. |
-| Thumb steering | The bridge runs MediaPipe's **Gesture Recognizer** beside the Pose Landmarker and sends P1's thumb command on port 5058 (`DigiPhantStarter/Tracking/dream_gestures.py`). `DreamThumbControl` feeds it to locomotion through a small optional hook (`externalMovement`). | Thumbs replace raised-hand travel and shoulder steering, as the team asked. Without the gesture model, pose controls take over again. Patches: `docs/bridge-thumb-gestures.patch`, `docs/locomotion-external-movement.patch`. |
+| Thumb steering | The bridge runs MediaPipe's **Gesture Recognizer** beside the Pose Landmarker and sends P1's thumb command on port 5058 (`DigiPhantStarter/Tracking/dream_gestures.py`). `DreamThumbControl` feeds it to locomotion through a small optional hook (`externalMovement`). | Thumbs replace raised-hand travel and shoulder steering, as the team asked. Without the gesture model, pose controls take over again. Patches: `Tracking/bridge.patch`, `docs/locomotion-external-movement.patch`. |
 | Gummy candy | Custom `Gummy` shader: faked translucency (light edges, deep cores), backlight transmission, wrapped diffuse, world-scaled sugar grains with sparkles | Gel-like candy without transparency sorting or subsurface cost. |
 | Organic shapes | `DreamSdf`: signed-distance modelling with surface-nets extraction for gummy bears (with faces) and sugar roses | Soft silhouettes that primitives can't give. |
 | Lagoon reflections | The floor is cut away under the lagoon; a `Sky Mirror` surface far below mirrors the sky, and mirrored copies of the candies stand under the rippling, refracting water | Sharp, wobbling reflections like reference 02 without rendering the scene twice. Copies are shaded as the real object is lit (`_Mirrored`). |

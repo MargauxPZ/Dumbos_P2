@@ -80,7 +80,7 @@ DigiPhantStarter/Tracking/.venv/bin/python DigiPhantStarter/Tracking/bridge.py -
 - Scene: `Assets/WhenElephantsFly/Scenes/WhenElephantsFly.unity`. It is generated from the untouched reference
   scene by **DigiPhant > When Elephants Fly > Rebuild World**, so hand edits are lost on rebuild.
 - Details and technical decisions: `Assets/WhenElephantsFly/README.md`. Design:
-  `docs/superpowers/specs/2026-11-25-dream-world-design.md`. References: `docs/references/`.
+  `docs/design/2026-11-25-dream-world-design.md`. References: `docs/references/`.
 - Built so far: shared systems (camera, spatial lighting, bounds, route, render settings, panel toggle),
   region 01 (inflatable landscape), region 02 (gummy meadow), region 03 (Paris street and the impossible donut),
   region 04 (fried-egg sunset over the ocean), region 05 (sugar mountain with the giant hands and sieve), thumb steering,
@@ -109,7 +109,7 @@ DigiPhantStarter/Tracking/.venv/bin/python DigiPhantStarter/Tracking/bridge.py -
 
 - Requested by the team: thumbs replace raised-hand travel and shoulder-tilt steering in the dream scene.
 - Bridge: `DigiPhantStarter/Tracking/dream_gestures.py` (new) plus about 15 added lines in `bridge.py`
-  (`docs/bridge-thumb-gestures.patch`). It runs MediaPipe's Gesture Recognizer (`gesture_recognizer.task`, Apache 2.0)
+  (`Tracking/bridge.patch`). It runs MediaPipe's Gesture Recognizer (`gesture_recognizer.task`, Apache 2.0)
   on the same frames and sends P1's thumb command to UDP port 5058. The pose protocol on 5055 is unchanged.
   Tests: `test_dream_gestures.py`, plus the original 11 tests (19 in total, all passing).
 - Unity: `DigiPhantLocomotion` gained an optional `externalMovement` hook (`docs/locomotion-external-movement.patch`);

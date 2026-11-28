@@ -1,6 +1,8 @@
---- a/bridge.py
-+++ b/bridge.py
-@@ -143,6 +143,15 @@
+diff --git a/Tracking/bridge.py b/Tracking/bridge.py
+index f55589c..3408134 100644
+--- a/Tracking/bridge.py
++++ b/Tracking/bridge.py
+@@ -143,6 +143,15 @@ def main():
      import mediapipe as mp
      from mediapipe.tasks import python
      from mediapipe.tasks.python import vision
@@ -16,7 +18,7 @@
  
      options = vision.PoseLandmarkerOptions(
          base_options=python.BaseOptions(model_asset_path=str(args.model)),
-@@ -202,7 +211,8 @@
+@@ -202,16 +211,30 @@ def main():
                  rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                  timestamp = max(previous_timestamp + 1, time.monotonic_ns() // 1_000_000)
                  previous_timestamp = timestamp
@@ -24,9 +26,15 @@
 +                mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 +                result = detector.detect_for_video(mp_image, timestamp)
                  observations = []
-                 for landmarks in result.pose_landmarks:
+-                for landmarks in result.pose_landmarks:
++                worlds = {}   # id(image landmarks) -> metric world landmarks (flight)
++                for index, landmarks in enumerate(result.pose_landmarks):
                      center, values, confidence = extract_features(landmarks, args.upper_body_only)
-@@ -212,6 +222,11 @@
+                     if confidence[4] >= .5:
+                         observations.append((center, values, confidence, landmarks))
++                        if result.pose_world_landmarks and index < len(result.pose_world_landmarks):
++                            worlds[id(landmarks)] = result.pose_world_landmarks[index]
+                 assignments = tracker.assign([o[0] for o in observations])
                  packet = {'version': 1, 'performerCount': args.people, 'upperBodyOnly': args.upper_body_only, 'people': [dict(slot=slot, values=observations[i][1], confidence=observations[i][2])
                                                   for slot, i in assignments.items()]}
                  sender.sendto(json.dumps(packet, allow_nan=False).encode(), ('127.0.0.1', args.port))
@@ -35,10 +43,15 @@
 +                    wrists = [(p1[k].x, p1[k].y) for k in (15, 16)] if p1 is not None else None
 +                    thumb_state, thumb_hands = thumbs.update(mp_image, timestamp, wrists)
 +                    sender.sendto(thumbs.packet(), ('127.0.0.1', args.port + 3))
++                    # Flight: P1's arm, shoulder and hip landmarks plus open palms (base port + 4).
++                    fh, fw = frame.shape[:2]
++                    sender.sendto(dream_gestures.flight_packet(p1, worlds.get(id(p1)) if p1 is not None else None,
++                                                               thumbs.open_palms, fw / max(fh, 1), timestamp),
++                                  ('127.0.0.1', args.port + 4))
                  h, w = frame.shape[:2]
                  # Draw every detection, even while waiting for the full group or
                  # rejecting an ambiguous identity. Only assigned bodies drive Unity.
-@@ -247,6 +262,8 @@
+@@ -247,6 +270,8 @@ def main():
                  if tracker.positions is None:
                      message = f'Waiting for {args.people} visible people' if args.no_window else f'Stand side by side: waiting for {args.people} visible people | Q: quit'
                  cv2.putText(frame, message, (12, 26), cv2.FONT_HERSHEY_SIMPLEX, .55, (255, 255, 255), 2)
@@ -47,7 +60,7 @@
                  now = time.monotonic()
                  if now - last_preview >= .1:
                      jpeg = encode_preview(frame, cv2)
-@@ -267,6 +284,9 @@
+@@ -267,6 +292,9 @@ def main():
                      tracker.reset()
      finally:
          sender.sendto(b'{"version":1,"people":[]}', ('127.0.0.1', args.port))
