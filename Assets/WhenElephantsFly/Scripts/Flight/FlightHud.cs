@@ -192,9 +192,9 @@ namespace WhenElephantsFly.Flight
         {
             var r = new Rect(w / 2 - 280, h - 210, 560, 150);
             GUI.DrawTexture(r, panel);
-            GUI.Label(new Rect(r.x + 20, r.y + 12, r.width - 40, 30), $"Teach your elephant to fly  ·  {step + 1} / {Steps.Length}", title);
+            GUI.Label(new Rect(r.x + 20, r.y + 12, r.width - 40, 30), $"Teach your elephant to fly  //  {step + 1} / {Steps.Length}", title);
             GUI.Label(new Rect(r.x + 20, r.y + 48, r.width - 40, 52), Steps[step], body);
-            string hint = "Enter: skip step   ·   Esc: leave tutorial";
+            string hint = "Enter: skip step   //   Esc: leave tutorial";
             var v = hub ? hub.voice : null;
             if (step >= 5 && step <= 7)
             {
@@ -204,7 +204,7 @@ namespace WhenElephantsFly.Flight
                         : (step == 5 && v.LastCaptureResult.StartsWith("noise") ? "Thanks. Now hum, no need to be loud." : "Start humming when you are ready.");
                 else hint = "No microphone: hold ↓ (low), N (middle) or ↑ (high).   " + hint;
             }
-            if (step == 0 && !(hub && hub.body && hub.body.Fresh)) hint = "Waiting for the camera…  (keyboard: press Space to continue)   ·   " + hint;
+            if (step == 0 && !(hub && hub.body && hub.body.Fresh)) hint = "Waiting for the camera…  (keyboard: press Space to continue)   //   " + hint;
             if (step == 0 && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Next();
             GUI.Label(new Rect(r.x + 20, r.y + 108, r.width - 40, 30), hint, small);
         }
@@ -252,10 +252,10 @@ namespace WhenElephantsFly.Flight
             GUI.color = ok ? new Color(.4f, .8f, .5f) : new Color(.95f, .65f, .3f);
             GUI.DrawTexture(new Rect(r.x + 14, r.y + 83, 9, 9), white);
             GUI.color = Color.white;
-            GUI.Label(new Rect(r.x + 28, r.y + 76, 200, 18), $"body: {bodySrc} · voice: {voiceSrc}", small);
+            GUI.Label(new Rect(r.x + 28, r.y + 76, 200, 18), $"body: {bodySrc} // voice: {voiceSrc}", small);
             if (!string.IsNullOrEmpty(i.gesture) && i.gesture != "none" && i.gesture != "standing")
                 GUI.Label(new Rect(r.x + 12, r.y + 98, 210, 18), i.gesture, small);
-            GUI.Label(new Rect(r.x + 12, r.y + 112, 210, 18), recorder && recorder.Recording ? "● recording (F5)" : "F1 tutorial · H hide", small);
+            GUI.Label(new Rect(r.x + 12, r.y + 112, 210, 18), recorder && recorder.Recording ? "● recording (F5)" : "F1 tutorial // H hide", small);
         }
 
         void Bar(Rect r, float value, Color c)

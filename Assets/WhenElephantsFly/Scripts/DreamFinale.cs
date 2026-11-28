@@ -87,7 +87,7 @@ namespace WhenElephantsFly
             }
             titleStyle.fontSize = Mathf.Max(24, Screen.height / 18);
             subStyle.fontSize = Mathf.Max(15, Screen.height / 42);
-            string time = journeyTime > 0 ? $"Journey {Mathf.FloorToInt(journeyTime / 60)}:{Mathf.FloorToInt(journeyTime % 60):00}   ·   " : "";
+            string time = journeyTime > 0 ? $"Journey {Mathf.FloorToInt(journeyTime / 60)}:{Mathf.FloorToInt(journeyTime % 60):00}   //   " : "";
             string restart = restartAfter > 0 ? $"R to start again (or wait {Mathf.CeilToInt(Mathf.Max(0, restartAfter - t))} s)" : "R to start again";
             var titleRect = new Rect(Screen.width * .1f, Screen.height * .28f, Screen.width * .8f, Screen.height * .14f);
             var subRect = new Rect(Screen.width * .1f, Screen.height * .41f, Screen.width * .8f, Screen.height * .1f);
