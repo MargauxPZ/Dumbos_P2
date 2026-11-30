@@ -158,12 +158,12 @@ namespace WhenElephantsFly.Flight
         void Styles()
         {
             if (title != null) return;
-            panel = Solid(new Color(1f, .97f, .99f, .82f));
+            panel = Solid(new Color(1f, 1f, 1f, .82f));
             white = Solid(Color.white);
-            title = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, wordWrap = true, normal = { textColor = new Color(.32f, .2f, .45f) } };
-            body = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true, normal = { textColor = new Color(.25f, .2f, .35f) } };
-            small = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, normal = { textColor = new Color(.35f, .3f, .45f) } };
-            chip = new GUIStyle(GUI.skin.box) { fontSize = 16, alignment = TextAnchor.MiddleCenter, normal = { background = panel, textColor = new Color(.3f, .2f, .45f) }, padding = new RectOffset(14, 14, 8, 8) };
+            title = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, wordWrap = true, normal = { textColor = new Color(.08f, .12f, .26f) } };
+            body = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true, normal = { textColor = new Color(.10f, .14f, .26f) } };
+            small = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, normal = { textColor = new Color(.28f, .34f, .48f) } };
+            chip = new GUIStyle(GUI.skin.box) { fontSize = 16, alignment = TextAnchor.MiddleCenter, normal = { background = panel, textColor = new Color(.08f, .12f, .26f) }, padding = new RectOffset(14, 14, 8, 8) };
         }
 
         static Texture2D Solid(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); t.hideFlags = HideFlags.HideAndDontSave; return t; }
@@ -182,7 +182,7 @@ namespace WhenElephantsFly.Flight
             if (Time.unscaledTime < toastUntil)
             {
                 var size = chip.CalcSize(new GUIContent(toast));
-                GUI.Box(new Rect((w - size.x) / 2, 24, size.x, size.y), toast, chip);
+                GUI.Box(new Rect((w - size.x) / 2, Game.GameDirector.Active ? 78 : 24, size.x, size.y), toast, chip);   // below the game counter
             }
             if (showDetails) DrawDetails(w);
             GUI.matrix = m;
@@ -228,7 +228,7 @@ namespace WhenElephantsFly.Flight
             GUI.Label(new Rect(r.x + 12, r.y + 8, 210, 24), state, title.fontSize == 22 ? new GUIStyle(title) { fontSize = 17 } : title);
             // Flap effort.
             GUI.Label(new Rect(r.x + 12, r.y + 36, 60, 18), "flap", small);
-            Bar(new Rect(r.x + 52, r.y + 41, 120, 8), i.flap, new Color(.98f, .55f, .75f));
+            Bar(new Rect(r.x + 52, r.y + 41, 120, 8), i.flap, new Color(1f, .45f, .05f));
             // Voice pitch on the player's own scale: low | neutral band | high.
             GUI.Label(new Rect(r.x + 12, r.y + 56, 60, 18), "voice", small);
             var strip = new Rect(r.x + 52, r.y + 61, 120, 8);

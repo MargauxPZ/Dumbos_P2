@@ -32,8 +32,8 @@ Material:
     - _Opacity: 0.92
     - _RimPower: 1.2
     m_Colors:
-    - _Body: {r: 0.7, g: 0.64, b: 0.74, a: 1}
+    - _Body: {r: 0.7, g: 0.76, b: 0.86, a: 1}
     - _Glow: {r: 1, g: 0.8, b: 0.55, a: 1}
-    - _Rim: {r: 1, g: 0.86, b: 0.72, a: 1}
+    - _Rim: {r: 1, g: 0.98, b: 0.94, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

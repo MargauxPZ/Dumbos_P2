@@ -172,7 +172,11 @@ namespace WhenElephantsFly.EditorTools
             BuildWayfinding(systems, route, travel, mainCam);
             BuildFinale(systems, route, locomotion, views);
             if (!mainCam.GetComponent<AudioListener>() && !Object.FindAnyObjectByType<AudioListener>()) mainCam.gameObject.AddComponent<AudioListener>();
-            if (earWings) FlightSetup.Build(systems, locomotion, travel, mainCam, earWings, bounds);
+            if (earWings)
+            {
+                var flight = FlightSetup.Build(systems, locomotion, travel, mainCam, earWings, bounds);
+                GameSetup.Build(systems, flight);
+            }
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -225,19 +229,23 @@ namespace WhenElephantsFly.EditorTools
             sunColor = new Color(1f, .97f, .94f),
             sunIntensity = 2.1f,
             shadowStrength = .7f,
-            ambientSky = new Color(.78f, .80f, 1.15f),
-            ambientEquator = new Color(.88f, .66f, 1.05f),   // pink-violet bounce, like the reference's colour spill
-            ambientGround = new Color(.30f, .26f, .72f),
-            skyTop = new Color(.04f, .10f, .82f),
-            skyHorizon = new Color(.22f, .32f, .98f),
-            skyBottom = new Color(.12f, .16f, .75f),
-            skyGlow = new Color(.85f, .62f, 1f),
-            skyGlowStrength = .5f,
-            fogColor = new Color(.28f, .36f, .98f),
-            fogDensity = .0026f,
+            // Electric blue sky and clean, neutral bounce light: the saturated objects carry the colour
+            // (the earlier pink-violet spill made everything read as lavender).
+            ambientSky = new Color(.80f, .88f, 1.08f),
+            ambientEquator = new Color(.90f, .92f, .95f),
+            ambientGround = new Color(.34f, .40f, .58f),
+            skyTop = new Color(.02f, .18f, .86f),
+            skyHorizon = new Color(.40f, .64f, 1f),
+            skyBottom = new Color(.20f, .34f, .80f),
+            skyGlow = new Color(1f, .96f, .88f),
+            skyGlowStrength = .45f,
+            fogColor = new Color(.50f, .66f, .98f),
+            fogDensity = .0022f,
+            cloudBlend = .55f,      // real white clouds over the electric blue (no lavender haze)
+            cloudExposure = 1f,
             exposure = .2f,
-            saturation = 8,
-            contrast = 6,
+            saturation = 10,
+            contrast = 14,
             colorFilter = Color.white,
             reflectionIntensity = 1.25f,
         };
@@ -520,7 +528,7 @@ namespace WhenElephantsFly.EditorTools
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.8f, 2.8f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(.05f, .3f);
             main.startSize = new ParticleSystem.MinMaxCurve(.12f, .34f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, .85f, .55f), new Color(1f, .62f, .80f));
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, .85f, .55f), new Color(.55f, .9f, 1f));   // gold to ice blue
             main.maxParticles = 60;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.gravityModifier = -.02f;
@@ -551,7 +559,7 @@ namespace WhenElephantsFly.EditorTools
             var glowPath = Material(mats + "/Light Current.mat", Shader.Find("WhenElephantsFly/Path Glow"));
             glowPath.SetVector("_Fade", new Vector4(0, (route.Length - GummyRegion.Start + 8) / width, 2.5f, 0));
             glowPath.SetColor("_ColorA", new Color(1f, .78f, .38f));    // warm gold against the cool water
-            glowPath.SetColor("_ColorB", new Color(1f, .55f, .62f));
+            glowPath.SetColor("_ColorB", new Color(.25f, .88f, 1f));   // gold to turquoise (no pink wash on the path)
             glowPath.SetFloat("_Base", .38f);
             glowPath.SetFloat("_PulseStrength", 1.1f);
             cr.sharedMaterial = glowPath;

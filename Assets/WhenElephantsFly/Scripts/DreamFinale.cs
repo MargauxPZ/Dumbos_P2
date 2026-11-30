@@ -42,6 +42,8 @@ namespace WhenElephantsFly
             }
             var elephant = Elephant;
             if (!elephant) return;
+            // The game has its own levels and finale: the walking circuit's ending stays decoration.
+            if (Game.GameDirector.Active && Game.GameDirector.Active.isActiveAndEnabled) return;
             if (journeyStart < 0 && locomotion.CurrentSpeed != 0) journeyStart = Time.time;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (finished)

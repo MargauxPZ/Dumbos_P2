@@ -100,7 +100,7 @@ namespace WhenElephantsFly.EditorTools
         {
             var path = $"{Folder}/{name}_Albedo.png";
             var tex = new Texture2D(width, height, TextureFormat.RGBA32, true);
-            var stops = new[] { new Color(.12f, .28f, .98f), new Color(.30f, .74f, 1f), new Color(.62f, .55f, 1f), new Color(.98f, .55f, .95f), new Color(.30f, .62f, 1f) };
+            var stops = new[] { new Color(.06f, .22f, .98f), new Color(.02f, .78f, .86f), new Color(.55f, .95f, .15f), new Color(1f, .82f, .10f), new Color(.10f, .40f, 1f) };   // cobalt, turquoise, acid, lemon
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {

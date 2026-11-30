@@ -17,26 +17,43 @@ namespace WhenElephantsFly.Flight
         public ElephantFlight flight;
         public FlightInputHub hub;
         public bool quitWhenDone;
+        [Tooltip("Play the game instead of the flight script: an autopilot follows Glow through all six levels (-dreamGameDemo).")]
+        public bool gameDemo;
+        Game.GameDirector game;
+        Game.GameAutopilot pilot;
 
         readonly List<float> frames = new List<float>();
         readonly List<string> log = new List<string>();
-        float started, nextStatus, flapStart = -1;
+        float started, nextStatus, flapStart = -1, finishedAt = -1;
         Vector3 home;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
-            if (Application.isEditor || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-dreamFlightDemo") < 0) return;
+            var args = System.Environment.GetCommandLineArgs();
+            bool gameRun = System.Array.IndexOf(args, "-dreamGameDemo") >= 0;
+            if (Application.isEditor || (System.Array.IndexOf(args, "-dreamFlightDemo") < 0 && !gameRun)) return;
             Application.runInBackground = true;
             var demo = FindAnyObjectByType<FlightDemo>();
             if (!demo) demo = new GameObject("Flight Demo").AddComponent<FlightDemo>();
-            demo.runDemo = true; demo.quitWhenDone = true;
+            demo.runDemo = true; demo.quitWhenDone = true; demo.gameDemo = gameRun;
+            int speedArg = System.Array.IndexOf(args, "-gameSpeed");
+            if (speedArg >= 0 && speedArg + 1 < args.Length && float.TryParse(args[speedArg + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float speed))
+                Time.timeScale = Mathf.Clamp(speed, .25f, 4);
+            var director = FindAnyObjectByType<Game.GameDirector>();
+            if (director) { director.resumeSavedProgress = false; director.saveProgress = false; }
             var hud = FindAnyObjectByType<FlightHud>();
             if (hud) hud.tutorialWhenUncalibrated = false;   // before its Start: no tutorial in the scripted demo
         }
 
+        public const string EditorAutopilotFlag = "WEF_GameAutopilot";
+
         void Start()
         {
+#if UNITY_EDITOR
+            // Diagnostics › Play with Autopilot: a simulated game session (nothing is saved, nothing persists).
+            if (UnityEditor.SessionState.GetBool(EditorAutopilotFlag, false)) { runDemo = true; gameDemo = true; }
+#endif
             if (!runDemo) { enabled = false; return; }
             if (!flight) flight = FindAnyObjectByType<ElephantFlight>();
             if (!hub) hub = FindAnyObjectByType<FlightInputHub>();
@@ -48,8 +65,14 @@ namespace WhenElephantsFly.Flight
             // DREAM_VIDEO_DIR: save every frame (fixed 30 fps game time) for a video of the demo flight.
             videoDir = System.Environment.GetEnvironmentVariable("DREAM_VIDEO_DIR");
             if (!string.IsNullOrEmpty(videoDir)) { Directory.CreateDirectory(videoDir); Time.captureFramerate = 30; }
-            hub.scripted = Script;
-            flight.Event += (k, d) => Write($"event {k} {d}");
+            if (gameDemo && (game = FindAnyObjectByType<Game.GameDirector>()))
+            {
+                pilot = new Game.GameAutopilot(game, flight);
+                hub.scripted = () => pilot.Intent(Time.time - started);
+                game.Event += (k, d) => { if (k != "collision") Write($"game {k} {d} (level {game.LevelIndex + 1}, {game.RequiredCollected}/{game.RequiredTotal}, score {game.Score})"); };
+            }
+            else hub.scripted = Script;
+            flight.Event += (k, d) => { if (!gameDemo || k == "collision") Write($"event {k} {d}"); };
             Write("start (simulated input)");
         }
 
@@ -100,7 +123,7 @@ namespace WhenElephantsFly.Flight
             if (!string.IsNullOrEmpty(videoDir)) ScreenCapture.CaptureScreenshot(Path.Combine(videoDir, $"frame{videoFrame++:00000}.png"));
             // Screenshots (they include the HUD), and a glimpse of the tutorial card at the start.
             if (!hud) hud = FindAnyObjectByType<FlightHud>();
-            if (hud && t > .3f && t < .5f && !hud.TutorialActive) hud.Begin();
+            if (hud && !gameDemo && t > .3f && t < .5f && !hud.TutorialActive) hud.Begin();
             if (hud && t > 1.6f && t < 2 && hud.TutorialActive) { hud.End(false); flight.allowTakeoff = true; }
             if (nextShot < shotTimes.Length && t >= shotTimes[nextShot])
             {
@@ -115,6 +138,12 @@ namespace WhenElephantsFly.Flight
                 var p = flight.transform.position;
                 Write($"{flight.State} alt {flight.Altitude:F1} m speed {flight.Speed:F1} heading {flight.Heading:F0} pos ({p.x:F0},{p.y:F0},{p.z:F0})");
             }
+            if (gameDemo)
+            {
+                if ((game && game.Mode == Game.GameMode.Finished && t - finishedAt > 8) || t > 1500) Finish();
+                if (game && game.Mode == Game.GameMode.Finished && finishedAt < 0) finishedAt = t;
+                return;
+            }
             bool landedAfterFlight = flight.Landings > 0 && !flight.Airborne;
             if (t > 92 || (landedAfterFlight && t > 46 && flight.StateTime > 2)) Finish();
         }
@@ -128,6 +157,13 @@ namespace WhenElephantsFly.Flight
             float p95 = frames.Count > 0 ? frames[(int)(frames.Count * .95f)] : 0;
             int slow = 0; foreach (var f in frames) if (f > 1 / 30f) slow++;
             Write($"done: takeoffs {flight.Takeoffs} landings {flight.Landings} collisions {flight.Collisions} final {flight.State}");
+            if (gameDemo && game)
+            {
+                var p = game.Progress;
+                Write($"game: mode {game.Mode}, level {game.LevelIndex + 1}, score {game.Score}, unlocked {p.unlocked}");
+                for (int i = 0; i < game.LevelCount; i++)
+                    Write($"  level {i + 1} {game.levels.levels[i].name}: complete {p.Level(i).complete}, {p.Level(i).required.Count}/{game.levels.levels[i].required.Count}, {p.Level(i).seconds:F0} s, {p.Level(i).collisions} bumps, {p.Level(i).recoveries} recoveries");
+            }
             Write($"frames {frames.Count}: average {1 / Mathf.Max(avg, 1e-4f):F1} fps, 95th percentile {p95 * 1000:F1} ms, {slow} frames under 30 fps, {Screen.width}x{Screen.height}");
             string dir = Application.isEditor ? Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Captures") : Application.persistentDataPath;
             if (System.Environment.GetEnvironmentVariable("DREAM_PERF_DIR") is string env && env.Length > 0) dir = env;

@@ -45,7 +45,7 @@ Material:
     - _TransmissionPower: 4
     - _Wrap: 0.75
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.97, b: 0.7, a: 1}
-    - _DeepColor: {r: 0.98, g: 0.86, b: 0.36, a: 1}
+    - _BaseColor: {r: 1, g: 0.97, b: 0.62, a: 1}
+    - _DeepColor: {r: 0.98, g: 0.82, b: 0.12, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

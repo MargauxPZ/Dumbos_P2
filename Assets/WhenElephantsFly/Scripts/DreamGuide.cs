@@ -25,6 +25,18 @@ namespace WhenElephantsFly
         public float hintSeconds = 7;
         public bool showEdgeChevron = true;
 
+        [Header("Game: Glow, the companion")]
+        [Tooltip("When set, the bubble leads to the game's next objective instead of along the route.")]
+        public Game.GameDirector game;
+        [Tooltip("How far ahead of the elephant Glow floats, metres.")]
+        public float gameLead = 13;
+        [Tooltip("Beyond this distance Glow pulses and waits for the elephant.")]
+        public float waitDistance = 28;
+        [Tooltip("Glow's top speed, m/s (it never races away).")]
+        public float gameMaxSpeed = 22;
+        [Tooltip("Glow keeps this far from solid scenery, metres.")]
+        public float clearance = 2.4f;   // the elephant's body radius (1.6 m) plus a margin
+
         Transform bubble, glow;
         ParticleSystem trail;
         Vector3 velocity;
@@ -33,6 +45,9 @@ namespace WhenElephantsFly
         GUIStyle hintStyle;   // cached: no per-frame allocations (avoids GC hitches)
         Vector3? flyTarget;
         bool hidden;
+        float celebrateAt = -10; bool celebrateBig;
+        readonly RaycastHit[] hits = new RaycastHit[16];
+        public bool Waiting { get; private set; }
 
         public float Progress => progress;
 
@@ -64,17 +79,29 @@ namespace WhenElephantsFly
 
         Vector3 Target(float s) => route.Evaluate(s, out _) + Vector3.up * height;
 
+        /// <summary>A collectible was taken: Glow spins and flares (bigger for special moments).</summary>
+        public void Celebrate(bool big) { celebrateAt = Time.time; celebrateBig = big; if (trail) trail.Emit(big ? 40 : 15); }
+
         /// <summary>Place the bubble at once (start, teleports, screenshots).</summary>
         public void SnapNow()
         {
+            if (GameActive && elephant)
+            {
+                transform.position = GameDesired(game.ElephantCentre);
+                velocity = Vector3.zero;
+                return;
+            }
             if (!route || !elephant) return;
             progress = route.NearestAlong(elephant.position, 0, 1000);
             transform.position = Target(Mathf.Min(progress + lead, route.Length));
             velocity = Vector3.zero;
         }
 
+        bool GameActive => game && game.isActiveAndEnabled;
+
         void Update()
         {
+            if (GameActive && elephant) { GameUpdate(Time.deltaTime); return; }
             if (!route || !elephant) return;
             if (flyTarget.HasValue)
             {
@@ -102,10 +129,88 @@ namespace WhenElephantsFly
             if (glow && viewCamera) glow.rotation = Quaternion.LookRotation(glow.position - viewCamera.transform.position);
         }
 
+        // ---------------- game mode ----------------
+
+        /// <summary>Advance Glow by dt (public so edit-mode tests can drive it).</summary>
+        public void GameUpdate(float dt)
+        {
+            var e = game.ElephantCentre;
+            var desired = GameDesired(e);
+            float sep = Vector3.Distance(transform.position, e);
+            // Waiting: the elephant fell behind or is heading away from Glow.
+            var fwd = elephant.forward;
+            Waiting = sep > waitDistance || (sep > gameLead * .6f && Vector3.Dot(fwd, (transform.position - e).normalized) < -.2f);
+            transform.position = Vector3.SmoothDamp(transform.position, desired + Vector3.up * Mathf.Sin(Time.time * 1.3f) * .3f,
+                                                    ref velocity, Waiting ? 1.1f : .55f, gameMaxSpeed, Mathf.Max(dt, 1e-4f));
+            float c = Mathf.Clamp01((Time.time - celebrateAt) / (celebrateBig ? 1.4f : .8f));
+            float flare = c < 1 ? Mathf.Sin(c * Mathf.PI) * (celebrateBig ? .9f : .45f) : 0;
+            pulse = Mathf.Lerp(pulse, Waiting ? 1 : 0, dt * 2);
+            float beat = 1 + Mathf.Sin(Time.time * (Waiting ? 5f : 2.2f)) * (Waiting ? .14f : .04f) + flare;
+            if (bubble) { bubble.localScale = Vector3.one * 2.6f * beat; if (c < 1) bubble.localRotation = Quaternion.Euler(0, c * 720, 0); }
+            if (glow) glow.localScale = Vector3.one * (3.4f + pulse * 1.8f + flare * 4) * beat;
+            if (glow && viewCamera) glow.rotation = Quaternion.LookRotation(glow.position - viewCamera.transform.position);
+        }
+
+        /// <summary>
+        /// Where Glow wants to be: a lead ahead of the elephant toward the objective, showing the climb or descent
+        /// clearly, never inside scenery and never behind a wall (it lifts or steps aside until the way is clear).
+        /// </summary>
+        Vector3 GameDesired(Vector3 e)
+        {
+            var target = game.GlowTarget;
+            if (!target.HasValue)
+                return e + Vector3.up * 3.5f + elephant.forward * 6;   // finale / nothing left: stay close
+            var t = target.Value;
+            var to = t - e;
+            float dist = to.magnitude;
+            Vector3 desired;
+            if (dist <= gameLead + 2)
+            {
+                // Arrived: wait a little beyond the star, on the line of flight. Flying to Glow goes through the
+                // star, and from the camera behind the elephant the star stays in front of Glow (never hidden).
+                var flatTo = new Vector3(to.x, 0, to.z);
+                desired = t + (flatTo.sqrMagnitude > .01f ? flatTo.normalized * 4 : Vector3.zero) + Vector3.up * .6f;
+            }
+            else
+            {
+                desired = e + to / dist * gameLead;
+                float dy = t.y - e.y;
+                desired.y = e.y + 1.5f + Mathf.Clamp(dy * .7f, -10, 10);   // a clear "up" or "down" cue
+            }
+            if (game.flight)
+            {
+                float floor = game.flight.FloorAt(desired, out _);
+                desired.y = Mathf.Max(desired.y, floor + 2.2f);
+            }
+            if (!Blocked(e, desired)) return desired;
+            // Find a clear spot: up first (over roofs and bears), then to either side, closest to the target wins.
+            var side = Vector3.Cross(Vector3.up, to).normalized;
+            Vector3 best = e + Vector3.up * 4; float bestScore = float.MaxValue;
+            foreach (float k in new[] { 5f, 10f, 16f, 24f })
+                foreach (var offset in new[] { Vector3.up * k, side * k, -side * k, (Vector3.up + side) * k * .7f, (Vector3.up - side) * k * .7f })
+                {
+                    var c = desired + offset;
+                    if (Blocked(e, c)) continue;
+                    float score = Vector3.Distance(c, t) + offset.magnitude * .3f;
+                    if (score < bestScore) { bestScore = score; best = c; }
+                }
+            return best;
+        }
+
+        bool Blocked(Vector3 from, Vector3 to)
+        {
+            var d = to - from; float len = d.magnitude;
+            if (len < .01f) return false;
+            int n = Physics.SphereCastNonAlloc(from, clearance, d / len, hits, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (!hits[i].transform.IsChildOf(elephant) && hits[i].distance > 0) return true;
+            return false;
+        }
+
         void OnGUI()
         {
             if (!viewCamera) return;
-            float alpha = showStartHint ? Mathf.Clamp01(1 - (Time.time - startTime - (hintSeconds - 1.5f)) / 1.5f) : 0;
+            float alpha = showStartHint && !GameActive ? Mathf.Clamp01(1 - (Time.time - startTime - (hintSeconds - 1.5f)) / 1.5f) : 0;
             if (alpha > 0)
             {
                 if (hintStyle == null) hintStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };

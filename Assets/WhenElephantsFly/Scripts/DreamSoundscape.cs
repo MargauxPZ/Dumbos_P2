@@ -38,6 +38,8 @@ namespace WhenElephantsFly
         public float effectRange = 40;
 
         static DreamSoundscape active;
+        /// <summary>Effects volume for other systems' one-shots (1 when there is no soundscape).</summary>
+        public static float EffectsVolume => active ? active.effectsVolume : 1;
         readonly List<AudioSource> pool = new List<AudioSource>();
         int next;
         bool musicMuted;

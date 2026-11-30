@@ -77,10 +77,10 @@ namespace WhenElephantsFly.EditorTools
             ambientSky = new Color(.36f, .42f, .70f),
             ambientEquator = new Color(.90f, .58f, .42f),
             ambientGround = new Color(.26f, .22f, .28f),
-            skyTop = new Color(.07f, .16f, .42f),      // deep blue overhead, warm only near the horizon
-            skyHorizon = new Color(.98f, .55f, .30f),
+            skyTop = new Color(.03f, .10f, .38f),      // deep blue overhead, warm only near the horizon
+            skyHorizon = new Color(1f, .64f, .24f),   // golden, so the blend overhead stays blue rather than mauve
             skyBottom = new Color(.85f, .45f, .22f),
-            skyGlow = new Color(1f, .60f, .22f),
+            skyGlow = new Color(1f, .70f, .25f),
             skyGlowStrength = .8f,
             fogColor = new Color(.95f, .62f, .40f),
             fogDensity = .00045f,   // clear evening air: the egg stays crisp at ~1 km
@@ -348,8 +348,8 @@ namespace WhenElephantsFly.EditorTools
             var tex = CloudTexture();
             var m = Material($"{Mats}/Sunset Cloud Bank.mat", Shader.Find("WhenElephantsFly/Cloud Bank"));
             m.SetTexture("_MainTex", tex);
-            m.SetColor("_Body", new Color(.50f, .40f, .55f));     // lilac-grey bodies
-            m.SetColor("_Rim", new Color(1f, .74f, .52f));        // warm lit tops
+            m.SetColor("_Body", new Color(.20f, .27f, .45f));     // deep slate-blue bodies (ocean palette, not lilac)
+            m.SetColor("_Rim", new Color(1f, .58f, .20f));        // burnt-orange lit tops
             m.SetColor("_Glow", new Color(1f, .80f, .55f));
             m.SetFloat("_RimPower", 1.2f);
             m.SetFloat("_Opacity", .92f);
@@ -379,7 +379,7 @@ namespace WhenElephantsFly.EditorTools
                     AssetDatabase.DeleteAsset($"{Mats}/Sunset Cloud Bank {k}.mat");
                     AssetDatabase.CreateAsset(lm, $"{Mats}/Sunset Cloud Bank {k}.mat");
                     lm.SetTextureOffset("_MainTex", new Vector2(.37f * k, 0));
-                    lm.SetColor("_Body", new Color(.44f, .34f, .50f));
+                    lm.SetColor("_Body", new Color(.18f, .24f, .42f));
                 }
                 lm.SetTextureScale("_MainTex", l.tile);
                 r.sharedMaterial = lm;

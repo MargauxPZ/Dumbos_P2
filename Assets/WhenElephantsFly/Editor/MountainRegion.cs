@@ -62,12 +62,12 @@ namespace WhenElephantsFly.EditorTools
         public static DreamLook HighLook(float yaw) => new DreamLook
         {
             sunAngles = new Vector2(48, yaw + 130),
-            sunColor = new Color(1f, .97f, .92f), sunIntensity = 2.2f, shadowStrength = .7f,
-            ambientSky = new Color(.62f, .74f, 1.05f), ambientEquator = new Color(.78f, .82f, .92f), ambientGround = new Color(.5f, .5f, .55f),
+            sunColor = new Color(1f, .98f, .95f), sunIntensity = 2.6f, shadowStrength = .85f,   // crisp, hard high-altitude light
+            ambientSky = new Color(.56f, .72f, 1.08f), ambientEquator = new Color(.74f, .82f, .94f), ambientGround = new Color(.42f, .44f, .50f),   // icy blue shadows, mountain grey
             skyTop = new Color(.12f, .36f, .86f), skyHorizon = new Color(.66f, .80f, .96f), skyBottom = new Color(.86f, .88f, .92f),
             skyGlow = new Color(1f, .97f, .9f), skyGlowStrength = .3f,
             fogColor = new Color(.82f, .88f, .96f), fogDensity = .0006f,
-            exposure = .1f, saturation = 4, contrast = 8, colorFilter = Color.white, reflectionIntensity = 1f,
+            exposure = .1f, saturation = 2, contrast = 18, colorFilter = Color.white, reflectionIntensity = 1f,
             cloudBlend = .25f, cloudExposure = .9f,
         };
 
@@ -136,8 +136,8 @@ namespace WhenElephantsFly.EditorTools
             if (!src) return;
             var m = Material($"{Mats}/Mountain Cloud Collar.mat", src.shader);
             m.CopyPropertiesFromMaterial(src);
-            m.SetColor("_Body", new Color(.70f, .64f, .74f));
-            m.SetColor("_Rim", new Color(1f, .86f, .72f));
+            m.SetColor("_Body", new Color(.70f, .76f, .86f));   // icy blue-grey shade (was lilac)
+            m.SetColor("_Rim", new Color(1f, .98f, .94f));
             var right = Vector3.Cross(Vector3.up, toMountain).normalized;
             var root = Child(parent, "Cloud Collar");
             var layers = new (float ahead, float side, float y, float w, float h, float off)[]

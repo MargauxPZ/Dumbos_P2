@@ -8,6 +8,8 @@ A continuous surreal environment for the DigiPhant elephant, built from the team
 balloons drifting over the whole world), the shared systems, thumb steering, the soundscape, wayfinding and the ending
 are built. All six references are in.
 
+**The game:** the world is played as six levels with stars to collect, Glow as a guide, gateways between worlds, a score and saved progress. See `GAME.md`.
+
 ## Open and play
 
 1. Open `Assets/WhenElephantsFly/Scenes/WhenElephantsFly.unity`.

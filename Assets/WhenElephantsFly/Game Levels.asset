@@ -1,0 +1,672 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99f00f02d661c465e9c37df83bacca9f, type: 3}
+  m_Name: Game Levels
+  m_EditorClassIdentifier: Assembly-CSharp::WhenElephantsFly.Game.GameLevelSet
+  levels:
+  - name: The Impossible Playground
+    objective: Learn to fly
+    start: {x: 0, y: 0, z: 0}
+    startHeading: 0
+    startGrounded: 1
+    gateway: {x: 0, y: 0, z: 0}
+    gatewayForward: {x: 0, y: 0, z: 1}
+    gatewayRadius: 9
+    required:
+    - position: {x: 1, y: 4.267499, z: 9.5}
+      hint: Follow the light.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -12, y: 13.559999, z: 9}
+      hint: Flap your arms to take off.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -36, y: 11, z: -24}
+      hint: Stretch your arms out to glide.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -16.081635, y: 15.010152, z: -12.3159485}
+      hint: Hum a higher note and fly through the ring.
+      hasVia: 1
+      via: {x: -21.3805, y: 15.010152, z: -25.274422}
+      passThrough: 1
+      axis: {x: 0.35612077, y: -0.33869147, z: 0.87089956}
+      holeRadius: 3.9000013
+      assist: 1
+      special: 0
+    - position: {x: -2, y: 24, z: 2}
+      hint: 'Higher still: hum a higher note!'
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bonus:
+    - position: {x: -28, y: 20, z: 4}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 8, y: 16, z: -10}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bouncingGummies: 0
+    sugarStorm: 0
+    accent: {r: 0.45, g: 0.55, b: 1, a: 1}
+  - name: The Gummy Wonderland
+    objective: 'Master steering: weave between the gummy bears'
+    start: {x: 1.9000001, y: 21.9, z: -8.200001}
+    startHeading: 0
+    startGrounded: 1
+    gateway: {x: 1.9000001, y: 21.9, z: -8.200001}
+    gatewayForward: {x: 0.35713744, y: 0, z: -0.9340518}
+    gatewayRadius: 9
+    required:
+    - position: {x: 11, y: 7, z: -32}
+      hint: Lower your left shoulder to turn left.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 21, y: 7.5, z: -40}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 34, y: 7, z: -40}
+      hint: Lower your right shoulder to turn right.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 41, y: 8, z: -21}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 33, y: 10, z: -15}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 24, y: 7, z: -22}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 31, y: 13, z: -24}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bonus:
+    - position: {x: 46, y: 14, z: -40}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 3, y: 16, z: -20}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bouncingGummies: 1
+    sugarStorm: 0
+    accent: {r: 1, g: 0.55, b: 0.7, a: 1}
+  - name: The Parisian Donut
+    objective: "Precision flying between the fa\xE7ades"
+    start: {x: 31, y: 10, z: -8}
+    startHeading: 0
+    startGrounded: 1
+    gateway: {x: 31, y: 10, z: -8}
+    gatewayForward: {x: 0, y: 0, z: 1}
+    gatewayRadius: 9
+    required:
+    - position: {x: 31.5, y: 8, z: 8}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 31.5, y: 12, z: 17}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 32.3, y: 7, z: 27}
+      hint: 'Hum lower: stay low between the buildings.'
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 32.517292, y: 6.7653036, z: 41.612335}
+      hint: Line up with the hole and fly straight through the donut!
+      hasVia: 1
+      via: {x: 32.19654, y: 6.7653036, z: 27.61601}
+      passThrough: 1
+      axis: {x: 0.022910671, y: -0, z: 0.9997375}
+      holeRadius: 2.15
+      assist: 1
+      special: 1
+    - position: {x: 31, y: 12, z: 55}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 31.5, y: 7, z: 66}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 30.5, y: 14, z: 78}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 31, y: 11, z: 104}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bonus:
+    - position: {x: 31, y: 23.5, z: 47}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 30, y: 4.5, z: 70}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bouncingGummies: 0
+    sugarStorm: 0
+    accent: {r: 1, g: 0.62, b: 0.78, a: 1}
+  - name: The Flying Bakery
+    objective: Fly around the drifting beignet balloons
+    start: {x: 36, y: 22, z: 124}
+    startHeading: 0
+    startGrounded: 1
+    gateway: {x: 36, y: 22, z: 124}
+    gatewayForward: {x: 0.8, y: 0, z: -0.2}
+    gatewayRadius: 9
+    required:
+    - position: {x: 57, y: 32, z: 118}
+      hint: Hum a higher note to climb toward the balloons.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 78, y: 55, z: 108}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 95, y: 80, z: 95}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 95, y: 121, z: 125}
+      hint: 'Over the top of the balloon: hum higher.'
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 62, y: 100, z: 172}
+      hint: Hum a lower note to descend.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 20, y: 72, z: 212}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -12, y: 64, z: 267}
+      hint: Show both palms in front of you to slow down for the turn.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -62, y: 80, z: 205}
+      hint: Stretch your arms out to glide.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -102, y: 105, z: 160}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -131, y: 62, z: 102}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bonus:
+    - position: {x: 140, y: 95, z: 62}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: 42, y: 128, z: 160}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bouncingGummies: 0
+    sugarStorm: 0
+    accent: {r: 1, g: 0.75, b: 0.45, a: 1}
+  - name: The Fried-Egg Sunset
+    objective: Master your altitude with your voice
+    start: {x: -120.07071, y: 32, z: 106.38053}
+    startHeading: 0
+    startGrounded: 1
+    gateway: {x: -120.07071, y: 32, z: 106.38053}
+    gatewayForward: {x: -0.3014678, y: 0, z: 0.9534763}
+    gatewayRadius: 9
+    required:
+    - position: {x: -128.51181, y: 18, z: 133.07787}
+      hint: Hum a lower note to descend.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -133.35117, y: 46, z: 148.38368}
+      hint: Hum a higher note to climb.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -152.73503, y: 16, z: 149.89333}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -180.43074, y: 62, z: 140.20341}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -198.40428, y: 24, z: 140.3023}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -203.2982, y: 78, z: 158.03825}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -210.80238, y: 30, z: 171.89053}
+      hint: Stretch your arms out and glide down.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -235.61145, y: 56, z: 163.00153}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -265.05185, y: 14, z: 142.64825}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -281.72974, y: 44, z: 142.01622}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bonus:
+    - position: {x: -147.75876, y: 7, z: 189.12259}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -241.69371, y: 92, z: 151.027}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bouncingGummies: 0
+    sugarStorm: 0
+    accent: {r: 1, g: 0.7, b: 0.35, a: 1}
+  - name: The Great Sugar Storm
+    objective: 'Everything together: climb through the sugar storm'
+    start: {x: -205, y: 52, z: 48}
+    startHeading: 0
+    startGrounded: 1
+    gateway: {x: -205, y: 52, z: 48}
+    gatewayForward: {x: -0.7175473, y: 0.19134595, z: -0.6697108}
+    gatewayRadius: 9
+    required:
+    - position: {x: -235, y: 60, z: 20}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -270, y: 85, z: -5}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -240, y: 115, z: -40}
+      hint: 'Hum higher: the storm is thicker up there.'
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -215, y: 95, z: -85}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -172, y: 110, z: -128}
+      hint: Show your palms to slow down around the balloon.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -205, y: 142, z: -168}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -250, y: 168, z: -150}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -282, y: 205, z: -110}
+      hint: 'Climb the mountain: hum higher.'
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -298, y: 245, z: -150}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -272, y: 292, z: -172}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -300, y: 338, z: -135}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -307, y: 386, z: -121}
+      hint: The last star, above the sugar clouds!
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bonus:
+    - position: {x: -190, y: 172, z: -60}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    - position: {x: -318, y: 300, z: -70}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 0
+      axis: {x: 0, y: 0, z: 1}
+      holeRadius: 3
+      assist: 1
+      special: 0
+    bouncingGummies: 0
+    sugarStorm: 1
+    accent: {r: 0.85, g: 0.88, b: 1, a: 1}
+  requiredPoints: 100
+  bonusPoints: 50
+  collectRadius: 4.6

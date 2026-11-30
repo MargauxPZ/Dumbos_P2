@@ -20,22 +20,24 @@ namespace WhenElephantsFly.EditorTools
 
         static readonly Dictionary<string, Color> Palette = new Dictionary<string, Color>
         {
-            ["Bubblegum Pink"] = new Color(1f, .44f, .74f),
-            ["Hot Pink"] = new Color(1f, .30f, .62f),
-            ["Lemon"] = new Color(1f, .84f, .10f),
-            ["Lime"] = new Color(.66f, .93f, .18f),
-            ["Mint"] = new Color(.40f, .90f, .78f),
-            ["Cobalt"] = new Color(.10f, .22f, .96f),
-            ["Lilac"] = new Color(.70f, .58f, 1f),
-            ["Violet"] = new Color(.55f, .30f, .98f),
-            ["Sky"] = new Color(.38f, .66f, 1f),
-            ["Leaf"] = new Color(.22f, .76f, .36f),
+            // Bold, unexpected and grown-up: electric cobalt, acid green, lemon, cherry, tangerine, emerald,
+            // turquoise, deep purple and chrome. Pink stays as one accent (reference 01's curl).
+            ["Cherry"] = new Color(.86f, .06f, .12f),
+            ["Tangerine"] = new Color(1f, .42f, .03f),
+            ["Lemon"] = new Color(1f, .86f, .04f),
+            ["Acid"] = new Color(.60f, .98f, .04f),
+            ["Emerald"] = new Color(.02f, .58f, .30f),
+            ["Turquoise"] = new Color(.02f, .74f, .78f),
+            ["Cobalt"] = new Color(.04f, .16f, .94f),
+            ["Deep Purple"] = new Color(.30f, .07f, .60f),
+            ["Chrome"] = new Color(.82f, .84f, .88f),
+            ["Pink"] = new Color(1f, .28f, .56f),
         };
 
         static System.Random rng;
         // Footprints of everything placed on the ground, used to find and fill empty floor.
         static readonly List<(Vector3 p, float r)> occupied = new List<(Vector3, float)>();
-        static Material glassTeal, glassViolet, glassLemon, glassRose;
+        static Material glassTeal, glassAcid, glassLemon, glassOrange;
         static Dictionary<string, Material> gloss, seamed;
         static Material checkerBlue, checkerGreen, glassRail, bubble, cobaltGlass, liquid, ground, speckled;
         static Mesh sphere, bubbleMesh;
@@ -135,18 +137,34 @@ namespace WhenElephantsFly.EditorTools
                 gloss[kv.Key] = Inflatable($"{Mats}/Gloss {kv.Key}.mat", kv.Value, null, null, Vector2.one, 0);
                 seamed[kv.Key] = Inflatable($"{Mats}/Vinyl {kv.Key}.mat", kv.Value, null, seams, new Vector2(1, 1), .45f);
             }
+            // Chrome: hard, mirror-like metal beside the soft vinyl (matte/glossy, metal/organic contrast).
+            foreach (var m in new[] { gloss["Chrome"], seamed["Chrome"] })
+            {
+                m.SetFloat("_Metallic", 1);
+                m.SetFloat("_Smoothness", .93f);
+                m.SetFloat("_ClearCoat", 0);
+                m.DisableKeyword("_CLEARCOAT");
+                EditorUtility.SetDirty(m);
+            }
+            // Matte against glossy: the acid and emerald vinyl are soft-sheen, not lacquered.
+            foreach (var key in new[] { "Acid", "Emerald" })
+            {
+                seamed[key].SetFloat("_Smoothness", .38f);
+                seamed[key].SetFloat("_ClearCoatSmoothness", .55f);
+                EditorUtility.SetDirty(seamed[key]);
+            }
 
-            var blue = DreamTextures.QuiltedChecker("Checker Cobalt Lavender", new Color(.20f, .30f, .95f), new Color(.86f, .84f, 1f), 8, 1024, 1.1f);
-            checkerBlue = Inflatable($"{Mats}/Checker Cobalt Lavender.mat", Color.white, blue.albedo, blue.normal, Vector2.one, .9f);
-            var green = DreamTextures.QuiltedChecker("Checker Leaf Lemon", new Color(.36f, .80f, .30f), new Color(1f, .88f, .18f), 8, 1024, 1.1f);
-            checkerGreen = Inflatable($"{Mats}/Checker Leaf Lemon.mat", Color.white, green.albedo, green.normal, Vector2.one, .9f);
-            var mattress = DreamTextures.QuiltedChecker("Mattress Cobalt", new Color(.11f, .16f, .66f), new Color(.12f, .17f, .70f), 8, 1024, 1.0f);
+            var blue = DreamTextures.QuiltedChecker("Checker Cobalt White", new Color(.05f, .18f, .92f), new Color(.96f, .97f, 1f), 8, 1024, 1.1f);
+            checkerBlue = Inflatable($"{Mats}/Checker Cobalt White.mat", Color.white, blue.albedo, blue.normal, Vector2.one, .9f);
+            var green = DreamTextures.QuiltedChecker("Checker Emerald Lemon", new Color(.06f, .62f, .30f), new Color(1f, .86f, .06f), 8, 1024, 1.1f);
+            checkerGreen = Inflatable($"{Mats}/Checker Emerald Lemon.mat", Color.white, green.albedo, green.normal, Vector2.one, .9f);
+            var mattress = DreamTextures.QuiltedChecker("Mattress Cobalt", new Color(.02f, .17f, .80f), new Color(.03f, .19f, .84f), 8, 1024, 1.0f);   // electric blue, not violet
             ground = Inflatable($"{Mats}/Ground Mattress.mat", Color.white, mattress.albedo, mattress.normal, Vector2.one, 1f);
             ground.SetFloat("_Smoothness", .62f);
             ground.SetFloat("_ClearCoatSmoothness", .82f);
 
-            var dots = DreamTextures.Dots("Speckles Mint", new Color(.50f, .92f, .80f), new Color(1f, .62f, .12f), 110);
-            speckled = Inflatable($"{Mats}/Speckled Mint.mat", Color.white, dots, seams, Vector2.one, .2f);
+            var dots = DreamTextures.Dots("Speckles Turquoise", new Color(.03f, .72f, .76f), new Color(.88f, .06f, .14f), 110);
+            speckled = Inflatable($"{Mats}/Speckled Turquoise.mat", Color.white, dots, seams, Vector2.one, .2f);
 
             var glass = Shader.Find("WhenElephantsFly/Iridescent Glass");
             glassRail = Material($"{Mats}/Glass Rail.mat", glass);
@@ -161,15 +179,15 @@ namespace WhenElephantsFly.EditorTools
             glassTeal = Material($"{Mats}/Glass Teal.mat", glass);
             SetGlass(glassTeal, new Color(.25f, .95f, .75f, .32f), .85f, .45f, 1f, .05f);
             glassTeal.SetColor("_RefractionTint", new Color(.55f, 1f, .85f));
-            glassViolet = Material($"{Mats}/Glass Violet.mat", glass);
-            SetGlass(glassViolet, new Color(.62f, .35f, 1f, .38f), .88f, .4f, 1f, .05f);
-            glassViolet.SetColor("_RefractionTint", new Color(.75f, .55f, 1f));
+            glassAcid = Material($"{Mats}/Glass Acid.mat", glass);
+            SetGlass(glassAcid, new Color(.55f, 1f, .1f, .34f), .88f, .4f, 1f, .05f);
+            glassAcid.SetColor("_RefractionTint", new Color(.75f, 1f, .45f));
             glassLemon = Material($"{Mats}/Glass Lemon.mat", glass);
             SetGlass(glassLemon, new Color(1f, .85f, .2f, .3f), .85f, .35f, 1f, .05f);
             glassLemon.SetColor("_RefractionTint", new Color(1f, .92f, .55f));
-            glassRose = Material($"{Mats}/Glass Rose.mat", glass);
-            SetGlass(glassRose, new Color(1f, .45f, .75f, .3f), .85f, .45f, 1f, .05f);
-            glassRose.SetColor("_RefractionTint", new Color(1f, .7f, .88f));
+            glassOrange = Material($"{Mats}/Glass Tangerine.mat", glass);
+            SetGlass(glassOrange, new Color(1f, .45f, .05f, .32f), .85f, .45f, 1f, .05f);
+            glassOrange.SetColor("_RefractionTint", new Color(1f, .7f, .4f));
 
             var gradient = DreamTextures.LiquidGradient("River Liquid");
             liquid = Inflatable($"{Mats}/River Liquid.mat", Color.white, gradient, null, new Vector2(.04f, 1), 0);
@@ -422,9 +440,9 @@ namespace WhenElephantsFly.EditorTools
         static void BuildHills()
         {
             var hills = Child(parent, "Checker Pillow Hills");
-            var hillBlueA = Prefab("Pillow Hill Cobalt Lavender", DreamMeshes.QuiltedPillow("Pillow Hill A", new Vector3(1, .82f, .9f), 1, .09f), checkerBlue);
-            var hillGreenA = Prefab("Pillow Hill Leaf Lemon", DreamMeshes.QuiltedPillow("Pillow Hill B", new Vector3(1, .9f, 1f), 2, .07f, 40, .5f, .22f, .9f), checkerGreen);
-            var hillBlueB = Prefab("Pillow Hill Cobalt Lavender Long", DreamMeshes.QuiltedPillow("Pillow Hill C", new Vector3(1.5f, .7f, .85f), 3, .12f, 48, .75f), checkerBlue);
+            var hillBlueA = Prefab("Pillow Hill Cobalt White", DreamMeshes.QuiltedPillow("Pillow Hill A", new Vector3(1, .82f, .9f), 1, .09f), checkerBlue);
+            var hillGreenA = Prefab("Pillow Hill Emerald Lemon", DreamMeshes.QuiltedPillow("Pillow Hill B", new Vector3(1, .9f, 1f), 2, .07f, 40, .5f, .22f, .9f), checkerGreen);
+            var hillBlueB = Prefab("Pillow Hill Cobalt White Long", DreamMeshes.QuiltedPillow("Pillow Hill C", new Vector3(1.5f, .7f, .85f), 3, .12f, 48, .75f), checkerBlue);
 
             // Entrance pair, the region's first frame.
             PlaceHill(hillBlueA, route.Beside(9, 13, -.4f), Yaw(R(0, 360)), new Vector3(18, 18, 18), null, hills.transform);
@@ -487,7 +505,7 @@ namespace WhenElephantsFly.EditorTools
 
             // The walk-through ring: enormous, glossy, half-buried, arching over the river.
             var ringMesh = DreamMeshes.Torus("Inflatable Ring", .5f, .165f, 180, 56, 0, 0, 4);
-            var ring = Prefab("Giant Inflatable Ring", ringMesh, seamed["Bubblegum Pink"]);
+            var ring = Prefab("Giant Inflatable Ring", ringMesh, seamed["Cherry"]);
             {
                 // The river bends hard here, so the ring's feet must be placed to stand on the meadow either
                 // side of the glass banks, never on them: try poses near the intended one, nearest first.
@@ -521,7 +539,7 @@ namespace WhenElephantsFly.EditorTools
             }
             // A second ring lying on a hill like a dropped pool float (reference foreground).
             {
-                var go = Place(ring, route.Beside(30, -10, 1.6f), Quaternion.Euler(R(-14, -8), R(0, 360), R(6, 12)), Vector3.one * 10, seamed["Lilac"], group.transform);
+                var go = Place(ring, route.Beside(30, -10, 1.6f), Quaternion.Euler(R(-14, -8), R(0, 360), R(6, 12)), Vector3.one * 10, seamed["Tangerine"], group.transform);
                 Motion(go, breathe: .008f);
             }
 
@@ -538,7 +556,7 @@ namespace WhenElephantsFly.EditorTools
             archGo.transform.position = arch[0];
             archGo.AddComponent<MeshFilter>().sharedMesh = DreamMeshes.Tube("Ribbed Arch", Local(arch, arch[0]), 1.55f, 24, 44, 1.25f, .07f);
             archGo.AddComponent<MeshCollider>().sharedMesh = archGo.GetComponent<MeshFilter>().sharedMesh;
-            archGo.AddComponent<MeshRenderer>().sharedMaterial = seamed["Violet"];
+            archGo.AddComponent<MeshRenderer>().sharedMaterial = seamed["Acid"];
 
             // A pink ribbed tube rising out of the ground in a clean arch and diving back in (reference top-left).
             var curl = new List<Vector3>();
@@ -556,7 +574,7 @@ namespace WhenElephantsFly.EditorTools
             curlGo.transform.position = curl[0];
             curlGo.AddComponent<MeshFilter>().sharedMesh = DreamMeshes.Tube("Ribbed Curl", Local(curl, curl[0]), 1.3f, 20, 44, 1.15f, .06f);
             curlGo.AddComponent<MeshCollider>().sharedMesh = curlGo.GetComponent<MeshFilter>().sharedMesh;
-            curlGo.AddComponent<MeshRenderer>().sharedMaterial = seamed["Hot Pink"];
+            curlGo.AddComponent<MeshRenderer>().sharedMaterial = seamed["Pink"];
 
             // Lime wavy tube lying across a hill (reference centre-right).
             var wave = new List<Vector3>();
@@ -569,7 +587,7 @@ namespace WhenElephantsFly.EditorTools
             waveGo.transform.position = wave[0];
             waveGo.AddComponent<MeshFilter>().sharedMesh = DreamMeshes.Tube("Wavy Tube", Local(wave, wave[0]), .95f, 14, 36);
             waveGo.AddComponent<MeshCollider>().sharedMesh = waveGo.GetComponent<MeshFilter>().sharedMesh;
-            waveGo.AddComponent<MeshRenderer>().sharedMaterial = seamed["Lime"];
+            waveGo.AddComponent<MeshRenderer>().sharedMaterial = seamed["Emerald"];
 
             // Translucent cobalt ring hovering above the route: a future flight gate.
             var gateMesh = DreamMeshes.Torus("Gate Ring", .5f, .2f, 160, 48, 0, 0, 3);
@@ -593,8 +611,8 @@ namespace WhenElephantsFly.EditorTools
             var pits = Child(parent, "Ball Pits");
             var ball = Prefab("Gloss Ball", sphere, gloss["Lemon"]);
             var speck = Prefab("Speckled Ball", sphere, speckled);
-            string[] warm = { "Lemon", "Bubblegum Pink", "Hot Pink", "Lilac" };
-            string[] cool = { "Mint", "Cobalt", "Sky", "Violet", "Leaf" };
+            string[] warm = { "Lemon", "Cherry", "Tangerine", "Pink" };
+            string[] cool = { "Turquoise", "Cobalt", "Acid", "Deep Purple", "Emerald", "Chrome" };
             // (distance along route, side offset, spread, count, palette)
             var clusters = new (float s, float side, float spread, int count, string[] colours)[]
             {
@@ -632,7 +650,7 @@ namespace WhenElephantsFly.EditorTools
         static void BuildSkyObjects()
         {
             var sky = Child(parent, "Floating Stars and Spheres");
-            var star = Prefab("Puffy Star", DreamMeshes.PuffyStar("Puffy Star", 6, .95f, 9, .6f, 5), gloss["Bubblegum Pink"]);
+            var star = Prefab("Puffy Star", DreamMeshes.PuffyStar("Puffy Star", 6, .95f, 9, .6f, 5), gloss["Tangerine"]);
             var spots = new (float s, float side, float h, float size)[] { (24, 8, 13, 4.5f), (49, -6, 21, 5.5f), (60, 9, 11, 3.8f), (12, -9, 17, 4.2f), (74, -4, 24, 6.5f) };
             foreach (var p in spots)
             {
@@ -640,7 +658,7 @@ namespace WhenElephantsFly.EditorTools
                 Motion(go, bob: R(.4f, .9f), bobPeriod: R(6, 10), sway: R(4, 9), swayPeriod: R(8, 13), spin: R(-4, 4));
             }
             var ball = AssetDatabase.LoadAssetAtPath<GameObject>($"{Prefabs}/Gloss Ball.prefab");
-            string[] colours = { "Lemon", "Mint", "Bubblegum Pink", "Sky", "Lilac" };
+            string[] colours = { "Lemon", "Turquoise", "Cherry", "Chrome", "Acid" };
             for (int i = 0; i < 9; i++)
             {
                 float s = R(-5, 80), side = R(-14, 14) + (rng.NextDouble() < .5 ? -6 : 6);
@@ -655,7 +673,7 @@ namespace WhenElephantsFly.EditorTools
         {
             var group = Child(parent, "Glass and Translucent Pieces");
             var glassBall = Prefab("Glass Ball", sphere, glassTeal);
-            Material[] tints = { glassTeal, glassViolet, glassLemon, glassRose, glassRail };
+            Material[] tints = { glassTeal, glassAcid, glassLemon, glassOrange, glassRail };
             // Clear glass hooks and loops rising beside the path (reference 01's glass tubes).
             var hooks = new (float s, float side, float height, float span, float turn)[]
             {
@@ -708,8 +726,8 @@ namespace WhenElephantsFly.EditorTools
             var cushion = Prefab("Quilted Cushion", DreamMeshes.QuiltedPillow("Cushion", new Vector3(1, .38f, 1), 7, .05f, 28, .5f, .25f, .7f), checkerBlue);
             var ball = AssetDatabase.LoadAssetAtPath<GameObject>($"{Prefabs}/Gloss Ball.prefab");
             var glassBall = AssetDatabase.LoadAssetAtPath<GameObject>($"{Prefabs}/Glass Ball.prefab");
-            string[] colours = { "Lemon", "Bubblegum Pink", "Mint", "Lilac", "Sky", "Hot Pink", "Leaf" };
-            Material[] tints = { glassTeal, glassViolet, glassLemon, glassRose };
+            string[] colours = { "Lemon", "Cherry", "Turquoise", "Tangerine", "Chrome", "Pink", "Emerald" };
+            Material[] tints = { glassTeal, glassAcid, glassLemon, glassOrange };
             int filled = 0;
             for (float s = -8; s <= GummyRegion.Start - 8; s += 4)
             for (int side = -1; side <= 1; side += 2)

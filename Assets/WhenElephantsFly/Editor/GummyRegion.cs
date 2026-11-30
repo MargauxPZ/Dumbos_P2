@@ -31,20 +31,23 @@ namespace WhenElephantsFly.EditorTools
 
         static readonly Dictionary<string, (Color edge, Color deep)> GummyColours = new Dictionary<string, (Color, Color)>
         {
-            ["Pink"] = (new Color(1f, .70f, .84f), new Color(.95f, .32f, .58f)),
-            ["Orange"] = (new Color(1f, .62f, .30f), new Color(.98f, .30f, .06f)),
-            ["Peach"] = (new Color(1f, .80f, .66f), new Color(.98f, .50f, .34f)),
-            ["Blue"] = (new Color(.66f, .88f, 1f), new Color(.28f, .58f, .98f)),
-            ["Yellow"] = (new Color(1f, .92f, .48f), new Color(.98f, .70f, .10f)),
-            ["Red"] = (new Color(1f, .46f, .44f), new Color(.86f, .08f, .16f)),
+            // Rich, translucent candy colours (edge = where light passes through, deep = the thick core).
+            ["Cobalt"] = (new Color(.30f, .55f, 1f), new Color(.02f, .10f, .62f)),
+            ["Cherry"] = (new Color(1f, .30f, .26f), new Color(.62f, .01f, .05f)),
+            ["Emerald"] = (new Color(.35f, .95f, .45f), new Color(.01f, .40f, .14f)),
+            ["Orange"] = (new Color(1f, .62f, .18f), new Color(.86f, .22f, .01f)),
+            ["Amber"] = (new Color(1f, .78f, .32f), new Color(.72f, .36f, .02f)),
+            ["Lemon"] = (new Color(1f, .96f, .40f), new Color(.92f, .68f, .02f)),
+            ["Purple"] = (new Color(.70f, .40f, 1f), new Color(.24f, .03f, .52f)),
+            ["Pink"] = (new Color(1f, .55f, .72f), new Color(.86f, .12f, .40f)),   // one accent cluster only
         };
         static readonly Dictionary<string, (Color edge, Color deep)> SugarColours = new Dictionary<string, (Color, Color)>
         {
-            ["Peach"] = (new Color(1f, .86f, .76f), new Color(1f, .66f, .52f)),
-            ["Coral"] = (new Color(1f, .58f, .58f), new Color(.92f, .22f, .30f)),
-            ["Lemon"] = (new Color(1f, .97f, .70f), new Color(.98f, .86f, .36f)),
-            ["Mint"] = (new Color(.86f, 1f, .78f), new Color(.60f, .90f, .52f)),
-            ["Rose"] = (new Color(1f, .78f, .86f), new Color(.98f, .48f, .66f)),
+            ["Tangerine"] = (new Color(1f, .74f, .40f), new Color(.96f, .40f, .06f)),
+            ["Cherry"] = (new Color(1f, .50f, .46f), new Color(.80f, .06f, .12f)),
+            ["Lemon"] = (new Color(1f, .97f, .62f), new Color(.98f, .82f, .12f)),
+            ["Emerald"] = (new Color(.70f, 1f, .70f), new Color(.12f, .62f, .30f)),
+            ["Turquoise"] = (new Color(.66f, 1f, .98f), new Color(.04f, .66f, .70f)),
         };
 
         public static void Build(GameObject region, DreamRoute theRoute, Vector3 start)
@@ -85,18 +88,18 @@ namespace WhenElephantsFly.EditorTools
             sunIntensity = 2.3f,
             shadowStrength = .5f,
             ambientSky = new Color(.80f, .90f, 1.18f),
-            ambientEquator = new Color(.95f, .88f, 1f),
-            ambientGround = new Color(.62f, .66f, .82f),
-            skyTop = new Color(.16f, .42f, .92f),
-            skyHorizon = new Color(.68f, .84f, 1f),
+            ambientEquator = new Color(.92f, .94f, .98f),   // neutral: the candy colours, not a lilac haze
+            ambientGround = new Color(.52f, .62f, .78f),
+            skyTop = new Color(.10f, .38f, .90f),   // a real summer sky: deep blue overhead, white haze low
+            skyHorizon = new Color(.78f, .88f, .98f),
             skyBottom = new Color(.55f, .70f, .95f),
             skyGlow = new Color(1f, .95f, .85f),
             skyGlowStrength = .4f,
-            fogColor = new Color(.62f, .76f, 1f),
+            fogColor = new Color(.74f, .84f, .98f),
             fogDensity = .005f,   // bright haze over the water, like reference 02
             exposure = .2f,
             saturation = 16,
-            contrast = 8,
+            contrast = 14,
             colorFilter = Color.white,
             reflectionIntensity = 1.1f,
             cloudBlend = 1f,
@@ -114,11 +117,18 @@ namespace WhenElephantsFly.EditorTools
                 var m = Material($"{Mats}/Gummy {kv.Key}.mat", shader);
                 m.SetColor("_BaseColor", kv.Value.edge);
                 m.SetColor("_DeepColor", kv.Value.deep);
-                m.SetFloat("_Transmission", 1.8f);
-                m.SetFloat("_Glow", .28f);
-                m.SetFloat("_SugarScale", 70);
-                m.SetFloat("_SugarBump", .32f);
-                m.SetFloat("_Sparkle", 2.2f);
+                // Thick, glossy, almost edible gel (not sugar-coated plastic): strong light transmission,
+                // a deep core, a wet highlight, and only faint surface imperfections.
+                m.SetFloat("_Transmission", 2.6f);
+                m.SetFloat("_TransmissionPower", 3);
+                m.SetFloat("_Glow", .38f);
+                m.SetFloat("_ThicknessPower", 1.7f);
+                m.SetFloat("_Wrap", .7f);
+                m.SetFloat("_Smoothness", .9f);
+                m.SetFloat("_Reflection", 1.1f);
+                m.SetFloat("_SugarScale", 140);
+                m.SetFloat("_SugarBump", .07f);
+                m.SetFloat("_Sparkle", .4f);
                 gummy[kv.Key] = m;
             }
             sugar = new Dictionary<string, Material>();
@@ -203,7 +213,7 @@ namespace WhenElephantsFly.EditorTools
                 var go = new GameObject($"Gummy Bear {i + 1}");
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.AddComponent<MeshRenderer>();
-                r.sharedMaterial = gummy["Pink"];
+                r.sharedMaterial = gummy["Cherry"];
                 go.AddComponent<MeshCollider>().sharedMesh = mesh; // camera avoidance and future flight
                 var f = new GameObject("Face");
                 f.transform.SetParent(go.transform, false);
@@ -226,7 +236,7 @@ namespace WhenElephantsFly.EditorTools
                 var mesh = SaveMesh(DreamSdf.Mesh(p => DreamSdf.Rosette(p, count, seed), new Bounds(new Vector3(0, .32f, 0), new Vector3(1.25f, .7f, 1.25f)), .014f), $"Sugar Rosette {i + 1}");
                 var go = new GameObject($"Sugar Rosette {i + 1}");
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterial = sugar["Peach"];
+                go.AddComponent<MeshRenderer>().sharedMaterial = sugar["Tangerine"];
                 list.Add(SavePrefab(go, $"Sugar Rosette {i + 1}"));
             }
             return list;
@@ -288,15 +298,28 @@ namespace WhenElephantsFly.EditorTools
             water.SetFloat("_EdgeFade", .07f);
         }
 
+        /// <summary>
+        /// Colour by neighbourhood: bears form clusters of one or two related colours (a cobalt family, a cherry
+        /// family…) instead of a uniform random mix; one bear in four keeps its own random colour for life.
+        /// </summary>
+        static string ClusterColour(Vector3 p, int pick, string[] colours)
+        {
+            if (pick % 4 == 0) return colours[pick];
+            int cx = Mathf.FloorToInt(p.x / 14), cz = Mathf.FloorToInt(p.z / 14);
+            int h = Mathf.Abs(cx * 73856093 ^ cz * 19349663);
+            int family = h % colours.Length;
+            return colours[(family + (pick % 3 == 0 ? 1 : 0)) % colours.Length];
+        }
+
         static void BuildBears(List<GameObject> bears)
         {
             var group = Child(parent, "Gummy Bears");
-            string[] colours = { "Pink", "Orange", "Peach", "Blue", "Yellow", "Red" };
+            string[] colours = { "Cobalt", "Cherry", "Emerald", "Orange", "Amber", "Lemon", "Purple" };
             // Hero bears: large and spaced so each reads against the sky (reference 02's silhouettes).
             var heroes = new (float s, float side, float size, string colour, float lift)[]
             {
-                (84, 10, 7.5f, "Orange", 0), (92, -11, 9f, "Pink", 0), (99, 13, 6.5f, "Yellow", 3.5f),
-                (107, -9.5f, 5.5f, "Blue", 0), (114, 11, 8f, "Peach", 0), (120, -12, 7f, "Red", 2.5f),
+                (84, 10, 7.5f, "Orange", 0), (92, -11, 9f, "Cobalt", 0), (99, 13, 6.5f, "Lemon", 3.5f),
+                (107, -9.5f, 5.5f, "Emerald", 0), (114, 11, 8f, "Purple", 0), (120, -12, 7f, "Cherry", 2.5f),
             };
             int i = 0;
             foreach (var h in heroes)
@@ -315,7 +338,12 @@ namespace WhenElephantsFly.EditorTools
                 float side = (rng.NextDouble() < .5 ? -1 : 1) * R(size > 3 ? 8.5f : 6, 20);   // big bears never crowd the camera
                 bool floating = rng.NextDouble() < .15;
                 var p = route.Beside(s, side, floating ? R(2.5f, 7) : 0);
-                var go = Place(bears[rng.Next(bears.Count)], p, FaceRoute(p, s, 40), size, gummy[colours[rng.Next(colours.Length)]], group.transform);
+                // Same random draws in the same order as before (shape, facing, colour): every bear keeps its
+                // shape, place, size and orientation; only the colour choice changes.
+                var bear = bears[rng.Next(bears.Count)];
+                var facing = FaceRoute(p, s, 40);
+                int pick = rng.Next(colours.Length);
+                var go = Place(bear, p, facing, size, gummy[ClusterColour(p, pick, colours)], group.transform);
                 if (!go) continue;
                 if (floating) Motion(go, bob: R(.3f, .6f), bobPeriod: R(6, 9), sway: 4);
                 else if (rng.NextDouble() < .4) Motion(go, bounce: R(.12f, .25f) * size * .1f, bouncePeriod: R(2.2f, 3.4f));
@@ -325,7 +353,7 @@ namespace WhenElephantsFly.EditorTools
         static void BuildRosettes(List<GameObject> rosettes)
         {
             var group = Child(parent, "Sugar Rosettes");
-            string[] colours = { "Peach", "Coral", "Lemon", "Mint", "Rose" };
+            string[] colours = { "Tangerine", "Cherry", "Lemon", "Emerald", "Turquoise" };
             // Dense clusters along the banks, like the foreground candy flowers in reference 02.
             for (float s = Start; s <= End; s += R(3, 5))
             for (int side = -1; side <= 1; side += 2)
@@ -364,7 +392,7 @@ namespace WhenElephantsFly.EditorTools
         static void BuildTransition(List<GameObject> bears, List<GameObject> rosettes)
         {
             var group = Child(parent, "Transition (inflatables to meadow)");
-            string[] colours = { "Pink", "Yellow", "Blue" };
+            string[] colours = { "Cherry", "Lemon", "Cobalt" };
             for (int n = 0; n < 6; n++)
             {
                 float s = R(58, 74), side = (rng.NextDouble() < .5 ? -1 : 1) * R(8, 14);
@@ -375,10 +403,10 @@ namespace WhenElephantsFly.EditorTools
             for (int n = 0; n < 8; n++)
             {
                 float s = R(60, 76), side = (rng.NextDouble() < .5 ? -1 : 1) * R(6, 12);
-                Place(rosettes[rng.Next(rosettes.Count)], route.Beside(s, side, -.05f), Quaternion.Euler(0, R(0, 360), 0), R(1.2f, 2.4f), sugar["Rose"], group.transform);
+                Place(rosettes[rng.Next(rosettes.Count)], route.Beside(s, side, -.05f), Quaternion.Euler(0, R(0, 360), 0), R(1.2f, 2.4f), sugar["Cherry"], group.transform);
             }
             var ball = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Inflatables/Gloss Ball.prefab");
-            var mats = new[] { "Bubblegum Pink", "Lemon", "Sky", "Mint" };
+            var mats = new[] { "Cherry", "Lemon", "Turquoise", "Acid" };
             for (int n = 0; n < 7; n++)
             {
                 float s = R(80, 96), side = (rng.NextDouble() < .5 ? -1 : 1) * R(7, 16);

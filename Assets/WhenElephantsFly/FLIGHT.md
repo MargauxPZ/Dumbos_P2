@@ -1,6 +1,6 @@
 # When Elephants Fly: embodied flight
 
-This document covers how the player flies the elephant with their arms, posture, hands and voice. Everything lives in
+This document covers how the player flies the elephant with their arms, posture, hands and voice. The levels, stars and scoring built on top of it are in `GAME.md`. Everything lives in
 `Assets/WhenElephantsFly`. The DigiPhant scene, DigiPhant scripts and `Assets/Elephant` are not modified.
 The tracking bridge gains one extra UDP packet; its existing protocol is unchanged.
 

@@ -437,7 +437,7 @@ namespace WhenElephantsFly.Flight
                 ears.bank = Airborne ? Bank : intent.bank * .6f;     // standing: the ears answer a shoulder tilt too
                 ears.airspeed = Speed;
                 ears.hovering = State == FlightState.Hovering;
-                ears.landingFold = State == FlightState.Landing;
+                ears.landingFold = State == FlightState.Landing || tuckEars;
                 ears.floorHeight = Floor;
             }
 
@@ -508,6 +508,20 @@ namespace WhenElephantsFly.Flight
             if (current.sqrMagnitude < 1e-6f || weight <= 0) return;
             var full = Quaternion.FromToRotation(current, direction);
             bone.rotation = Quaternion.Slerp(Quaternion.identity, full, Mathf.Clamp01(weight)) * bone.rotation;
+        }
+
+        /// <summary>Folds the ears close to the body (the game sets it while threading a narrow opening).</summary>
+        [System.NonSerialized] public bool tuckEars;
+
+        /// <summary>
+        /// Game assist: shifts the elephant by a small offset and turns its heading toward a goal, e.g. onto the axis
+        /// of a ring or the donut when the player is already lined up (camera control is too coarse for a 2 m hole).
+        /// </summary>
+        public void Assist(Vector3 shift, float headingGoal, float maxDegrees)
+        {
+            if (!Airborne) return;
+            position += shift;
+            Heading = Mathf.MoveTowardsAngle(Heading, headingGoal, maxDegrees);
         }
 
         /// <summary>Place the elephant in the air (captures, tests, debugging).</summary>
