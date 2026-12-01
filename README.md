@@ -1,5 +1,8 @@
 Heyaa.
 
+📓 **Our project journal (what we built, day by day, problems + screenshots):**
+[Dumboooo: DigiPhant project journal on Notion](https://app.notion.com/p/426c86e2c491813591ecc064c7daf3a3)
+
 ## I'd recommend u to install these first
 
 - **) I have been using unity 6000.6.10f1)**
