@@ -28,7 +28,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailMap:
-        m_Texture: {fileID: 2800000, guid: 02e8bb4ae7386864b9aa9fc37833f9cf, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -54,8 +54,8 @@ Material:
     - _WobbleSpeed: 2.4
     - _Wrap: 0.7
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.7504, b: 0.28959998, a: 1}
-    - _DeepColor: {r: 0.85, g: 0.41000003, b: 0.08, a: 1}
+    - _BaseColor: {r: 0.808, g: 0.8656, b: 0.97120005, a: 1}
+    - _DeepColor: {r: 0.425, g: 0.5, b: 0.6625, a: 1}
     - _RimColor: {r: 1, g: 0.96, b: 0.88, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

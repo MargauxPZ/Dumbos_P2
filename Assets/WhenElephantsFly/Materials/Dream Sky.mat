@@ -29,16 +29,16 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _CloudBlend: 0.64861315
-    - _CloudExposure: 0.97808594
+    - _CloudBlend: 0
+    - _CloudExposure: 1
     - _CloudRotation: 140
     - _Drift: 0.25
     - _HorizonSharpness: 3.5
-    - _SkyGlowStrength: 0.439043
+    - _SkyGlowStrength: 0.25
     m_Colors:
-    - _SkyBottom: {r: 0.27669913, g: 0.41889054, b: 0.8328711, a: 1}
-    - _SkyGlow: {r: 1, g: 0.95780855, b: 0.8734258, a: 1}
-    - _SkyHorizon: {r: 0.48327333, g: 0.6925937, b: 0.9956172, a: 1}
-    - _SkyTop: {r: 0.03753123, g: 0.22382808, b: 0.8687656, a: 1}
+    - _SkyBottom: {r: 0.14, g: 0.05, b: 0.03, a: 1}
+    - _SkyGlow: {r: 1, g: 0.7, b: 0.4, a: 1}
+    - _SkyHorizon: {r: 0.38, g: 0.14, b: 0.07, a: 1}
+    - _SkyTop: {r: 0.2, g: 0.03, b: 0.03, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

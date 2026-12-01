@@ -53,6 +53,8 @@ namespace DigiPhant
         [Min(.1f)] public float trackingTimeout = .5f;
         public bool showControls = true;
         public bool showCameraPreview = true;
+        /// <summary>Master switch for camera tracking (pose bridge, preview, recording, thumb gestures, flight tracking). </summary>
+        public static bool MachineVision = true;
         public string Status { get; private set; } = "Test sliders ready";
         public int ReceivedFrames { get; private set; }
         public bool IsCalibrated { get; private set; }
@@ -72,9 +74,9 @@ namespace DigiPhant
 
         void OnEnable()
         {
-            if (Application.isPlaying && !Application.isBatchMode && showCameraPreview && GetComponent<DigiPhantCameraPreview>() == null)
+            if (Application.isPlaying && !Application.isBatchMode && MachineVision && showCameraPreview && GetComponent<DigiPhantCameraPreview>() == null)
                 gameObject.AddComponent<DigiPhantCameraPreview>();
-            if (Application.isPlaying && !Application.isBatchMode && GetComponent<DigiPhantRecording>() == null)
+            if (Application.isPlaying && !Application.isBatchMode && MachineVision && GetComponent<DigiPhantRecording>() == null)
                 gameObject.AddComponent<DigiPhantRecording>();
             previousCount = performerCount;
             previousUpperBodyOnly = upperBodyOnly;
@@ -126,6 +128,7 @@ namespace DigiPhant
         }
         void StartReceiver()
         {
+            if (!MachineVision) { Status = "Machine vision is off"; return; }
             StopReceiver();
             try
             {

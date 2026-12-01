@@ -38,14 +38,14 @@ namespace WhenElephantsFly.Flight
         [Tooltip("Off while the tutorial teaches flapping, so practice strokes do not launch the elephant.")]
         public bool allowTakeoff = true;
         [Tooltip("Complete flap cycles needed before the feet can leave the ground.")]
-        [Min(1)] public int flapCyclesToTakeOff = 3;
+        [Min(1)] public int flapCyclesToTakeOff = 1;
         [Tooltip("Take-off effort gained per second of full flapping (1 = ready).")]
-        [Min(.05f)] public float takeoffChargeRate = .5f;
+        [Min(.05f)] public float takeoffChargeRate = 3;
         [Min(0)] public float takeoffChargeDecay = .35f;
         [Tooltip("Flap level that counts as 'starting to flap' on the ground.")]
         [Range(0, 1)] public float prepareThreshold = .15f;
-        [Min(1)] public float takeoffHeight = 6;
-        [Min(.5f)] public float takeoffClimb = 3.2f;
+        [Min(1)] public float takeoffHeight = 3;
+        [Min(.5f)] public float takeoffClimb = 6;
 
         [Header("Speed")]
         [Min(0)] public float minFlapSpeed = 4;
@@ -61,15 +61,31 @@ namespace WhenElephantsFly.Flight
         [Min(0)] public float coastDrag = .6f;
         [Min(.1f)] public float brakeDeceleration = 5;
 
-        [Header("Vertical")]
-        [Min(.1f)] public float ascendSpeed = 5;
+        [Header("Vertical (forces)")]
+        [Tooltip("Downward pull, m/s² (lighter than Earth's so a dream elephant floats a little).")]
+        [Min(0)] public float gravity = 7;
+        [Tooltip("Share of gravity carried by spread ears at cruise speed (lift grows with airspeed squared).")]
+        [Range(0, 1.2f)] public float glideLift = .7f;
+        [Tooltip("Share of gravity carried at cruise speed with the arms resting (ears half spread).")]
+        [Range(0, 1.2f)] public float restLift = .45f;
+        [Tooltip("Air resistance on vertical motion with the ears spread, per second (sets the steady sink rate).")]
+        [Min(.05f)] public float earDrag = 1.1f;
+        [Tooltip("Air resistance on vertical motion with the arms resting, per second.")]
+        [Min(.05f)] public float restDrag = .7f;
+        [Tooltip("How much height lost turns into airspeed (and climbing without flapping costs airspeed).")]
+        [Range(0, 1)] public float diveExchange = .2f;
+        [Tooltip("Lift swing with each stroke: more on the downstroke, less on the upstroke (0 = smooth).")]
+        [Range(0, 1)] public float strokeLift = .6f;
+        [Tooltip("Upward push of a full high note, m/s².")]
+        [Min(.1f)] public float climbThrust = 7;
+        [Tooltip("Downward push of a full low note, m/s².")]
+        [Min(.1f)] public float diveThrust = 5;
+        [Tooltip("Strongest upward push from the cushion of air above the floor, m/s².")]
+        [Min(.1f)] public float groundEffect = 10;
+        [Tooltip("Descent speed at the start of a landing approach, m/s.")]
         [Min(.1f)] public float descendSpeed = 4;
-        [Tooltip("Limits how fast the vertical speed can change (m/s²): no sudden altitude changes.")]
+        [Tooltip("Limits how fast the vertical speed can change during take-off and landing (m/s²).")]
         [Min(.1f)] public float verticalAcceleration = 3.5f;
-        [Tooltip("Gentle sink while gliding without voice, m/s.")]
-        [Min(0)] public float glideSink = .7f;
-        [Tooltip("Sink when neither flapping nor gliding (arms resting), m/s.")]
-        [Min(0)] public float restSink = .45f;
         [Tooltip("Without a deliberate low note the elephant levels off this far above the floor (forgiving).")]
         [Min(0)] public float cruiseClearance = 3.5f;
         [Tooltip("Lowest hover height over water or other non-landable floor.")]
@@ -128,7 +144,7 @@ namespace WhenElephantsFly.Flight
         public event Action<string, string> Event;
 
         Vector3 position;
-        float bankVelocity, deploy, airWeight, bob, pitch, roll, recovery, lastVy;
+        float bankVelocity, deploy, airWeight, bob, pitch, roll, recovery, lastVy, lastArmElevation = 90;
         Vector3 bodyRestPosition; Quaternion bodyRestRotation; bool haveRest;
         Func<Vector2?> innerMovement, wrapper;
         bool warnedWater, onProp;
@@ -184,8 +200,9 @@ namespace WhenElephantsFly.Flight
 
             if (!Airborne)
             {
-                // Walking belongs to DigiPhant locomotion: follow it, keep the feet on the floor.
-                position = travel.position;
+                // Walking belongs to DigiPhant locomotion: follow it across, but keep our own height (locomotion pins
+                // the travel root to its start height, which would drop an elephant that landed on a platform).
+                position = new Vector3(travel.position.x, position.y, travel.position.z);
                 Heading = travel.eulerAngles.y;
                 Speed = 0;
             }
@@ -224,12 +241,12 @@ namespace WhenElephantsFly.Flight
                 TakeoffCharge = Mathf.Max(0, TakeoffCharge - takeoffChargeDecay * dt);
                 if (State == FlightState.Preparing && TakeoffCharge <= 0) SetState(FlightState.Grounded);
             }
-            // A single raised-arm pose never takes off: it needs repeated strokes and accumulated effort.
+            // A single raised-arm pose never takes off: it needs a full stroke; then the launch is immediate.
             if (State == FlightState.Preparing && TakeoffCharge >= 1 && intent.flapCycles >= flapCyclesToTakeOff && !intent.brake && allowTakeoff)
             {
                 if (locomotion) locomotion.StopMotion();
-                Speed = Mathf.Max(Speed, minFlapSpeed * .5f);
-                VerticalSpeed = takeoffClimb * .4f;
+                Speed = Mathf.Max(Speed, minFlapSpeed);
+                VerticalSpeed = takeoffClimb;
                 Takeoffs++;
                 SetState(FlightState.TakingOff);
                 Event?.Invoke("takeoff", $"{position.x:F1},{position.y:F1},{position.z:F1}");
@@ -252,6 +269,8 @@ namespace WhenElephantsFly.Flight
             FlightState next;
             if (intent.brake) next = Speed < .6f ? FlightState.Hovering : State == FlightState.Hovering ? FlightState.Hovering : FlightState.Flying;
             else if (intent.glide > .5f && intent.flap < .25f) next = FlightState.Gliding;
+            // Steering by tilting moves the arms, which can briefly break glide detection: stay gliding while the arms are still out.
+            else if (State == FlightState.Gliding && intent.flap < .25f && Mathf.Min(intent.left.elevation, intent.right.elevation) > 50) next = FlightState.Gliding;
             else next = FlightState.Flying;
             if (State == FlightState.Hovering && intent.brake) next = FlightState.Hovering;
             if (next != State) SetState(next);
@@ -272,26 +291,49 @@ namespace WhenElephantsFly.Flight
             else Speed = Mathf.Max(0, Speed - (coastDrag - intent.lean * .4f) * dt);
             Speed = Mathf.Clamp(Speed, 0, maxSpeed);
 
-            // ---- vertical (voice first) ----
-            float vTarget;
-            if (intent.voice) vTarget = intent.vertical >= 0 ? intent.vertical * ascendSpeed : intent.vertical * descendSpeed;
-            else if (State == FlightState.Hovering || intent.brake) vTarget = 0;
-            else if (State == FlightState.Gliding) vTarget = -glideSink;
-            else vTarget = Mathf.Lerp(-restSink, 0, Mathf.Clamp01(intent.flap * 2.5f));   // flapping holds altitude, no more
+            // ---- vertical: gravity against lift. Ears lift with airspeed², flapping makes up the shortfall,
+            // vertical air drag sets a steady sink, and the voice pushes up or down on top. ----
+            bool spread = State == FlightState.Gliding || intent.flap > .1f;
+            float armElevation = (intent.left.elevation + intent.right.elevation) * .5f;
+            float elevationRate = dt > 0 ? (armElevation - lastArmElevation) / dt : 0;
+            lastArmElevation = armElevation;
+            float lift;
+            if (State == FlightState.Hovering || intent.brake) lift = gravity;          // palms out: the ears beat to hold a hover
+            else
+            {
+                float air = Mathf.Pow(Mathf.Min(Speed / cruiseSpeed, 1.3f), 2);
+                lift = gravity * (spread ? glideLift : restLift) * air;
+                if (intent.flap > .1f)
+                {
+                    // Full effort holds altitude; weaker strokes slowly sink. While singing, flapping always holds
+                    // altitude so the pitch alone sets climb / dive, in proportion (no step at the dead-zone edge).
+                    float flapLift = Mathf.Max(0, gravity - lift) * (intent.voice ? 1 : Mathf.Clamp01(flapPower));
+                    flapLift *= 1 + strokeLift * Mathf.Clamp(-elevationRate / 400, -1, 1);   // lift on the downstroke
+                    lift += flapLift;
+                }
+            }
+            float vAccel = lift - gravity - VerticalSpeed * (spread || intent.brake ? earDrag : restDrag);
+            if (intent.voice) vAccel += intent.vertical >= 0 ? intent.vertical * climbThrust : intent.vertical * diveThrust;
+            VerticalSpeed += vAccel * dt;
+
+            // Trading height for speed: diving speeds the elephant up, climbing without flapping slows it down.
+            if (!intent.brake && intent.flap <= .1f && State != FlightState.Hovering)
+                Speed = Mathf.Clamp(Speed - VerticalSpeed * gravity * diveExchange / Mathf.Max(Speed, 4) * dt, 0, maxSpeed);
 
             bool askingDown = intent.voice && intent.pitch <= landingPitch && intent.vertical < 0;
             float minHeight = Floor + (FloorLandable ? (askingDown ? 0 : cruiseClearance) : waterClearance);
-            if (position.y < minHeight + 2 && vTarget < 0 && !(askingDown && FloorLandable))
-                vTarget = Mathf.Max(vTarget, (minHeight - position.y) * 1.2f);          // level off softly (forgiving)
+            // A cushion of air above the floor levels the elephant off softly (forgiving) unless it asks to land.
+            float cushion = (minHeight - position.y) * 1.2f;
+            if (VerticalSpeed < cushion && position.y < minHeight + 6 && !(askingDown && FloorLandable))
+                VerticalSpeed = Mathf.MoveTowards(VerticalSpeed, cushion, groundEffect * dt);
             if (!FloorLandable && askingDown && Altitude < waterClearance + 1.5f && !warnedWater)
             { warnedWater = true; Event?.Invoke("water", "cannot land here"); }
             if (FloorLandable) warnedWater = false;
             if (bounds)
             {
                 float ceiling = bounds.groundHeight + bounds.flightCeiling;
-                if (position.y > ceiling - 10) vTarget = Mathf.Min(vTarget, (ceiling - position.y) * .5f);
+                if (position.y > ceiling - 10) VerticalSpeed = Mathf.Min(VerticalSpeed, (ceiling - position.y) * .5f);
             }
-            VerticalSpeed = Mathf.MoveTowards(VerticalSpeed, vTarget, verticalAcceleration * dt);
 
             Steer(dt, intent);
             Move(dt);
@@ -432,7 +474,16 @@ namespace WhenElephantsFly.Flight
             deploy = Mathf.MoveTowards(deploy, wantDeploy, dt * (wantDeploy > deploy ? 2.2f : 1.2f));
             if (ears)
             {
-                ears.leftArm = intent.left; ears.rightArm = intent.right;
+                bool coasting = Airborne && State != FlightState.Hovering && State != FlightState.Landing && intent.flap < .25f;
+                if (coasting)
+                {
+                    // Gliding or coasting between strokes: hold both ears out, never let them hang. Tilting the shoulders
+                    // to steer drops one arm (and can drop out of the glide state), so that shows only through the bank.
+                    float floor = State == FlightState.Gliding ? 85 : 65;
+                    var spread = new ArmPose { elevation = Mathf.Clamp((intent.left.elevation + intent.right.elevation) * .5f, floor, 100), elbow = 5, wrist = 0 };
+                    ears.leftArm = ears.rightArm = spread;
+                }
+                else { ears.leftArm = intent.left; ears.rightArm = intent.right; }
                 ears.deploy = deploy;
                 ears.bank = Airborne ? Bank : intent.bank * .6f;     // standing: the ears answer a shoulder tilt too
                 ears.airspeed = Speed;

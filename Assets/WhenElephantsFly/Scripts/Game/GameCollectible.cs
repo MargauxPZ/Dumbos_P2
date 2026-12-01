@@ -116,9 +116,9 @@ namespace WhenElephantsFly.Game
             if (sparkles) sparkles.Stop();
             if (IsGate)
             {
-                // Completed: the frame turns to lit gold and stays (visibly different from gates still to do).
+                // Completed: the frame flashes lit gold, then the gate shrinks away (see UpdateGate).
                 if (frame && completedFrame) frame.sharedMaterial = completedFrame;
-                // Done: it stays as a lit landmark but is no longer an obstacle on the way to what's next.
+                // No longer an obstacle on the way to what's next.
                 if (frame && frame.TryGetComponent<MeshCollider>(out var col)) col.enabled = false;
                 if (core) core.gameObject.SetActive(false);
                 if (halo) halo.gameObject.SetActive(false);
@@ -179,6 +179,13 @@ namespace WhenElephantsFly.Game
             brightness = Mathf.Lerp(brightness, target, 1 - Mathf.Exp(-Mathf.Max(0, t - roleChangedAt + .02f) * 4));
             if (role == Role.Current) transform.localScale *= 1 + pulse * .025f;
             else if (role == Role.Later) transform.localScale *= .94f;
+            if (Collected)
+            {
+                // Passed: a short golden swell, then it shrinks away (the burst particles carry the light on).
+                float k = Mathf.Clamp01((t - collectedAt) / .8f);
+                transform.localScale = Vector3.one * (1 + Mathf.Sin(Mathf.Min(k * 3, 1) * Mathf.PI) * .12f) * (1 - Mathf.SmoothStep(0, 1, (k - .2f) / .8f));
+                if (k >= 1) { gameObject.SetActive(false); return; }
+            }
             if (frame && !Collected && (colours.Count > 0 || amounts.Count > 0))
             {
                 frame.GetPropertyBlock(block);

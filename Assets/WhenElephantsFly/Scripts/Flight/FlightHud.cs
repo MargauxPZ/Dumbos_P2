@@ -4,11 +4,11 @@ using UnityEngine.InputSystem;
 namespace WhenElephantsFly.Flight
 {
     /// <summary>
-    /// Minimal flight feedback and the "Teach your elephant to fly" tutorial.
-    /// Normal play: a small corner card (flight state, flapping effort, voice pitch on the player's own scale with
-    /// the neutral band, rising / holding / sinking, tracking) plus short toasts. The world gives the rest of the
+    /// Minimal flight feedback.
+    /// Normal play: a small corner readout without a background (flight state, bars for flapping effort, voice pitch
+    /// on the player's own scale with the neutral band, and veer, plus tracking) plus short toasts. The world gives the rest of the
     /// feedback (ears, wind trails, sparkles).
-    /// Keys: F1 tutorial / recalibrate · F2 details for debugging · H hide the card. Tab still opens DigiPhant's panel.
+    /// Keys: F2 details for debugging · H hide the card. Tab still opens DigiPhant's panel.
     /// </summary>
     [DefaultExecutionOrder(700)]
     public class FlightHud : MonoBehaviour
@@ -18,39 +18,16 @@ namespace WhenElephantsFly.Flight
         public FlightRecorder recorder;
         public bool showCard = true;
         public bool showDetails;
-        [Tooltip("Start the tutorial automatically when this player has not calibrated yet.")]
-        public bool tutorialWhenUncalibrated = true;
 
-        public bool TutorialActive => step >= 0;
-        public int TutorialStep => step;
-
-        int step = -1;
-        float stepTime, holdTime, doneTime = -10, toastUntil;
+        float toastUntil;
         string toast = "";
-        bool leftSeen, rightSeen, subscribed;
-        int takeoffsAtStep, landingsAtStep;
-        GUIStyle title, body, small, chip;
+        bool subscribed;
+        GUIStyle title, small, chip, cardTitle, cardSmall;
         Texture2D panel, white;
-
-        static readonly string[] Steps =
-        {
-            "Stand comfortably in front of the camera, arms relaxed.",
-            "Extend both arms out to the sides, like an aeroplane.",
-            "Flap your arms: raise and lower them, like a bird.",
-            "Tilt your shoulders to the left… then to the right.",
-            "Show both open palms in front of you, at shoulder height: stop!",
-            "Hum a comfortable LOW note.",
-            "Hum a comfortable MIDDLE note.",
-            "Hum a comfortable HIGH note.",
-            "Your first take-off: keep flapping until your feet leave the ground!",
-            "Land safely: glide down and hum your low note near the ground.",
-        };
 
         void Start()
         {
             if (flight && !subscribed) { flight.Event += OnEvent; subscribed = true; }
-            bool calibrated = hub && hub.body && hub.body.calibrated && hub.voice && hub.voice.calibrated;
-            if (tutorialWhenUncalibrated && !calibrated && Application.isPlaying) Begin();
         }
 
         void OnDestroy() { if (flight && subscribed) flight.Event -= OnEvent; }
@@ -65,92 +42,12 @@ namespace WhenElephantsFly.Flight
 
         public void Toast(string text, float seconds = 2.2f) { toast = text; toastUntil = Time.unscaledTime + seconds; }
 
-        public void Begin()
-        {
-            step = 0; stepTime = 0; holdTime = 0; leftSeen = rightSeen = false;
-            if (flight) flight.allowTakeoff = false;
-            recorder?.Log("tutorial", "start", "");
-        }
-
-        public void End(bool completed)
-        {
-            if (step < 0) return;
-            recorder?.Log("tutorial", completed ? "complete" : "exit", $"step {step + 1}");
-            step = -1;
-            if (flight) flight.allowTakeoff = true;
-            if (completed) { doneTime = Time.unscaledTime; Toast("Your elephant can fly!", 3.5f); }
-        }
-
-        void Next()
-        {
-            recorder?.Log("tutorial", "step done", $"{step + 1}: {Steps[step]}");
-            step++; stepTime = 0; holdTime = 0;
-            if (step >= Steps.Length) { End(true); return; }
-            if (step == 8 && flight) { flight.allowTakeoff = true; takeoffsAtStep = flight.Takeoffs; }
-            if (step == 9 && flight) landingsAtStep = flight.Landings;
-            var voice = hub ? hub.voice : null;
-            if (voice && voice.Listening)
-            {
-                if (step == 5) voice.BeginCapture(VoicePitchTracker.Capture.Noise, 1.5f);   // a quiet moment first
-            }
-        }
-
         void Update()
         {
             var k = Keyboard.current;
-            if (k != null)
-            {
-                if (k.f1Key.wasPressedThisFrame) { if (TutorialActive) End(false); else Begin(); }
-                if (k.f2Key.wasPressedThisFrame) showDetails = !showDetails;
-                if (k.hKey.wasPressedThisFrame) showCard = !showCard;
-                if (TutorialActive && k.enterKey.wasPressedThisFrame) Next();
-                if (TutorialActive && k.escapeKey.wasPressedThisFrame) End(false);
-            }
-            if (TutorialActive) Tutorial(Time.unscaledDeltaTime);
-        }
-
-        void Tutorial(float dt)
-        {
-            stepTime += dt;
-            var i = hub ? hub.Current : FlightIntent.Idle;
-            var b = hub ? hub.body : null;
-            var v = hub ? hub.voice : null;
-            switch (step)
-            {
-                case 0:
-                    if (b && b.Fresh) holdTime += dt; else holdTime = 0;
-                    if (holdTime > 1.5f && b.CalibrateFromCurrent()) { Toast("Got you!"); Next(); }
-                    else if (hub && hub.BodySource == "keyboard") Next();     // keyboard play: nothing to calibrate
-                    break;
-                case 1: Hold(i.glide > .7f, 1); break;
-                case 2: if (i.flapCycles >= 3) Next(); break;
-                case 3:
-                    if (i.bank < -.45f) leftSeen = true;
-                    if (leftSeen && i.bank > .45f) rightSeen = true;
-                    if (leftSeen && rightSeen) Next();
-                    break;
-                case 4: Hold(i.brake, .5f); break;
-                case 5: case 6: case 7:
-                    if (v && v.Listening)
-                    {
-                        var want = step == 5 ? VoicePitchTracker.Capture.Low : step == 6 ? VoicePitchTracker.Capture.Middle : VoicePitchTracker.Capture.High;
-                        if (v.Capturing == VoicePitchTracker.Capture.None)
-                        {
-                            if (stepTime > .2f && v.LastCaptureResult.StartsWith(want.ToString()) && !v.LastCaptureResult.Contains("not enough")) { Toast(v.LastCaptureResult); Next(); }
-                            else if (v.Present) v.BeginCapture(want, 2.5f);        // starts when the hum starts
-                        }
-                    }
-                    else if (i.voice) Hold(step == 5 ? i.pitch < -.4f : step == 6 ? Mathf.Abs(i.pitch) < .2f : i.pitch > .4f, .6f);
-                    break;
-                case 8: if (flight && flight.Takeoffs > takeoffsAtStep) Next(); break;
-                case 9: if (flight && flight.Landings > landingsAtStep) Next(); break;
-            }
-        }
-
-        void Hold(bool condition, float seconds)
-        {
-            holdTime = condition ? holdTime + Time.unscaledDeltaTime : 0;
-            if (holdTime >= seconds) Next();
+            if (k == null) return;
+            if (k.f2Key.wasPressedThisFrame) showDetails = !showDetails;
+            if (k.hKey.wasPressedThisFrame) showCard = !showCard;
         }
 
         // ---------------- drawing ----------------
@@ -161,8 +58,9 @@ namespace WhenElephantsFly.Flight
             panel = Solid(new Color(1f, 1f, 1f, .82f));
             white = Solid(Color.white);
             title = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, wordWrap = true, normal = { textColor = new Color(.08f, .12f, .26f) } };
-            body = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true, normal = { textColor = new Color(.10f, .14f, .26f) } };
             small = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, normal = { textColor = new Color(.28f, .34f, .48f) } };
+            cardTitle = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
+            cardSmall = new GUIStyle(GUI.skin.label) { fontSize = 12, normal = { textColor = new Color(1, 1, 1, .92f) } };
             chip = new GUIStyle(GUI.skin.box) { fontSize = 16, alignment = TextAnchor.MiddleCenter, normal = { background = panel, textColor = new Color(.08f, .12f, .26f) }, padding = new RectOffset(14, 14, 8, 8) };
         }
 
@@ -177,7 +75,6 @@ namespace WhenElephantsFly.Flight
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
             float w = Screen.width / s, h = Screen.height / s;
 
-            if (TutorialActive) DrawTutorial(w, h);
             if (showCard) DrawCard(h);
             if (Time.unscaledTime < toastUntil)
             {
@@ -188,35 +85,13 @@ namespace WhenElephantsFly.Flight
             GUI.matrix = m;
         }
 
-        void DrawTutorial(float w, float h)
-        {
-            var r = new Rect(w / 2 - 280, h - 210, 560, 150);
-            GUI.DrawTexture(r, panel);
-            GUI.Label(new Rect(r.x + 20, r.y + 12, r.width - 40, 30), $"Teach your elephant to fly  //  {step + 1} / {Steps.Length}", title);
-            GUI.Label(new Rect(r.x + 20, r.y + 48, r.width - 40, 52), Steps[step], body);
-            string hint = "Enter: skip step   //   Esc: leave tutorial";
-            var v = hub ? hub.voice : null;
-            if (step >= 5 && step <= 7)
-            {
-                if (v && v.Listening)
-                    hint = v.Capturing != VoicePitchTracker.Capture.None
-                        ? (v.Capturing == VoicePitchTracker.Capture.Noise ? "Stay quiet for a moment…" : $"Listening… {v.CaptureProgress * 100:F0}%   ({(v.Present ? v.Hz.ToString("F0") + " Hz" : "keep humming")})")
-                        : (step == 5 && v.LastCaptureResult.StartsWith("noise") ? "Thanks. Now hum, no need to be loud." : "Start humming when you are ready.");
-                else hint = "No microphone: hold ↓ (low), N (middle) or ↑ (high).   " + hint;
-            }
-            if (step == 0 && !(hub && hub.body && hub.body.Fresh)) hint = "Waiting for the camera…  (keyboard: press Space to continue)   //   " + hint;
-            if (step == 0 && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Next();
-            GUI.Label(new Rect(r.x + 20, r.y + 108, r.width - 40, 30), hint, small);
-        }
-
         void DrawCard(float h)
         {
             var i = flight.LastIntent;
-            var r = new Rect(18, h - 150, 230, 132);
-            GUI.DrawTexture(r, panel);
+            var r = new Rect(22, h - 132, 230, 116);
             string state = flight.State switch
             {
-                FlightState.Grounded => "On the ground",
+                FlightState.Grounded => "",
                 FlightState.Preparing => $"Getting ready… {flight.TakeoffCharge * 100:F0}%",
                 FlightState.TakingOff => "Taking off!",
                 FlightState.Flying => "Flying",
@@ -225,44 +100,54 @@ namespace WhenElephantsFly.Flight
                 FlightState.Landing => "Landing",
                 _ => flight.State.ToString(),
             };
-            GUI.Label(new Rect(r.x + 12, r.y + 8, 210, 24), state, title.fontSize == 22 ? new GUIStyle(title) { fontSize = 17 } : title);
-            // Flap effort.
-            GUI.Label(new Rect(r.x + 12, r.y + 36, 60, 18), "flap", small);
-            Bar(new Rect(r.x + 52, r.y + 41, 120, 8), i.flap, new Color(1f, .45f, .05f));
-            // Voice pitch on the player's own scale: low | neutral band | high.
-            GUI.Label(new Rect(r.x + 12, r.y + 56, 60, 18), "voice", small);
-            var strip = new Rect(r.x + 52, r.y + 61, 120, 8);
-            Bar(strip, 0, Color.clear);
+            Shadowed(new Rect(r.x, r.y, 220, 26), state, cardTitle);
+
             var v = hub ? hub.voice : null;
             float dz = v ? v.deadZone : .25f;
-            GUI.color = new Color(.75f, .9f, 1f, .9f);
-            GUI.DrawTexture(new Rect(strip.center.x - strip.width * dz / 2.6f, strip.y, strip.width * dz / 1.3f, strip.height), white);
-            if (i.voice)
-            {
-                float x = strip.center.x + Mathf.Clamp(i.pitch, -1.3f, 1.3f) / 1.3f * strip.width / 2;
-                GUI.color = new Color(.45f, .3f, .85f);
-                GUI.DrawTexture(new Rect(x - 4, strip.y - 3, 8, 14), white);
-            }
-            GUI.color = Color.white;
-            string vertical = !i.voice ? "–" : i.vertical > .05f ? "▲ rising" : i.vertical < -.05f ? "▼ sinking" : "● holding";
-            GUI.Label(new Rect(r.x + 178, r.y + 54, 60, 18), vertical, small);
-            // Tracking.
+            BarRow(r.y + 34, "flap", Mathf.Clamp01(i.flap), false, new Color(1f, .55f, .15f), 0);
+            BarRow(r.y + 56, "voice", i.voice ? Mathf.Clamp(i.pitch, -1.3f, 1.3f) / 1.3f : 0, true, new Color(.62f, .48f, 1f), dz / 1.3f);
+            BarRow(r.y + 78, "veer", Mathf.Clamp(i.bank, -1, 1), true, new Color(.35f, .85f, .95f), 0);
+
             string bodySrc = hub ? hub.BodySource : "none", voiceSrc = hub ? hub.VoiceSource : "none";
-            bool ok = bodySrc != "none";
-            GUI.color = ok ? new Color(.4f, .8f, .5f) : new Color(.95f, .65f, .3f);
-            GUI.DrawTexture(new Rect(r.x + 14, r.y + 83, 9, 9), white);
+            GUI.color = bodySrc != "none" ? new Color(.45f, .9f, .55f) : new Color(1f, .7f, .3f);
+            GUI.DrawTexture(new Rect(r.x + 1, r.y + 106, 7, 7), white);
             GUI.color = Color.white;
-            GUI.Label(new Rect(r.x + 28, r.y + 76, 200, 18), $"body: {bodySrc} // voice: {voiceSrc}", small);
-            if (!string.IsNullOrEmpty(i.gesture) && i.gesture != "none" && i.gesture != "standing")
-                GUI.Label(new Rect(r.x + 12, r.y + 98, 210, 18), i.gesture, small);
-            GUI.Label(new Rect(r.x + 12, r.y + 112, 210, 18), recorder && recorder.Recording ? "● recording (F5)" : "F1 tutorial // H hide", small);
+            string status = $"body: {bodySrc} // voice: {voiceSrc}";
+            if (recorder && recorder.Recording) status += "  // ● rec";
+            Shadowed(new Rect(r.x + 14, r.y + 100, 260, 18), status, cardSmall);
         }
 
-        void Bar(Rect r, float value, Color c)
+        void BarRow(float y, string label, float value, bool centred, Color c, float band)
         {
-            GUI.color = new Color(.85f, .82f, .9f, .9f); GUI.DrawTexture(r, white);
-            GUI.color = c; GUI.DrawTexture(new Rect(r.x, r.y, r.width * Mathf.Clamp01(value), r.height), white);
+            const float x = 22, bx = 70, bw = 140, bh = 8;
+            Shadowed(new Rect(x, y - 5, 48, 18), label, cardSmall);
+            var bar = new Rect(bx, y, bw, bh);
+            GUI.color = new Color(0, 0, 0, .35f); GUI.DrawTexture(new Rect(bar.x - 1, bar.y - 1, bar.width + 2, bar.height + 2), white);
+            GUI.color = new Color(1, 1, 1, .22f); GUI.DrawTexture(bar, white);
+            if (band > 0)
+            {
+                GUI.color = new Color(1, 1, 1, .3f);
+                GUI.DrawTexture(new Rect(bar.center.x - bw * band / 2, bar.y, bw * band, bh), white);
+            }
+            GUI.color = c;
+            if (centred)
+            {
+                float half = bw / 2 * Mathf.Abs(value);
+                GUI.DrawTexture(new Rect(value < 0 ? bar.center.x - half : bar.center.x, bar.y, half, bh), white);
+                GUI.color = new Color(1, 1, 1, .8f);
+                GUI.DrawTexture(new Rect(bar.center.x - .5f, bar.y - 2, 1, bh + 4), white);
+            }
+            else GUI.DrawTexture(new Rect(bar.x, bar.y, bw * value, bh), white);
             GUI.color = Color.white;
+        }
+
+        static void Shadowed(Rect r, string text, GUIStyle style)
+        {
+            var c = style.normal.textColor;
+            style.normal.textColor = new Color(0, 0, 0, .6f);
+            GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), text, style);
+            style.normal.textColor = c;
+            GUI.Label(r, text, style);
         }
 
         void DrawDetails(float w)

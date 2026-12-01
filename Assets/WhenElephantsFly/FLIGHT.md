@@ -6,20 +6,24 @@ The tracking bridge gains one extra UDP packet; its existing protocol is unchang
 
 ## Playing
 
-1. Start the camera bridge as usual. `DigiPhantStarter/Tracking/bridge.py` sends one extra packet with P1's arm,
-   shoulder and hip landmarks plus open palms, on base port + 4 (5059).
-2. Press Play in `Scenes/WhenElephantsFly`. On a first run, **"Teach your elephant to fly"** starts by itself:
-   stand, arms out, flap, tilt, palms, then low, middle and high hums, take off and land.
-   F1 runs it again, which also recalibrates the player.
+1. Start the camera bridge as usual. Three players stand side by side, one in each third of the camera preview
+   (the bridge draws the zones):
+   - **left third, the turner:** leans left / right to turn;
+   - **centre, the singer:** hums into the microphone (not tracked);
+   - **right third, the flapper:** arms, flapping, gliding and the palm brake.
+
+   `DigiPhantStarter/Tracking/bridge.py` sends one extra packet on base port + 4 (5059) with the flapper's arm,
+   shoulder and hip landmarks, their open palms, and the turner's landmarks. If two people share a zone, the one
+   nearest the camera counts.
+2. Press Play in `Scenes/WhenElephantsFly`.
 
 | Your body | The elephant |
 | --- | --- |
-| Flap both arms repeatedly | Ears unfold and flap. The body bounces, and after about 3 strokes of effort the feet leave the ground. In the air, flapping drives it forward and holds altitude |
-| Arms held out like an aeroplane | Ears spread, glide (momentum kept, gentle sink) |
-| Lower your left / right shoulder | Bank and turn left / right; the ears answer asymmetrically |
-| Lean forward / back | Speed up / slow down (the body pitches with you) |
+| Flap both arms repeatedly | Ears unfold and flap. The body bounces, and after about 3 strokes of effort the feet leave the ground. In the air, flapping drives it forward and fights gravity: full-effort strokes hold altitude (lift pulses on each downstroke), weaker ones slowly sink |
+| Arms held out like an aeroplane | Ears spread, glide: gravity pulls it down a shallow slope, diving gains speed and speed gives lift; from a standstill it drops until the ears catch air |
+| Turner: lean your upper body to your left / right | Bank and turn left / right; the ears answer asymmetrically. Measured as the hip→shoulder angle; if the turner's hips are out of frame, their shoulder tilt is used |
 | Both open palms in front at shoulder height, held briefly | Brake to a hover; the ears make small stabilising strokes |
-| Hum high / middle / low (your own calibrated notes) | Rise / hold altitude / descend |
+| Hum high / middle / low (your own calibrated notes) | Rise / hold altitude / descend. Without flapping gravity always wins, so the middle note only holds altitude while flapping |
 | Hum low near solid ground | Land: the elephant slows, stretches its legs, folds its ears and touches down |
 
 Keyboard (simulated player, no camera or microphone needed):
@@ -33,9 +37,9 @@ Keyboard (simulated player, no camera or microphone needed):
 
 Other keys:
 
-- **F1** tutorial
 - **F2** details
 - **F5** start/stop recording
+- **Shift+G** flight assist on/off (off by default)
 - **H** hide the card
 - **Tab** DigiPhant panel (unchanged)
 
@@ -49,7 +53,7 @@ The player's arm is mapped joint by joint onto the ear, continuously, without tr
 | Elbow bend | Middle third of the ear folds down and sweeps back | `fold = elbow × elbowFold`, spread over the middle bones |
 | Wrist (forearm relative to the upper arm) | Outer third / tip | `tip = wrist × wristGain` |
 | Stroke speed | Feathering (the leading edge dips on the downstroke) | twist ∝ raise velocity |
-| Shoulder tilt | Banking: inner ear lower, outer ear higher | asymmetric raise and sweep |
+| Turner's lean | Banking: inner ear lower, outer ear higher | asymmetric raise and sweep |
 
 Each ear is a chain of 8 bones skinning a 4 m membrane, so the span is about twice the body length. The membrane has a rounded
 planform, an elliptical (rounded-edge) section, a slight cup, grey skin outside and pink veined skin inside. Every bone
@@ -61,10 +65,11 @@ top edge level with the crown, and stands slightly off the neck and shoulder (`h
 Every few seconds both ears fan gently out and back, as resting elephants do (`idleFan`, `idleFanPeriod`).
 The ears unfold to full size as the player raises or flaps their arms.
 
-**The candy elephant.** On Rebuild World the scene's elephant is restyled as an amber gummy candy (`CandyElephant`):
+**The candy elephant.** On Rebuild World the scene's elephant is restyled as a soft blue-grey gummy baby elephant in a circus costume (`CandyElephant`):
 - **Body and ears:** the `Gummy Character` shader. It gives a gel colour that deepens with thickness, light shining through, a glow along thin edges and a soft rim, and keeps the original texture as detail so the eyes and wrinkles read.
-- **Ears:** more translucent than the body, with a lighter inner side.
-- **Eyes:** glossy candy eyes with a catch-light, on the eye bones.
+- **Ears:** big, round and floppy (they stay large at rest), more translucent than the body, with a blush-pink inner side.
+- **Eyes:** big cartoon eyes (white, blue iris, pupil, two catch-lights), on the eye bones.
+- **Costume:** a little floppy yellow felt hat with a pom-pom on the crown and a red-and-yellow ruffled collar at the narrowest part of the neck, both fitted to the posed mesh; `CostumeWobble` gives them cartoon follow-through.
 - **Original asset:** `Assets/Elephant` is not touched.
 - **Gummy feel:** `CandyJiggle` gives a soft squash on take-off, landing and each stroke.
 - **Flock:** `FlightBirds` is a small flock (7 birds) that keeps the elephant company, driven by the flight states:
@@ -83,7 +88,12 @@ downstroke.
 - **Flapping** is detected from turning points of the mean arm elevation, with hysteresis (a stroke must travel
   ≥ 28°). It counts only if both arms move the same way most of the time, so alternating, walking-style swings are not
   flaps. A single raised-arm pose never takes off: take-off needs accumulated effort and at least 3 cycles.
-- **Shoulder tilt** uses the 2D image (the most stable monocular cue). Landmark sides are the person's own
+- **Three zones.** The bridge picks one person per third of the unmirrored frame by shoulder centre. In zones mode
+  (`zones: 1` in the packet) only the turner steers, and forward/back lean is ignored (no speed control from the body),
+  so the flapper's posture never turns the elephant.
+- **Sideways lean** (turner) is the image-plane angle of the hip→shoulder line, against the calibrated neutral
+  (`fullSideLean`, `sideLeanDeadZone`). Without visible hips it falls back to shoulder tilt.
+- **Shoulder tilt** (single-player packets without zones) uses the 2D image (the most stable monocular cue). Landmark sides are the person's own
   (MediaPipe on the unmirrored frame), so left and right are correct even when a preview is mirrored.
 - **Forward/back lean** uses MediaPipe's metric world landmarks: the angle of the hip→shoulder vector in depth,
   relative to the calibrated neutral pose. When the hips are not visible it falls back to the apparent shoulder width
@@ -104,16 +114,19 @@ humming works. Unreliable estimates are rejected by:
 - smoothing.
 
 Pitch is normalised in semitones against **this player's** low, middle and high notes, so −1 is their low note,
-0 their middle and +1 their high. A dead zone around the middle note (±0.25) holds altitude. After the voice stops,
+0 their middle and +1 their high. A dead zone around the middle note (±0.25) adds no climb or descent (so it holds altitude while flapping;
+gliding still drifts down). Outside it the push is proportional: the further from the middle note, the faster the climb or descent,
+reaching full strength at the calibrated high / low note. While the player sings, flapping always holds altitude, so the pitch alone sets
+how fast the elephant rises or sinks. After the voice stops,
 an 0.8 s grace period holds altitude while the player breathes; then voice control hands back to flapping or gliding.
-Silence never causes a drop. Audio is never stored: only the pitch estimate and its confidence are logged.
+Silence never causes a crash: a cushion of air levels the elephant off above the floor unless it hums low to land. Audio is never stored: only the pitch estimate and its confidence are logged.
 
 ### Priorities when inputs combine
 
 1. Collisions and ground contact: soft bump and slide, then reduced steering for 0.8 s; the floor is never crossed.
 2. A confirmed brake overrides propulsion.
 3. Confident voice decides vertical movement.
-4. Shoulder tilt steers.
+4. The turner's lean steers.
 5. Arms drive the ears and propulsion.
 6. Missing or unreliable input settles into a calm glide. Ears stay spread, the elephant levels off 3.5 m above
    landable ground, and it hovers 2.2 m over water.
@@ -132,7 +145,7 @@ enough to see the giant hands and sieve.
 | `VoicePitchTracker` | Microphone → YIN → calibrated pitch → vertical command |
 | `SimulatedFlightInput` | Keyboard player, and `Synth()` for scripted tests |
 | `FlightInputHub` | Chooses the source per channel (live, keyboard or scripted) and labels it |
-| `FlightHud` | Corner card, toasts, tutorial, details (F2) |
+| `FlightHud` | Corner readout (flap, voice and veer bars), toasts, details (F2) |
 | `FlightEffects` | Wind trails from the ear tips, take-off sparkles, landing dust |
 | `FlightRecorder` | Research data (below) |
 | `FlightTerrain` (`Flight Terrain.asset`) | Baked floor heights and landability on a 2 m grid |
@@ -154,7 +167,7 @@ or tweak in Play mode and copy the values back.
   - voice source, voice, normalised pitch, vertical command, pitch (Hz), raw pitch, confidence, RMS level;
   - collision count;
   - optionally P1's raw 2D landmarks (`includeRawLandmarks`).
-- `flight_<stamp>_events.jsonl`: take-offs, landings, collisions, tracking lost or regained, state changes, tutorial steps.
+- `flight_<stamp>_events.jsonl`: take-offs, landings, collisions, tracking lost or regained, state changes.
 - `flight_<stamp>_summary.json`: duration, airborne time, take-offs, landings, collisions, interruptions; `audioStored: false`.
 
 ## Testing status

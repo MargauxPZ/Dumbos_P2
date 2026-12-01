@@ -109,6 +109,10 @@ namespace WhenElephantsFly.EditorTools
             Check(v.calibrated && Mathf.Abs(v.lowHz - 120) < 3 && Mathf.Abs(v.middleHz - 170) < 3 && Mathf.Abs(v.highHz - 250) < 4,
                 $"voice calibration low/mid/high = {v.lowHz:F0}/{v.middleHz:F0}/{v.highHz:F0} Hz (sang 120/170/250)");
             Feed(170, 1); Check(v.Valid && v.Vertical == 0, $"middle note holds altitude (vertical {v.Vertical:F2})");
+            Feed(195, 1); float slight = v.Vertical;
+            Feed(220, 1); float higher = v.Vertical;
+            Check(slight > 0 && higher > slight + .15f && higher < 1,
+                $"climb grows with pitch (vertical {slight:F2} at 195 Hz, {higher:F2} at 220 Hz)");
             Feed(245, 1); Check(v.Vertical > .6f, $"high note rises (vertical {v.Vertical:F2})");
             Feed(122, 1); Check(v.Vertical < -.6f, $"low note descends (vertical {v.Vertical:F2})");
             Feed(245, 1, .03f); Check(v.Vertical > .6f, $"soft humming works as well as loud (vertical {v.Vertical:F2} at 1/8 the level)");
@@ -244,6 +248,47 @@ namespace WhenElephantsFly.EditorTools
             me.visible = false; Run(body, me, ref time, 1);
             Check(!body.Fresh && body.TrackingInterruptions >= 1, "losing the body is detected (tracking lost)");
             Object.DestroyImmediate(body.gameObject);
+
+            // Zones: left-third steerer leans to turn, right-third flapper's shoulders and lean are ignored.
+            float[] Steerer(float side, bool hips = true)
+            {
+                var s = new float[36];
+                float a = Mathf.Deg2Rad * side;                                   // + = own left = image right
+                var hip = new Vector2(.15f, .8f); var mid = hip + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * .3f;
+                void Set(int i, Vector2 v, float vis) { s[i * 4] = v.x; s[i * 4 + 1] = v.y; s[i * 4 + 3] = vis; }
+                for (int i = 0; i < 9; i++) Set(i, mid, .95f);
+                Set(1, mid + new Vector2(.06f, 0), .95f); Set(2, mid - new Vector2(.06f, 0), .95f);
+                Set(7, hip + new Vector2(.04f, 0), hips ? .95f : .1f); Set(8, hip - new Vector2(.04f, 0), hips ? .95f : .1f);
+                return s;
+            }
+            var zoned = New(); var flapper = new Person(); float lean = 0; bool steererThere = true;
+            double tz = 0;
+            void RunZones(float seconds)
+            {
+                for (float s = 0; s < seconds; s += 1 / 30f, tz += 1 / 30.0)
+                {
+                    var packet = flapper.Packet(tz);
+                    packet.zones = 1; packet.s = steererThere ? Steerer(lean) : new float[0];
+                    if (!flapper.visible) { packet.p = new float[0]; packet.w = new float[0]; }
+                    zoned.Ingest(packet, tz); zoned.Tick(tz);
+                }
+            }
+            RunZones(1);
+            Check(zoned.Zoned && zoned.Fresh && zoned.CalibrateFromCurrent(), "zones: steerer and flapper calibrate together");
+            lean = 15; RunZones(1);
+            Check(zoned.BankValue < -.4f, $"zones: steerer leaning to their left = turn left ({zoned.BankValue:F2}, {zoned.SideLeanDegrees:F1}°)");
+            lean = -15; RunZones(1);
+            Check(zoned.BankValue > .4f, $"zones: steerer leaning to their right = turn right ({zoned.BankValue:F2})");
+            lean = 2; RunZones(1);
+            Check(zoned.BankValue == 0, "zones: small sideways leans stay in the dead zone");
+            lean = 0; flapper.tilt = 12; flapper.lean = 16; RunZones(1);
+            Check(zoned.BankValue == 0 && zoned.LeanValue == 0, "zones: the flapper's shoulder tilt and lean do not steer or change speed");
+            flapper.tilt = 0; flapper.lean = 0;
+            flapper.visible = false; lean = 15; RunZones(1);
+            Check(zoned.Fresh && !zoned.FlapperFresh && zoned.BankValue < -.4f, "zones: steering works while the flapper is out of frame");
+            flapper.visible = true; steererThere = false; RunZones(1);
+            Check(zoned.FlapperFresh && zoned.BankValue == 0, "zones: no steerer = fly straight");
+            Object.DestroyImmediate(zoned.gameObject);
             PlayerPrefs.DeleteKey("flight.body.calibrated");
         }
 
@@ -298,19 +343,20 @@ namespace WhenElephantsFly.EditorTools
             int startTakeoffs = flight.Takeoffs, startLandings = flight.Landings, startCollisions = flight.Collisions;
             Phase("stand", 1);
             Check(flight.State == FlightState.Grounded, "standing still stays grounded");
-            Phase("one flap", .6f, flap: true);
-            Check(flight.State != FlightState.TakingOff && !flight.Airborne, "a single stroke does not take off");
+            Phase("half a stroke", .6f, flap: true);
+            Check(flight.State != FlightState.TakingOff && !flight.Airborne, "half a stroke does not take off");
             Phase("rest", 1.5f);
-            Phase("take-off flapping", 5, flap: true);
-            Check(flight.Takeoffs == startTakeoffs + 1 && flight.Airborne, $"repeated flapping takes off ({flight.State}, altitude {flight.Altitude:F1} m)");
+            Phase("take-off flapping", 1, flap: true);
+            Check(flight.Takeoffs == startTakeoffs + 1 && flight.Airborne, $"the first full stroke takes off ({flight.State}, altitude {flight.Altitude:F1} m)");
+            Phase("climb out", 4, flap: true);
             Phase("flap and hum high", 5, flap: true, pitch: .8f);
             float climbed = flight.Altitude - marks["flap and hum high"].alt;
             Check(climbed > 12, $"flapping + high note climbs ({climbed:F1} m in 5 s)");
             Phase("glide, middle note (settle)", 2, glide: true, pitch: 0);
             Phase("glide, middle note", 4, glide: true, pitch: 0);
-            float drift = Mathf.Abs(flight.travel.position.y - marks["glide, middle note"].y);
+            float glideLoss = marks["glide, middle note"].y - flight.travel.position.y;
             float settle = flight.travel.position.y - marks["glide, middle note (settle)"].y;
-            Check(flight.State == FlightState.Gliding && drift < .5f, $"gliding with the middle note holds altitude (drift {drift:F2} m over 4 s; {settle:F1} m of climb momentum before that)");
+            Check(flight.State == FlightState.Gliding && glideLoss > 2 && glideLoss < 12, $"gliding without flapping drifts down, even on the middle note ({glideLoss:F2} m over 4 s; {settle:F1} m of climb momentum before that)");
             Phase("glide, tilt left", 3, glide: true, bank: -.8f, pitch: 0);
             float left = Mathf.DeltaAngle(marks["glide, tilt left"].heading, flight.Heading);
             Check(left < -40, $"tilting left turns left ({left:F0}°)");
@@ -332,7 +378,7 @@ namespace WhenElephantsFly.EditorTools
             Check(rise > 6 && slide < 1.5f, $"hovering + high note rises straight up (+{rise:F1} m, {slide:F2} m sideways)");
             Phase("glide, silent", 5, glide: true);
             float sink = marks["glide, silent"].y - flight.travel.position.y;
-            Check(sink > .5f && sink < 6, $"gliding in silence sinks gently, no drop ({sink:F1} m in 5 s)");
+            Check(sink > 3 && sink < 30, $"gliding from a standstill falls until the ears catch air ({sink:F1} m in 5 s)");
             Check(flight.Airborne, "silence alone never lands or crashes");
             Phase("fly home", 14, flap: true, pitch: 0, homing: true);
             Phase("glide home, hum low", 30, glide: true, pitch: -.9f, homing: true);
@@ -413,7 +459,7 @@ namespace WhenElephantsFly.EditorTools
                 flight.Teleport(s.at, s.heading, s.state, s.speed);
                 ears.deploy = 1; ears.airspeed = s.speed; ears.bank = s.bank; ears.floorHeight = flight.Floor;
                 ears.leftArm = ears.rightArm = new ArmPose { elevation = s.arms, elbow = 8, wrist = 0 };
-                var intent = FlightIntent.Idle; intent.tracking = true; intent.left = intent.right = ears.leftArm; intent.glide = s.state == FlightState.Gliding ? 1 : 0; intent.bank = s.bank;
+                var intent = FlightIntent.Idle; intent.tracking = true; intent.left = intent.right = ears.leftArm; intent.glide = s.state == FlightState.Gliding ? 1 : 0; intent.flap = s.state == FlightState.Flying ? 1 : 0; intent.bank = s.bank;
                 for (int k = 0; k < 30; k++) { flight.Step(1 / 60f, intent); }
                 flight.Teleport(s.at, s.heading, s.state, s.speed);     // stills: keep the chosen spot
                 ears.Snap();

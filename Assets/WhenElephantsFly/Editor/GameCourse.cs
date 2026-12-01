@@ -68,8 +68,8 @@ namespace WhenElephantsFly.EditorTools
         /// <summary>Hints for the first circles of each level (shown once, when the circle becomes the target).</summary>
         static readonly string[][] Hints =
         {
-            new[] { "Flap your arms to take off: fly through the big circle ahead.", "Lower a shoulder to turn: follow Glow round the curve.", "Stretch your arms out to glide.", "", "", "", "", "Hum a slightly higher note to rise a little." },
-            new[] { "Lower your right shoulder: weave right…", "…then your left: a gentle slalom.", "", "Hum higher: the next circle is a little higher.", "" },
+            new[] { "Flap your arms to take off: fly through the big circle ahead.", "Lean to turn: follow Glow round the curve.", "Stretch your arms out to glide.", "", "", "", "", "Hum a slightly higher note to rise a little." },
+            new[] { "Lean right: weave right…", "…then your left: a gentle slalom.", "", "Hum higher: the next circle is a little higher.", "" },
             new[] { "Into the street: stay in the middle.", "Line up with the hole and fly straight through the donut!", "", "", "" },
             new[] { "Hum a higher note: climb round the beignet balloon.", "", "", "The circles bob: aim for their middle.", "Hum lower to come down the other side." },
             new[] { "Hum higher for the crest…", "…and lower for the trough. Follow the wave.", "", "", "", "" },

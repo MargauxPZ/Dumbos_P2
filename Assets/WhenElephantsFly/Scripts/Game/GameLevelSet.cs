@@ -58,6 +58,14 @@ namespace WhenElephantsFly.Game
         [Tooltip("A pass slightly off-centre still counts: metres beyond the opening's radius.")]
         [Min(0)] public float passForgiveness = 1.5f;
 
+        [Header("Finish by landing")]
+        [Tooltip("After the last required collectible the level only ends once the elephant lands within this many metres " +
+                 "(across) of the landing point. 0: the level ends at the last collectible.")]
+        [Min(0)] public float landingRadius;
+        [Tooltip("Where to land (top of the surface).")]
+        public Vector3 landing;
+        public bool FinishesByLanding => landingRadius > 0;
+
         [NonSerialized] GameRoute cached; [NonSerialized] int cachedCount = -1;
         /// <summary>The flight line (rebuilt when the samples change).</summary>
         public GameRoute Route
