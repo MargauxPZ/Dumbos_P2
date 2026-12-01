@@ -6,7 +6,13 @@ This file is for a teammate, and their coding agent, who will build the flying-c
 setup. Part 2 lists what already exists in the project and how to build without breaking it. Part 3 is the brief
 to give the agent, together with Part 2 (or just point the agent at this file).
 
-Nothing for the circus has been built yet. `Assets/DumboCircus/` does not exist.
+## Status (updated 2026-11-30)
+
+- **Nothing for the circus has been built yet.** `Assets/DumboCircus/` does not exist.
+- **The project has been investigated and a build plan approved.** The plan, the technical findings and the
+  remaining work are in **Part 2b**. Start there: it saves repeating the investigation.
+- **Done so far:** Git LFS setup, tracking setup (21 Python tests pass), `DIGIPHANT_SETUP.md` updated, and this handoff.
+- **Not yet checked:** opening the project in Unity after the LFS download (do models, textures and ears render?).
 
 ---
 
@@ -129,6 +135,194 @@ Use a new `DigiPhant/Dumbo Circus/…` submenu. Don't run these existing items w
 - After the LFS pull on 2026-11-30, no one has yet confirmed in the editor that the team scenes render
   correctly (no pink materials, ears present).
 - Play mode with camera tracking, microphone pitch control and the thumb steering re-test.
+
+---
+
+## Part 2b: Approved plan, technical findings and what's left
+
+The investigation read `FlightSetup.cs`, `EarWingBuilder.cs`, `DreamWorldBuilder.cs`, `ElephantFlight.cs`,
+`FlightInputHub.cs`, `FlightIntent.cs`, `SimulatedFlightInput.cs`, `FlightRecorder.cs`, `DreamWorldBounds.cs`,
+`DreamCameraRig.cs`, `FlightTerrain.cs`, `CandyCapture.cs` and `DigiPhantLocomotion.cs`. Line numbers below refer to
+commit `9c25aad`. Check them again if those files have changed since.
+
+### The approved plan (Sonika, 2026-11-30)
+
+Everything goes in `Assets/DumboCircus/`. Nothing outside that folder changes, apart from this file.
+
+1. **Builder:** the menu item **DigiPhant › Dumbo Circus › Build Environment**.
+   - On the first run, it copies `Assets/DigiPhant/Scenes/DigiPhant.unity` to
+     `Assets/DumboCircus/Scenes/Dumbo_FlyingCircus.unity`.
+   - On later runs, it backs up the circus scene to `Assets/DumboCircus/Backups/` (keeping the last three, with a
+     `.gitignore` in that folder) and regenerates only the `DumboCircusEnvironment` root.
+   - It sets up the elephant idempotently: add or get each component, and delete and recreate the ear chains.
+   - Settings live in a ScriptableObject (for example `Assets/DumboCircus/Circus Settings.asset`): world scale,
+     trapeze count and spacing, minimum and maximum altitude, hoop diameter, difficulty, grab radius, platform size,
+     lighting, decoration density and recovery bounds.
+2. **Flight:** reuse the `WhenElephantsFly.Flight` components, wired by the circus builder itself (recipe below).
+3. **The six zones:**
+   1. Entrance arena with a pedestal start.
+   2. Three rising hoops.
+   3. One trapeze.
+   4. Playground: angled hoops, platforms, poles, a curtain gap and two slow moving obstacles.
+   5. Five zigzag trapezes, all mandatory.
+   6. Finale: a golden hoop, then the elevated landing platform, with spotlights and particles.
+4. **Course logic:**
+   - Checkpoints in order, each with four looks: inactive, active, in range and completed.
+   - The active checkpoint glows and has a spotlight beam.
+   - Recovery to the last checkpoint. **R** restarts and **T** returns to the last checkpoint.
+5. **Trapezes:**
+   - **E** grabs and **Q** releases.
+   - Live tracking grabs automatically when the trunk tip is in range, and a held open-palm "brake" releases.
+   - While hanging, the trunk curls and the elephant hangs below the bar with a gentle scripted swing.
+6. **Logging:**
+   - A CSV at about 10 Hz and JSONL events (checkpoints, grab attempts, grabs, releases, collisions, recoveries,
+     zone times), plus a JSON summary.
+   - Saved to `Recordings/DumboCircus/` (git-ignored) in the editor, and `persistentDataPath/Recordings/DumboCircus` in a build.
+   - Pitch is written as `unavailable` when there is no voice input.
+7. **Debug and camera:** **F3** shows the debug panel (hidden by default). **F4** switches to an overview camera.
+8. **Docs and tests:**
+   - Write `Assets/DumboCircus/Documentation/README.md`.
+   - Add headless tests: building twice must not duplicate objects, and a scripted flight must pass every
+     checkpoint, grab and finale.
+   - Render screenshots of the result.
+
+### Recipe: wiring flight without the team's builders
+
+**Don't call these:** they write into `Assets/WhenElephantsFly/` and would break the dream world.
+
+| Method | What it would overwrite |
+| --- | --- |
+| `FlightSetup.Build` | `Flight Terrain.asset`, baked from renderers named "Mattress Ground", "Ocean"… so it would come out empty. It also edits the `Flight Wind Trail` / `Flight Sparkle` materials and PlayerSettings |
+| `EarWingBuilder.Build` | `Meshes/Elephant Wing Ears Body.asset`, `Ear Wing L.asset`, `Ear Wing R.asset`, `Textures/Ear Inner.png`, `Materials/Ear Inner Pink.mat` |
+| `GameSetup.Build`, `CandyElephant.Apply`, `DreamWorldBuilder.Build` | Game and candy materials, and the dream scene itself |
+
+Do the same wiring yourself (from `FlightSetup.cs` lines 32–91 and `DreamWorldBuilder.cs` lines 42–99):
+
+- **Find the elephant:** `FindAnyObjectByType<DigiPhantLocomotion>()`, `travel = locomotion.travelRoot` ("Elephant
+  Travel" at the origin, yaw 0), and the camera is `locomotion.followCamera ?? Camera.main`.
+- **Remove from the scene copy:** the roots "Stage", "Stage distance grid (4 units)" and "Key Light".
+- **Camera:** set `locomotion.followElephant = false`, add `DreamCameraRig` to the main camera, set
+  `rig.target = travel` and call `rig.Snap()`. Flying framing: `distance 22, height 8.5, aimHeight 2.5, pitch 10, fov 60, lookAhead 1.1`.
+- **Bounds:** create your own `DreamWorldBounds` with `centre`, `flightRadius`, `flightCeiling`, `groundHeight` and
+  `locomotion`. `ElephantFlight` turns the elephant back gently starting 40 m inside `flightRadius`, so keep every
+  checkpoint further in than that.
+- **Input:** create a "Flight" object with `FlightInputHub`, plus `BodyFlightTracker` (`port = controller.port + 4`,
+  which is 5059), `VoicePitchTracker` and `SimulatedFlightInput`.
+- **Flight controller:** add `ElephantFlight` on the travel root.
+  - Links: `locomotion`, `travel`, `body = locomotion.animationMotionRoot`, `ears`, `cameraRig`, `terrain`, `input`.
+  - Bones by name: `elephant_{l|r}_{Humerus|Radius|Paw}_bone`, `elephant_{l|r}_{Femur|Tibia|Toe}_bone`,
+    `elephant_Trunk1..7_bone`, `elephant_Tail1..5_bone`.
+- **Other components:**
+  - `FlightRecorder` (set `folder` at runtime, because the serialized value is an absolute path).
+  - `FlightHud`: `showCard = false` for presentation. The F1 tutorial is still needed to calibrate voice and
+    body; calibration is shared through PlayerPrefs.
+  - `FlightEffects`: give it your own trail and sparkle materials under `Assets/DumboCircus/Materials`, using the
+    shader `WhenElephantsFly/Soft Glow` (`_Color`, `_Intensity`, `_Falloff`, `_ZTest`).
+  - `ControlPanelToggle` (Tab).
+- **Ear wings, read only:** load the three existing ear meshes and `Ear Inner Pink.mat` from `Assets/WhenElephantsFly`
+  without writing to them.
+  - Set the body skin's `sharedMesh` to `Elephant Wing Ears Body.asset`.
+  - Recreate the bone chains as in `EarWingBuilder.cs` lines 126–170: 8 bones per ear named "Ear Wing L/R i",
+    parented to `elephant_Head_bone`. Root position = `Lerp(Ear1, Ear4, .35) − outward·.08 − forward·.05 + up·.3`,
+    and the frame is `LookRotation(Cross(outward, up), up)`.
+  - Use the public `EarWingBuilder.SpanLength` and `EarWingBuilder.Bones` values.
+  - Fill in `EarWings` (`head`, `left`/`right`, the `restRotations` and the torso capsule from lines 171–192),
+    then call `Snap()`.
+  - **Check that the bindposes match:** `chain[i].worldToLocalMatrix * space.localToWorldMatrix`. If they don't,
+    restore the original mesh and keep the normal ears (`ears = null` works).
+- **Floor:** with `terrain = null` the floor is flat at `bounds.groundHeight`, and on the ground the flight
+  controller ignores props (`ElephantFlight.cs` line 193). So a raised start pedestal would sink the elephant
+  into it. Bake your own `FlightTerrain` under `Assets/DumboCircus/`: `ScriptableObject.CreateInstance`,
+  `Allocate(centre, radius, 2)`, `Set(x, z, height, landable)`, then `AssetDatabase.CreateAsset`. Raycast your own
+  ground, pedestal and platform colliders. Then move the travel root onto the pedestal top.
+
+### Findings for the trapeze hang
+
+- `ElephantFlight` has no pause flag.
+  - Its public tools are `Teleport(pos, heading, state, speed)`, `ResetToGround()`, `Step(dt, intent)` and
+    `Assist(...)`, and `FlightInputHub.scripted` overrides all input.
+  - Execution order: hub −10, flight 400, ears 450, camera 500, recorder 600, HUD 700.
+- **Recommended hang:**
+  - Disable `ElephantFlight` while hanging.
+  - Each frame, a hang script with `[DefaultExecutionOrder(420)]`:
+    1. Sets travel to yaw = the trapeze's facing (and optionally a small nose-up pitch).
+    2. Curls the trunk.
+    3. Sets `travel.position = anchor − (trunkTip.position − travel.position)`.
+  - DigiPhant locomotion's `Evaluate` writes `travelRoot.position` every frame (`y = startPosition.y`), so the hang
+    script must run after it and overwrite it.
+  - On release: re-enable flight, then call `Teleport(travel.position, heading, FlightState.Flying, ~8)`.
+  - While hanging, keep the ears alive yourself: `ears.deploy = 1`, `hovering = true`, arms from `hub.Current`.
+- **Trunk:** the chain is `elephant_Snout_bone → Trunk1..7_bone → elephant_Trunk7-nub_bone` (the tip), about 2.5 m.
+  - Curl around bone-local `(0,0,1)`, the same axis as DigiPhant's "Trunk curl".
+  - Choose the sign automatically: try both and keep the one that lifts the tip.
+  - Set the rotations absolutely (`rest[i] * curl`), not on top of the current pose, or they build up in edit-mode tests.
+- **Colliders:** the flight ignores trigger colliders. Make grab volumes and checkpoints triggers, and give the
+  trapeze bar and ropes no collider. Flight also sphere-casts down onto any solid collider and treats it as floor.
+- **Grabbing:** the tracking has no closed-fist signal (`FlightIntent` has `brake`, the open palms, but no grab).
+  The plan is to grab automatically in range, release with palms held about 0.5 s, and use E/Q on the keyboard.
+  - After a release, wait about 1.2 s and require the trunk to leave the range before the same trapeze can be grabbed again.
+
+### Scale and the proposed layout
+
+- **Elephant:** body about 4.6 m long; collision sphere radius 1.6 m at 2.2 m above the feet (the travel origin is at
+  the feet). The ear span is about 10–14 m.
+- **Flight:** cruise 10 m/s (18 at most), turning about 50°/s (a turning circle of about 11.5 m), climb 5 m/s,
+  descend 4 m/s. Without a deliberate low note, it levels off 3.5 m above the floor.
+- **The provisional 180 m world is too small** (about 18 s of straight flight). The course below is about 370 m along +z.
+- **Proposed positions** (x, y, z; y is the hoop centre or the bar height). These are a starting point to tune:
+
+  | Zone | Checkpoints |
+  | --- | --- |
+  | 1 | Arena radius 22 at the origin; pedestal radius 5, height 0.5; take-off checkpoint |
+  | 2 | Hoops with 18 m inner diameter at (0, 9, 38), (−8, 14, 66), (6, 19, 94) |
+  | 3 | Trapeze with a 16 m bar (ropes at ±8, frame posts at ±13) at (0, 24, 125) |
+  | 4 | Angled hoops near (−14, 18, 150) and (10, 12, 172); curtain gap 18 m wide at (0, 15, 190); two slow obstacles beside the path |
+  | 5 | Five trapezes at z ≈ 222, 246, 272, 296 and 322, x zigzag ±14–18, bar heights 24–34 |
+  | 6 | Golden hoop at (0, 16, 345); landing platform radius 9–10, top at y 6, at (0, 6, 368); arena radius 28 |
+
+  Bounds centre about (0, 0, 170), `flightRadius` about 260, ceiling about 90, ground disc radius about 300.
+- **Clearance:** keep at least 5–6 m from any path to solid geometry. That covers the ears in hoops, gaps and
+  trapeze frames. Leave at least 9 m below every bar.
+
+### Tests and screenshots
+
+- **Command line:**
+  ```sh
+  "/Applications/Unity/Hub/Editor/6000.6.10f1/Unity.app/Contents/MacOS/Unity" -batchmode -quit \
+    -projectPath "<project>" -executeMethod <Namespace>.<Class>.RunFromCommandLine -logFile <log>
+  ```
+  Unity must be closed first. Add `-nographics` only when no screenshots are rendered.
+- **Edit-mode pattern** (`FlightTests.cs` lines 252–287): drive `flight.Step(dt, SimulatedFlightInput.Synth(...))`,
+  `ears.Step(dt)` and your own `Step` methods.
+  - Call `Physics.SyncTransforms()` each step.
+  - Reset trunk, leg and tail local rotations before each step: in Play mode animation does this, but in edit mode
+    the flight's limb sway builds up.
+  - Don't save the scene after tests.
+- **Screenshots** (`CandyCapture.cs` lines 30–66): render the camera into a `RenderTexture`, then
+  `ReadPixels` → `EncodeToPNG`. Save into `Captures/` (git-ignored).
+- **Input to the controller:**
+  - `SimulatedFlightInput.Synth(flapTime, 1.2f, 55, 85, glide, bank, lean, brake, pitch)`.
+  - Pitch from −1 to 1 has a dead zone of ±0.25; sending `voice = true` with 0 holds altitude.
+
+### What's left (checklist)
+
+- [ ] Open the project in Unity after the LFS download and confirm the team scenes render (no pink materials, ears present).
+- [ ] Settings asset and the builder menu item. Scene creation, backups, idempotent rebuild.
+- [ ] Elephant wiring: flight, read-only ear wings with the bindpose check, camera, bounds, own floor-height grid, recorder folder.
+- [ ] Procedural meshes and materials in the palette: hoops, striped tents, arena walls, banded poles, towers,
+      caravans, curtains, pennants and bunting, clouds, platforms, trapeze frames, spotlight beams.
+- [ ] The six zones and the decoration, keeping the flight paths clear.
+- [ ] Checkpoints with the four looks, active spotlight and glow, in-order progression, finale (spotlights,
+      particles, completion event).
+- [ ] Trapeze grab, hang, swing and release; auto-grab and palms release; E/Q keys; cooldown.
+- [ ] Recovery (out of bounds for 3 s or more, 5 bumps in 8 s, landing on open ground mid-course), T and R.
+- [ ] Session logger (CSV, JSONL, summary; `unavailable` for missing signals; no audio or video).
+- [ ] F3 debug panel and F4 overview camera.
+- [ ] Headless tests: compile, double build without duplicates, layout clearance, scripted full-course run with
+      grabs, recovery and restart, logger output.
+- [ ] Screenshots, then tune spacing against the real rig.
+- [ ] `Assets/DumboCircus/Documentation/README.md`, then update this file with what was built and tested.
+- [ ] Live checks in Play mode: camera tracking, microphone pitch, calibration (F1), a grab with a real person.
 
 ---
 
