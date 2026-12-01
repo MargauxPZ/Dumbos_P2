@@ -21,14 +21,15 @@ namespace WhenElephantsFly.Flight
     /// elephant directly. Landmark sides are the person's own (MediaPipe on the unmirrored camera frame),
     /// so left and right stay correct whether or not a preview is mirrored.
     /// Zones mode (packet.zones = 1, three players): the bridge splits the frame into thirds. 'p'/'w' are the
-    /// flapper (right third: arms, flap, glide, brake) and 's' is the steerer (left third), whose sideways
-    /// lean alone drives the bank. The centre player only sings, so body lean does not change speed.
+    /// flapper (centre third: arms, flap, glide, brake; they also sing). 's' is the left turner, whose lean to
+    /// their left turns left, and 'r' the right turner, whose lean to their right turns right; leans the other
+    /// way are ignored. Body lean does not change speed in this mode.
     /// </summary>
     [DefaultExecutionOrder(-20)]
     public class BodyFlightTracker : MonoBehaviour
     {
         [Serializable]
-        public class Packet { public int version; public double t; public float aspect = 1.333f; public float[] p; public float[] w; public int[] open; public float[] s; public int zones; }
+        public class Packet { public int version; public double t; public float aspect = 1.333f; public float[] p; public float[] w; public int[] open; public float[] s; public float[] r; public int zones; }
 
         // Landmark slots in the packet (see FLIGHT_LANDMARKS in dream_gestures.py).
         const int Nose = 0, LShoulder = 1, RShoulder = 2, LElbow = 3, RElbow = 4, LWrist = 5, RWrist = 6, LHip = 7, RHip = 8;
@@ -67,7 +68,7 @@ namespace WhenElephantsFly.Flight
         [Min(2)] public float fullTilt = 16;
         [Min(0)] public float tiltDeadZone = 3.5f;
 
-        [Header("Steering (zones: steerer leans left / right)")]
+        [Header("Steering (zones: left turner leans left, right turner leans right)")]
         [Tooltip("Sideways lean (degrees from the calibrated neutral) that gives a full-strength turn.")]
         [Min(2)] public float fullSideLean = 14;
         [Min(0)] public float sideLeanDeadZone = 3;
@@ -93,6 +94,8 @@ namespace WhenElephantsFly.Flight
         [Header("Calibration (neutral standing pose)")]
         public bool calibrated;
         public float neutralTilt, neutralLean, neutralShoulderWidth = .25f, neutralSideLean;
+        [Tooltip("Zones: the right turner's neutral sideways lean and shoulder tilt (neutralSideLean / neutralTilt are the left turner's).")]
+        public float neutralSideLeanRight, neutralTiltRight;
         public Vector3 torsoDown = Vector3.down;
 
         // ---- outputs ----
@@ -102,6 +105,7 @@ namespace WhenElephantsFly.Flight
         public float Flap { get; private set; }
         public float FlapRate { get; private set; }
         public int FlapCycles { get; private set; }
+        public int FlapBeats { get; private set; }
         public float Glide { get; private set; }
         public float BankValue { get; private set; }
         public float LeanValue { get; private set; }
@@ -109,13 +113,16 @@ namespace WhenElephantsFly.Flight
         public float ShoulderTiltDegrees { get; private set; }
         public float TorsoLeanDegrees { get; private set; }
         public bool HipsVisible { get; private set; }
-        /// <summary>Zones mode: the last packet split players into steerer / voice / flapper.</summary>
+        /// <summary>Zones mode: the last packet split players into left turner / flapper / right turner.</summary>
         public bool Zoned { get; private set; }
         public bool FlapperFresh { get; private set; }
-        public bool SteererFresh { get; private set; }
-        /// <summary>Steerer's sideways lean, degrees, + = toward their own left (shoulder tilt when hips are hidden).</summary>
-        public float SideLeanDegrees { get; private set; }
-        public bool SteererHipsVisible { get; private set; }
+        /// <summary>Zones mode: at least one turner is tracked.</summary>
+        public bool SteererFresh => LeftTurnerFresh || RightTurnerFresh;
+        public bool LeftTurnerFresh => leftTurner.fresh;
+        public bool RightTurnerFresh => rightTurner.fresh;
+        /// <summary>Left / right turner's sideways lean, degrees, + = toward their own left (shoulder tilt when hips are hidden).</summary>
+        public float SideLeanDegrees => leftTurner.side;
+        public float RightSideLeanDegrees => rightTurner.side;
         public string Gesture { get; private set; } = "none";
         public int PacketsReceived { get; private set; }
         /// <summary>Why the brake is or is not recognised (debug overlay, tests).</summary>
@@ -126,8 +133,17 @@ namespace WhenElephantsFly.Flight
         UdpClient socket; Thread thread; volatile bool running;
         readonly object gate = new object();
         readonly Queue<(Packet packet, double received)> inbox = new Queue<(Packet, double)>();
-        double clock, lastGood = -10, lastSteerGood = -10;
-        readonly OneEuro[] filters = new OneEuro[7];
+        double clock, lastGood = -10;
+        readonly OneEuro[] filters = new OneEuro[6];
+
+        class Turner
+        {
+            public double lastGood = -10;
+            public OneEuro filter = new OneEuro();
+            public float side, tilt, bank;
+            public bool hips, fresh;
+        }
+        Turner leftTurner = new Turner(), rightTurner = new Turner();
         float lastElevation = float.NaN, prevL = float.NaN, prevR = float.NaN;
         int strokeDir; float extreme, lastTop = -1, lastBottom = -1, lastStrokeAt = -10, amplitude;
         readonly Queue<int> syncHistory = new Queue<int>();
@@ -138,6 +154,7 @@ namespace WhenElephantsFly.Flight
         void OnEnable()
         {
             for (int i = 0; i < filters.Length; i++) filters[i] = new OneEuro();
+            leftTurner = new Turner(); rightTurner = new Turner();
             Load();
             if (!Application.isPlaying || !DigiPhant.DigiPhantController.MachineVision) return;
             try
@@ -191,12 +208,18 @@ namespace WhenElephantsFly.Flight
             lastTick = time;
             now = (float)time;
             FlapperFresh = time - lastGood <= timeout;
-            SteererFresh = Zoned && time - lastSteerGood <= timeout;
+            leftTurner.fresh = Zoned && time - leftTurner.lastGood <= timeout;
+            rightTurner.fresh = Zoned && time - rightTurner.lastGood <= timeout;
             bool fresh = FlapperFresh || SteererFresh;
             if (wasFresh && !fresh) TrackingInterruptions++;
             wasFresh = fresh;
             Fresh = fresh;
-            if (Zoned && !SteererFresh) BankValue = 0;
+            if (Zoned)
+            {
+                if (!leftTurner.fresh) leftTurner.bank = 0;
+                if (!rightTurner.fresh) rightTurner.bank = 0;
+                BankValue = Mathf.Clamp(leftTurner.bank + rightTurner.bank, -1, 1);
+            }
             if (!FlapperFresh)
             {
                 Flap = Mathf.MoveTowards(Flap, 0, dt);
@@ -220,7 +243,13 @@ namespace WhenElephantsFly.Flight
             if (filters[0] == null) for (int k = 0; k < filters.Length; k++) filters[k] = new OneEuro();
             lastAspect = p.aspect;
             Zoned = p.zones == 1;
-            bool steered = Zoned && IngestSteerer(p.s, p.aspect, time);
+            bool steered = false;
+            if (Zoned)
+            {
+                steered |= IngestTurner(leftTurner, p.s, p.aspect, time, neutralSideLean, neutralTilt, -1);
+                steered |= IngestTurner(rightTurner, p.r, p.aspect, time, neutralSideLeanRight, neutralTiltRight, 1);
+                BankValue = Mathf.Clamp(leftTurner.bank + rightTurner.bank, -1, 1);
+            }
             if (p.p == null || p.p.Length < 36)
             {
                 if (steered) { PacketsReceived++; Gesture = Describe(); }
@@ -264,7 +293,7 @@ namespace WhenElephantsFly.Flight
             DetectGlide(dt);
 
             // Steering: tilt of the shoulder line in the image (the person's own left shoulder lower → turn left).
-            // In zones mode the steerer's lean drives the bank instead (IngestSteerer).
+            // In zones mode the turners' leans drive the bank instead (IngestTurner).
             var ls = Img(LShoulder); var rs = Img(RShoulder);
             if (!Zoned)
             {
@@ -314,8 +343,9 @@ namespace WhenElephantsFly.Flight
                    Mathf.Abs(LeanValue) > .3f ? (LeanValue > 0 ? "lean forward" : "lean back") : "standing";
         }
 
-        /// <summary>Zones mode: the steerer's sideways lean → bank. Returns false when they are not usable.</summary>
-        bool IngestSteerer(float[] s, float aspect, double time)
+        /// <summary>Zones mode: one turner's sideways lean → their share of the bank, kept only in their own
+        /// direction (<paramref name="direction"/> -1 = left turner, +1 = right). Returns false when they are not usable.</summary>
+        bool IngestTurner(Turner turner, float[] s, float aspect, double time, float neutralSide, float neutralTiltFallback, int direction)
         {
             if (s == null || s.Length < 36) return false;
             float Vis(int i) => s[i * 4 + 3];
@@ -323,20 +353,21 @@ namespace WhenElephantsFly.Flight
             Vector2 Img(int i) => new Vector2(s[i * 4] * aspect, s[i * 4 + 1]);
             var ls = Img(LShoulder); var rs = Img(RShoulder);
             float tilt = Mathf.Atan2(ls.y - rs.y, Mathf.Abs(ls.x - rs.x)) * Mathf.Rad2Deg;   // + = own left shoulder lower
-            ShoulderTiltDegrees = tilt;
-            SteererHipsVisible = Vis(LHip) >= minVisibility && Vis(RHip) >= minVisibility;
+            turner.tilt = tilt;
+            turner.hips = Vis(LHip) >= minVisibility && Vis(RHip) >= minVisibility;
             float side, neutral;
-            if (SteererHipsVisible)
+            if (turner.hips)
             {
                 // Unmirrored image: the person's own left is image +x, so shoulders right of the hips = leaning left.
                 var shoulders = (ls + rs) * .5f; var hips = (Img(LHip) + Img(RHip)) * .5f;
                 side = Mathf.Atan2(shoulders.x - hips.x, hips.y - shoulders.y) * Mathf.Rad2Deg;
-                neutral = neutralSideLean;
+                neutral = neutralSide;
             }
-            else { side = tilt; neutral = neutralTilt; }
-            SideLeanDegrees = side;
-            lastSteerGood = time;
-            BankValue = -Shape(filters[6].Filter(side - neutral, (float)time, minCutoff, beta), sideLeanDeadZone, fullSideLean);
+            else { side = tilt; neutral = neutralTiltFallback; }
+            turner.side = side;
+            turner.lastGood = time;
+            float bank = -Shape(turner.filter.Filter(side - neutral, (float)time, minCutoff, beta), sideLeanDeadZone, fullSideLean);
+            turner.bank = direction < 0 ? Mathf.Min(bank, 0) : Mathf.Max(bank, 0);
             return true;
         }
 
@@ -380,6 +411,7 @@ namespace WhenElephantsFly.Flight
                     if (period > .2f && period < 3) FlapRate = FlapRate <= 0 ? 1 / period : Mathf.Lerp(FlapRate, 1 / period, .5f);
                 }
                 lastTop = now; topValue = value;
+                FlapBeats++;
                 if (lastBottom >= 0 && now - lastBottom < 2) FlapCycles++;   // a full down-and-up stroke
             }
             else { lastBottom = now; bottomValue = value; }
@@ -427,10 +459,15 @@ namespace WhenElephantsFly.Flight
             // Zones: each player present is calibrated; whoever is missing keeps their previous neutral.
             if (!FlapperFresh && !SteererFresh) return false;
             bool flapper = FlapperFresh && LastImageLandmarks != null;
-            if (SteererFresh)
+            if (leftTurner.fresh)
             {
-                if (SteererHipsVisible) neutralSideLean = SideLeanDegrees;
-                else neutralTilt = ShoulderTiltDegrees;
+                if (leftTurner.hips) neutralSideLean = leftTurner.side;
+                else neutralTilt = leftTurner.tilt;
+            }
+            if (rightTurner.fresh)
+            {
+                if (rightTurner.hips) neutralSideLeanRight = rightTurner.side;
+                else neutralTiltRight = rightTurner.tilt;
             }
             CalibrateNeutral(neutralTilt, flapper && HipsVisible ? TorsoLeanDegrees : neutralLean,
                              flapper ? CurrentShoulderWidth() : neutralShoulderWidth, flapper ? lastDown : torsoDown);
@@ -451,6 +488,8 @@ namespace WhenElephantsFly.Flight
             PlayerPrefs.SetFloat("flight.body.lean", neutralLean);
             PlayerPrefs.SetFloat("flight.body.width", neutralShoulderWidth);
             PlayerPrefs.SetFloat("flight.body.side", neutralSideLean);
+            PlayerPrefs.SetFloat("flight.body.sideRight", neutralSideLeanRight);
+            PlayerPrefs.SetFloat("flight.body.tiltRight", neutralTiltRight);
             PlayerPrefs.SetString("flight.body.down", JsonUtility.ToJson(torsoDown));
             PlayerPrefs.SetInt("flight.body.calibrated", 1);
             PlayerPrefs.Save();
@@ -463,6 +502,8 @@ namespace WhenElephantsFly.Flight
             neutralLean = PlayerPrefs.GetFloat("flight.body.lean", 0);
             neutralShoulderWidth = PlayerPrefs.GetFloat("flight.body.width", .25f);
             neutralSideLean = PlayerPrefs.GetFloat("flight.body.side", 0);
+            neutralSideLeanRight = PlayerPrefs.GetFloat("flight.body.sideRight", 0);
+            neutralTiltRight = PlayerPrefs.GetFloat("flight.body.tiltRight", 0);
             try { torsoDown = JsonUtility.FromJson<Vector3>(PlayerPrefs.GetString("flight.body.down", "")); } catch { torsoDown = Vector3.up; }
             calibrated = torsoDown.sqrMagnitude > .5f;
         }

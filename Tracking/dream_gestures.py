@@ -13,11 +13,10 @@ Results go to Unity as small JSON datagrams on the bridge's base port + 3 (5058 
 the DigiPhant pose protocol on base port 5055 is unchanged.
 
 Flight (embodied flying, three players): the camera frame is split into three vertical zones as seen on
-the (unmirrored) preview. The person in the left zone steers by leaning left / right, the centre zone is the
-voice player (microphone only, no tracking) and the person in the right zone flaps. flight_packet() sends, on
-base port + 4 (5059), the flapper's key landmarks (image coordinates with visibility, MediaPipe's metric world
-coordinates) and open palms, plus the steerer's image landmarks. Unity turns these into ear, flap, brake and
-steering signals.
+the (unmirrored) preview. The person in the left zone leans to turn left, the person in the right zone leans to
+turn right, and the centre player flaps and sings (microphone). flight_packet() sends, on base port + 4 (5059),
+the flapper's key landmarks (image coordinates with visibility, MediaPipe's metric world coordinates) and open
+palms, plus both turners' image landmarks. Unity turns these into ear, flap, brake and steering signals.
 """
 import json
 import math
@@ -166,14 +165,15 @@ def draw(frame, cv2, hands, state):
     cv2.putText(frame, label, (12, h - 14), cv2.FONT_HERSHEY_SIMPLEX, .6, (60, 200, 255), 2, cv2.LINE_AA)
 
 
-ZONES = ('TURN: lean left / right', 'VOICE: hum (mic)', 'FLAP: arms')
-STEER_ZONE, VOICE_ZONE, FLAP_ZONE = 0, 1, 2
+ZONES = ('LEFT: lean left', 'FLAP + VOICE: arms, hum', 'RIGHT: lean right')
+LEFT_ZONE, FLAP_ZONE, RIGHT_ZONE = 0, 1, 2
 
 
 def zone_people(poses, min_visibility=.5):
-    """Picks the steerer (left third of the frame) and the flapper (right third) from all detected poses.
-    Zones are by shoulder centre in the unmirrored image, as the preview shows it. If several people share
-    a zone, the one nearest the camera (widest shoulders) wins. Returns (steer_index, flap_index), None if empty."""
+    """Picks the left turner (left third of the frame), the flapper (centre) and the right turner (right third)
+    from all detected poses. Zones are by shoulder centre in the unmirrored image, as the preview shows it. If
+    several people share a zone, the one nearest the camera (widest shoulders) wins.
+    Returns (left_index, flap_index, right_index), None where a zone is empty."""
     best = [None, None, None]
     for index, lm in enumerate(poses):
         ls, rs = lm[11], lm[12]
@@ -185,7 +185,7 @@ def zone_people(poses, min_visibility=.5):
         if best[zone] is None or width > best[zone][0]:
             best[zone] = (width, index)
     pick = [b[1] if b else None for b in best]
-    return pick[STEER_ZONE], pick[FLAP_ZONE]
+    return pick[LEFT_ZONE], pick[FLAP_ZONE], pick[RIGHT_ZONE]
 
 
 def _vis(lm):
@@ -200,25 +200,35 @@ def draw_dividers(frame, cv2):
         cv2.line(frame, (x, 0), (x, h), (40, 40, 230), 2, cv2.LINE_AA)
 
 
-def draw_zones(frame, cv2, occupied=(False, False, False)):
-    """Zone dividers and labels on the preview frame (green label = someone is tracked there)."""
+def draw_zones(frame, cv2, occupied=(False, False, False), top=0):
+    """Zone dividers and labels on the preview frame (green label = someone is tracked there).
+    Text is sized from the frame, so it stays legible after Unity's preview is downscaled to 320 px."""
     draw_dividers(frame, cv2)
-    w = frame.shape[1]
+    h, w = frame.shape[:2]
+    pad = max(4, round(w / 100))
+    font = cv2.FONT_HERSHEY_SIMPLEX
     for k, label in enumerate(ZONES):
-        color = (100, 230, 100) if occupied[k] else (200, 200, 200)
-        org = (round(w * k / 3) + 10, 52)
-        cv2.putText(frame, label, org, cv2.FONT_HERSHEY_SIMPLEX, .5, (20, 20, 20), 4, cv2.LINE_AA)
-        cv2.putText(frame, label, org, cv2.FONT_HERSHEY_SIMPLEX, .5, color, 1, cv2.LINE_AA)
+        color = (100, 230, 100) if occupied[k] else (230, 230, 230)
+        left, room = round(w * k / 3) + pad, w / 3 - 2 * pad
+        y = top + pad
+        for text, cap in zip(label.split(': '), (h / 300, h / 520)):
+            (tw, th), _ = cv2.getTextSize(text, font, 1, 1)
+            scale = min(cap, room / max(tw, 1))
+            thick = max(1, round(scale * 2))
+            y += round(th * scale) + pad
+            cv2.putText(frame, text, (left, y), font, scale, (20, 20, 20), thick + 3, cv2.LINE_AA)
+            cv2.putText(frame, text, (left, y), font, scale, color, thick, cv2.LINE_AA)
 
 
 # Pose landmark indices sent for flight: nose, shoulders, elbows, wrists, hips (person's own left first).
 FLIGHT_LANDMARKS = (0, 11, 12, 13, 14, 15, 16, 23, 24)
 
 
-def flight_packet(landmarks, world, open_palms, aspect, timestamp_ms, steer=None, zones=False):
+def flight_packet(landmarks, world, open_palms, aspect, timestamp_ms, steer=None, zones=False, right=None):
     """Flight landmarks as JSON bytes. landmarks: the flapper's normalised image landmarks; world: their metric
-    world landmarks (or None); aspect: image width / height; steer: the steerer's image landmarks (zones mode).
-    zones=True tells Unity that steering comes only from 's'. Missing data is sent as empty arrays."""
+    world landmarks (or None); aspect: image width / height; steer / right: the left / right turners' image
+    landmarks (zones mode). zones=True tells Unity that steering comes only from 's' (turns left) and 'r' (turns
+    right). Missing data is sent as empty arrays."""
     def image(lms):
         out = []
         for i in FLIGHT_LANDMARKS:
@@ -226,9 +236,10 @@ def flight_packet(landmarks, world, open_palms, aspect, timestamp_ms, steer=None
             out += [round(lm.x, 5), round(lm.y, 5), round(getattr(lm, 'z', 0.0), 5), round(_vis(lm), 3)]
         return out
     s = image(steer) if steer is not None else []
+    r = image(right) if right is not None else []
     if landmarks is None:
         return json.dumps({'version': 1, 't': timestamp_ms, 'aspect': aspect, 'p': [], 'w': [], 'open': [0, 0],
-                           's': s, 'zones': int(zones)}).encode()
+                           's': s, 'r': r, 'zones': int(zones)}).encode()
     p = image(landmarks)
     w = []
     if world is not None:
@@ -236,5 +247,5 @@ def flight_packet(landmarks, world, open_palms, aspect, timestamp_ms, steer=None
             lm = world[i]
             w += [round(lm.x, 5), round(lm.y, 5), round(lm.z, 5)]
     packet = {'version': 1, 't': timestamp_ms, 'aspect': round(aspect, 4), 'p': p, 'w': w,
-              'open': [1 if open_palms[0] else 0, 1 if open_palms[1] else 0], 's': s, 'zones': int(zones)}
+              'open': [1 if open_palms[0] else 0, 1 if open_palms[1] else 0], 's': s, 'r': r, 'zones': int(zones)}
     return json.dumps(packet, allow_nan=False).encode()

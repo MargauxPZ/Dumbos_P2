@@ -106,21 +106,23 @@ class FlightZoneTests(unittest.TestCase):
         pts[12] = P(x=x - width / 2, y=.4, z=0, visibility=visibility, presence=.95)
         return pts
 
-    def test_left_third_steers_right_third_flaps_centre_ignored(self):
+    def test_left_and_right_thirds_turn_centre_flaps(self):
         poses = [self.person(.85), self.person(.5), self.person(.15)]
-        self.assertEqual(g.zone_people(poses), (2, 0))
+        self.assertEqual(g.zone_people(poses), (2, 1, 0))
 
     def test_empty_zones_and_invisible_people(self):
-        self.assertEqual(g.zone_people([self.person(.5)]), (None, None))
-        self.assertEqual(g.zone_people([self.person(.1, visibility=.2)]), (None, None))
+        self.assertEqual(g.zone_people([self.person(.5)]), (None, 0, None))
+        self.assertEqual(g.zone_people([self.person(.1, visibility=.2)]), (None, None, None))
 
     def test_nearest_person_wins_a_shared_zone(self):
         poses = [self.person(.8, width=.08), self.person(.9, width=.15)]
-        self.assertEqual(g.zone_people(poses), (None, 1))
+        self.assertEqual(g.zone_people(poses), (None, None, 1))
 
     def test_packet_carries_steerer_without_flapper(self):
         import json
-        data = json.loads(g.flight_packet(None, None, [False, False], 1.5, 5, steer=self.person(.15), zones=True))
+        data = json.loads(g.flight_packet(None, None, [False, False], 1.5, 5, steer=self.person(.15), zones=True,
+                                          right=self.person(.85)))
         self.assertEqual(data['p'], [])
         self.assertEqual(len(data['s']), 4 * len(g.FLIGHT_LANDMARKS))
+        self.assertEqual(len(data['r']), 4 * len(g.FLIGHT_LANDMARKS))
         self.assertEqual(data['zones'], 1)

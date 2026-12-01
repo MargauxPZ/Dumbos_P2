@@ -146,8 +146,8 @@ namespace WhenElephantsFly.Game
             if (to.y > 5 && flight.VerticalSpeed < .5f) Hint(Say("Hum a higher note to reach the next circle.", "Press ↑ (hum high) to climb to the next circle."), hintSeconds);
             else if (to.y < -5 && flight.VerticalSpeed > -.5f) Hint(Say("Hum a lower note to descend.", "Press ↓ (hum low) to descend."), hintSeconds);
             else if (Mathf.Abs(bearing) > 40)
-                Hint(bearing < 0 ? Say("Turner: lean left to turn left.", "Press A to turn left.")
-                                 : Say("Turner: lean right to turn right.", "Press D to turn right."), hintSeconds);
+                Hint(bearing < 0 ? Say("Left turner: lean left.", "Press A to turn left.")
+                                 : Say("Right turner: lean right.", "Press D to turn right."), hintSeconds);
             else if (dist < 25 && flight.Speed > 9) Hint(Say("Show both palms in front of you to slow down.", "Hold B to slow down."), hintSeconds);
             else Hint("Follow the light.", hintSeconds);
         }

@@ -249,45 +249,57 @@ namespace WhenElephantsFly.EditorTools
             Check(!body.Fresh && body.TrackingInterruptions >= 1, "losing the body is detected (tracking lost)");
             Object.DestroyImmediate(body.gameObject);
 
-            // Zones: left-third steerer leans to turn, right-third flapper's shoulders and lean are ignored.
-            float[] Steerer(float side, bool hips = true)
+            // Zones: the left-third turner leans left to turn left, the right-third turner leans right to turn right,
+            // and the centre flapper's shoulders and lean are ignored.
+            float[] Turner(float side, float x, bool hips = true)
             {
                 var s = new float[36];
                 float a = Mathf.Deg2Rad * side;                                   // + = own left = image right
-                var hip = new Vector2(.15f, .8f); var mid = hip + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * .3f;
+                var hip = new Vector2(x, .8f); var mid = hip + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * .3f;
                 void Set(int i, Vector2 v, float vis) { s[i * 4] = v.x; s[i * 4 + 1] = v.y; s[i * 4 + 3] = vis; }
                 for (int i = 0; i < 9; i++) Set(i, mid, .95f);
                 Set(1, mid + new Vector2(.06f, 0), .95f); Set(2, mid - new Vector2(.06f, 0), .95f);
                 Set(7, hip + new Vector2(.04f, 0), hips ? .95f : .1f); Set(8, hip - new Vector2(.04f, 0), hips ? .95f : .1f);
                 return s;
             }
-            var zoned = New(); var flapper = new Person(); float lean = 0; bool steererThere = true;
+            var zoned = New(); var flapper = new Person(); float leanL = 0, leanR = 0; bool leftThere = true, rightThere = true;
             double tz = 0;
             void RunZones(float seconds)
             {
                 for (float s = 0; s < seconds; s += 1 / 30f, tz += 1 / 30.0)
                 {
                     var packet = flapper.Packet(tz);
-                    packet.zones = 1; packet.s = steererThere ? Steerer(lean) : new float[0];
+                    packet.zones = 1;
+                    packet.s = leftThere ? Turner(leanL, .15f) : new float[0];
+                    packet.r = rightThere ? Turner(leanR, .85f) : new float[0];
                     if (!flapper.visible) { packet.p = new float[0]; packet.w = new float[0]; }
                     zoned.Ingest(packet, tz); zoned.Tick(tz);
                 }
             }
             RunZones(1);
-            Check(zoned.Zoned && zoned.Fresh && zoned.CalibrateFromCurrent(), "zones: steerer and flapper calibrate together");
-            lean = 15; RunZones(1);
-            Check(zoned.BankValue < -.4f, $"zones: steerer leaning to their left = turn left ({zoned.BankValue:F2}, {zoned.SideLeanDegrees:F1}°)");
-            lean = -15; RunZones(1);
-            Check(zoned.BankValue > .4f, $"zones: steerer leaning to their right = turn right ({zoned.BankValue:F2})");
-            lean = 2; RunZones(1);
+            Check(zoned.Zoned && zoned.Fresh && zoned.LeftTurnerFresh && zoned.RightTurnerFresh && zoned.CalibrateFromCurrent(),
+                  "zones: both turners and the flapper calibrate together");
+            leanL = 15; RunZones(1);
+            Check(zoned.BankValue < -.4f, $"zones: left turner leaning to their left = turn left ({zoned.BankValue:F2}, {zoned.SideLeanDegrees:F1}°)");
+            leanL = -15; RunZones(1);
+            Check(zoned.BankValue == 0, $"zones: left turner leaning right does nothing ({zoned.BankValue:F2})");
+            leanL = 0; leanR = -15; RunZones(1);
+            Check(zoned.BankValue > .4f, $"zones: right turner leaning to their right = turn right ({zoned.BankValue:F2}, {zoned.RightSideLeanDegrees:F1}°)");
+            leanR = 15; RunZones(1);
+            Check(zoned.BankValue == 0, $"zones: right turner leaning left does nothing ({zoned.BankValue:F2})");
+            leanL = 15; leanR = -15; RunZones(1);
+            Check(Mathf.Abs(zoned.BankValue) < .2f, $"zones: both turners leaning out cancel ({zoned.BankValue:F2})");
+            leanL = 2; leanR = -2; RunZones(1);
             Check(zoned.BankValue == 0, "zones: small sideways leans stay in the dead zone");
-            lean = 0; flapper.tilt = 12; flapper.lean = 16; RunZones(1);
+            leanL = 0; leanR = 0; flapper.tilt = 12; flapper.lean = 16; RunZones(1);
             Check(zoned.BankValue == 0 && zoned.LeanValue == 0, "zones: the flapper's shoulder tilt and lean do not steer or change speed");
             flapper.tilt = 0; flapper.lean = 0;
-            flapper.visible = false; lean = 15; RunZones(1);
+            flapper.visible = false; leanL = 15; RunZones(1);
             Check(zoned.Fresh && !zoned.FlapperFresh && zoned.BankValue < -.4f, "zones: steering works while the flapper is out of frame");
-            flapper.visible = true; steererThere = false; RunZones(1);
-            Check(zoned.FlapperFresh && zoned.BankValue == 0, "zones: no steerer = fly straight");
+            flapper.visible = true; leftThere = false; RunZones(1);
+            Check(zoned.FlapperFresh && !zoned.LeftTurnerFresh && zoned.BankValue == 0, "zones: left turner gone = no left turn");
+            rightThere = false; RunZones(1);
+            Check(zoned.FlapperFresh && !zoned.SteererFresh && zoned.BankValue == 0, "zones: no turners = fly straight");
             Object.DestroyImmediate(zoned.gameObject);
             PlayerPrefs.DeleteKey("flight.body.calibrated");
         }

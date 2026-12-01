@@ -8,12 +8,12 @@ The tracking bridge gains one extra UDP packet; its existing protocol is unchang
 
 1. Start the camera bridge as usual. Three players stand side by side, one in each third of the camera preview
    (the bridge draws the zones):
-   - **left third, the turner:** leans left / right to turn;
-   - **centre, the singer:** hums into the microphone (not tracked);
-   - **right third, the flapper:** arms, flapping, gliding and the palm brake.
+   - **left third, the left turner:** leans to their left to turn left;
+   - **centre, the flapper and singer:** arms, flapping, gliding and the palm brake, and hums into the microphone;
+   - **right third, the right turner:** leans to their right to turn right.
 
    `DigiPhantStarter/Tracking/bridge.py` sends one extra packet on base port + 4 (5059) with the flapper's arm,
-   shoulder and hip landmarks, their open palms, and the turner's landmarks. If two people share a zone, the one
+   shoulder and hip landmarks, their open palms, and both turners' landmarks. If two people share a zone, the one
    nearest the camera counts.
 2. Press Play in `Scenes/WhenElephantsFly`.
 
@@ -21,7 +21,7 @@ The tracking bridge gains one extra UDP packet; its existing protocol is unchang
 | --- | --- |
 | Flap both arms repeatedly | Ears unfold and flap. The body bounces, and after about 3 strokes of effort the feet leave the ground. In the air, flapping drives it forward and fights gravity: full-effort strokes hold altitude (lift pulses on each downstroke), weaker ones slowly sink |
 | Arms held out like an aeroplane | Ears spread, glide: gravity pulls it down a shallow slope, diving gains speed and speed gives lift; from a standstill it drops until the ears catch air |
-| Turner: lean your upper body to your left / right | Bank and turn left / right; the ears answer asymmetrically. Measured as the hip→shoulder angle; if the turner's hips are out of frame, their shoulder tilt is used |
+| Left turner: lean your upper body to your left · Right turner: lean to your right | Bank and turn left / right (leaning the other way does nothing; both leaning cancel out); the ears answer asymmetrically. Measured as the hip→shoulder angle; if a turner's hips are out of frame, their shoulder tilt is used |
 | Both open palms in front at shoulder height, held briefly | Brake to a hover; the ears make small stabilising strokes |
 | Hum high / middle / low (your own calibrated notes) | Rise / hold altitude / descend. Without flapping gravity always wins, so the middle note only holds altitude while flapping |
 | Hum low near solid ground | Land: the elephant slows, stretches its legs, folds its ears and touches down |
@@ -53,7 +53,7 @@ The player's arm is mapped joint by joint onto the ear, continuously, without tr
 | Elbow bend | Middle third of the ear folds down and sweeps back | `fold = elbow × elbowFold`, spread over the middle bones |
 | Wrist (forearm relative to the upper arm) | Outer third / tip | `tip = wrist × wristGain` |
 | Stroke speed | Feathering (the leading edge dips on the downstroke) | twist ∝ raise velocity |
-| Turner's lean | Banking: inner ear lower, outer ear higher | asymmetric raise and sweep |
+| Turners' lean | Banking: inner ear lower, outer ear higher | asymmetric raise and sweep |
 
 Each ear is a chain of 8 bones skinning a 4 m membrane, so the span is about twice the body length. The membrane has a rounded
 planform, an elliptical (rounded-edge) section, a slight cup, grey skin outside and pink veined skin inside. Every bone
@@ -89,9 +89,9 @@ downstroke.
   ≥ 28°). It counts only if both arms move the same way most of the time, so alternating, walking-style swings are not
   flaps. A single raised-arm pose never takes off: take-off needs accumulated effort and at least 3 cycles.
 - **Three zones.** The bridge picks one person per third of the unmirrored frame by shoulder centre. In zones mode
-  (`zones: 1` in the packet) only the turner steers, and forward/back lean is ignored (no speed control from the body),
+  (`zones: 1` in the packet) only the two turners steer (each in their own direction only), and forward/back lean is ignored (no speed control from the body),
   so the flapper's posture never turns the elephant.
-- **Sideways lean** (turner) is the image-plane angle of the hip→shoulder line, against the calibrated neutral
+- **Sideways lean** (each turner) is the image-plane angle of the hip→shoulder line, against that turner's calibrated neutral
   (`fullSideLean`, `sideLeanDeadZone`). Without visible hips it falls back to shoulder tilt.
 - **Shoulder tilt** (single-player packets without zones) uses the 2D image (the most stable monocular cue). Landmark sides are the person's own
   (MediaPipe on the unmirrored frame), so left and right are correct even when a preview is mirrored.
@@ -126,7 +126,7 @@ Silence never causes a crash: a cushion of air levels the elephant off above the
 1. Collisions and ground contact: soft bump and slide, then reduced steering for 0.8 s; the floor is never crossed.
 2. A confirmed brake overrides propulsion.
 3. Confident voice decides vertical movement.
-4. The turner's lean steers.
+4. The turners' leans steer.
 5. Arms drive the ears and propulsion.
 6. Missing or unreliable input settles into a calm glide. Ears stay spread, the elephant levels off 3.5 m above
    landable ground, and it hovers 2.2 m over water.
