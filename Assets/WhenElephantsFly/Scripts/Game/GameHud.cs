@@ -31,7 +31,7 @@ namespace WhenElephantsFly.Game
         float bannerAt = -100, finaleAt = -100, bumpAt = -100, recoverAt = -100, collectAt = -100, levelAt = -100;
         string bannerTitle, bannerName, bannerLine, bannerPoints, bannerNext, collectText = "";
         int finaleScore;
-        Texture2D panel, star, white;
+        Texture2D panel, star, white, ringIcon;
         GUIStyle small, label, big, number, title, line, panelStyle, scoreStyle;
         // coach state
         float groundTime, bestDistance = float.MaxValue, bestAt;
@@ -56,7 +56,7 @@ namespace WhenElephantsFly.Game
         public void Collected(GameCollectible c, bool special)
         {
             collectAt = Time.unscaledTime;
-            collectText = c.bonus ? $"+{game.levels.bonusPoints} bonus" : special ? $"+{game.levels.requiredPoints}   through!" : $"+{game.levels.requiredPoints}";
+            collectText = c.bonus ? $"+{game.levels.bonusPoints} bonus" : c.IsGate ? $"+{game.levels.requiredPoints}   gate!" : special ? $"+{game.levels.requiredPoints}   through!" : $"+{game.levels.requiredPoints}";
             bestDistance = float.MaxValue; bestAt = Time.time;
         }
 
@@ -65,7 +65,7 @@ namespace WhenElephantsFly.Game
             bannerAt = Time.unscaledTime;
             bannerTitle = "LEVEL COMPLETE";
             bannerName = level.name;
-            bannerLine = $"{got}/{total} discoveries collected";
+            bannerLine = game.GatesTotal > 0 ? $"{game.StarsCollected}/{game.StarsTotal} stars   //   {game.GatesCompleted}/{game.GatesTotal} gates" : $"{got}/{total} discoveries collected";
             bannerPoints = $"+{points} points" + (bonusPoints > 0 ? $"   +{bonusPoints} bonus" : "");
             bannerNext = next != null ? "Next destination: " + next : "";
         }
@@ -161,6 +161,7 @@ namespace WhenElephantsFly.Game
             panel = Rounded(64, 18, new Color(1f, 1f, 1f, .66f));
             white = Texture2D.whiteTexture;
             star = StarTexture(64);
+            ringIcon = RingTexture(64);
             var ink = new Color(.08f, .12f, .26f);   // deep ink blue: legible on every level, not lilac
             small = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.30f, .38f, .55f) } };
             label = new GUIStyle(GUI.skin.label) { fontSize = 19, normal = { textColor = ink } };
@@ -198,13 +199,22 @@ namespace WhenElephantsFly.Game
             if (game.Mode == GameMode.Playing || now - collectAt < 2)
             {
                 float pop = 1 + Mathf.Max(0, 1 - (now - collectAt) / .45f) * .25f;
-                var tc = new Rect(w / 2 - 82, 18, 164, 50);
+                bool gates = game.GatesTotal > 0;
+                float pw = gates ? 300 : 164;
+                var tc = new Rect(w / 2 - pw / 2, 18, pw, 50);
                 Panel(tc, 1);
-                GUI.color = Color.Lerp(new Color(1, .82f, .45f), accent, .25f);
+                GUI.color = new Color(1, .82f, .3f);
                 float st = 30 * pop;
                 GUI.DrawTexture(new Rect(tc.x + 22 - (st - 30) / 2, tc.y + 10 - (st - 30) / 2, st, st), star);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(tc.x + 50, tc.y, 100, tc.height), $"{game.RequiredCollected} / {game.RequiredTotal}", number);
+                GUI.Label(new Rect(tc.x + 50, tc.y, 100, tc.height), $"{game.StarsCollected} / {game.StarsTotal}", number);
+                if (gates)
+                {
+                    GUI.color = accent;
+                    GUI.DrawTexture(new Rect(tc.x + 162, tc.y + 10, 30, 30), ringIcon);
+                    GUI.color = Color.white;
+                    GUI.Label(new Rect(tc.x + 190, tc.y, 100, tc.height), $"{game.GatesCompleted} / {game.GatesTotal}", number);
+                }
                 if (now - collectAt < 1.6f)
                 {
                     float k = (now - collectAt) / 1.6f;
@@ -295,6 +305,20 @@ namespace WhenElephantsFly.Game
                     float dx = Mathf.Max(radius - x - .5f, x + .5f - (n - radius), 0), dy = Mathf.Max(radius - y - .5f, y + .5f - (n - radius), 0);
                     float a = Mathf.Clamp01(radius - Mathf.Sqrt(dx * dx + dy * dy) + .5f);
                     t.SetPixel(x, y, new Color(c.r, c.g, c.b, c.a * a));
+                }
+            t.Apply();
+            return t;
+        }
+
+        static Texture2D RingTexture(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = new Vector2(x / (n - 1f) * 2 - 1, y / (n - 1f) * 2 - 1).magnitude;
+                    float a = Mathf.Clamp01((.16f - Mathf.Abs(d - .72f)) / .06f);
+                    t.SetPixel(x, y, new Color(1, 1, 1, a));
                 }
             t.Apply();
             return t;

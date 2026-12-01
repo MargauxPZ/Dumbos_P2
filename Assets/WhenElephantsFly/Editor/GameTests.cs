@@ -80,28 +80,23 @@ namespace WhenElephantsFly.EditorTools
             void Glow(int steps) { for (int i = 0; i < steps; i++) d.glow.GameUpdate(1 / 30f); }
             try
             {
-                // Level 1 from behind the elephant at the start: first stars and Glow.
-                Glow(60);
-                var e = flight.travel.position;
-                Shot("01 level 1 start", e + new Vector3(0, 6, -13), d.Required[1].Position);
-                // Level 3: the star in the donut, from the street.
-                d.ReplayLevel(2); Glow(60);
-                var donut = d.Required[3].Position;
-                Shot("02 donut star", donut + new Vector3(-2, 3, -22), donut);
-                // Level 4: stars around the beignet balloons.
-                d.ReplayLevel(3); Glow(60);
-                Shot("03 balloon stars", d.Required[2].Position + new Vector3(-30, 8, -35), d.Required[3].Position);
-                // Level 5: the undulating line over the sea toward the sunset.
-                d.ReplayLevel(4); Glow(60);
-                Shot("04 sunset stars", d.Required[0].Position + new Vector3(25, 12, -30), d.Required[3].Position);
-                // A gateway: finish level 1 by visiting its stars, then look at level 2's entrance.
-                d.ReplayLevel(0);
-                foreach (var c in d.Required.ToArray()) { Visit(d, flight, c.Position + Vector3.right * 6, true); Visit(d, flight, c.Position); }
-                if (d.Gateway) { Glow(60); var g = d.Gateway.transform; Shot("05 gateway", g.position - g.forward * 28 + Vector3.up * 6, g.position); }
-                // Close-up of a star and Glow.
-                d.ReplayLevel(0); Glow(90);
-                var s0 = d.Required[0].Position;
-                Shot("06 star close-up", s0 + new Vector3(4, 1.5f, -7), s0);
+                // One view per world through its first sculptural gate, from the approach (what the player sees).
+                string[] names = { "01 playground", "02 gummy", "03 paris", "04 bakery", "05 sunset", "06 sugar storm" };
+                for (int li = 0; li < d.LevelCount; li++)
+                {
+                    d.ReplayLevel(li); Glow(60);
+                    var gates = d.Required.Where(c => c.IsGate).ToList();
+                    if (gates.Count == 0) continue;
+                    var g = gates[Mathf.Min(gates.Count - 1, li == 0 ? 1 : 0)];
+                    var ax = g.Axis; float back = g.spot.holeRadius * 3 + 14 + (g.spot.gate == GateShape.Tunnel ? g.spot.length / 2 : 0);
+                    Shot($"{names[li]} - gate {g.spot.gate}", g.Position - ax * back + Vector3.up * 4 + Vector3.Cross(Vector3.up, ax).normalized * 5, g.Position + ax * 10);
+                    if (gates.Count > 2) { var g2 = gates[2]; Shot($"{names[li]} - course", g2.Position - g2.Axis * 40 + Vector3.up * 14, g2.Position); }
+                }
+                // A completed gate next to one still to do.
+                d.ReplayLevel(4); Glow(30);
+                var first = d.Required[0];
+                Visit(d, flight, first.Position - first.Axis * 6, true); Visit(d, flight, first.Position + first.Axis * 6);
+                Shot("07 completed gate (gold) and next", first.Position - first.Axis * 30 + Vector3.up * 8 + Vector3.Cross(Vector3.up, first.Axis).normalized * 12, first.Position + first.Axis * 15);
             }
             finally
             {
@@ -127,8 +122,14 @@ namespace WhenElephantsFly.EditorTools
             if (!director || !flight || !director.levels) { Check(false, "game set up in the scene (Rebuild World)"); Finish(); return; }
             var problems = GameSetup.Validate(director.levels, flight);
             Check(problems.Count == 0, "every collectible clear of scenery, above the floor and inside the flight area" + (problems.Count > 0 ? ":\n  " + string.Join("\n  ", problems) : ""));
-            var counts = director.levels.levels.Select(l => l.required.Count).ToArray();
-            Check(counts.SequenceEqual(new[] { 5, 7, 8, 10, 10, 12 }), $"required collectibles per level 5/7/8/10/10/12 ({string.Join("/", counts)})");
+            var counts = director.levels.levels.Select(l => l.required.Count(s => !s.IsGate || s.starInGate)).ToArray();
+            Check(counts.SequenceEqual(new[] { 5, 7, 8, 10, 10, 12 }), $"stars per level 5/7/8/10/10/12 ({string.Join("/", counts)})");
+            var gates = director.levels.levels.Select(l => l.required.Count(s => s.IsGate)).ToArray();
+            Check(gates.All(g => g >= 2) && gates.Sum() >= 20, $"every level has aerial gates ({string.Join("/", gates)}, {gates.Sum()} in all)");
+            Check(director.levels.levels.SelectMany(l => l.required).Where(s => s.IsGate).All(s => s.holeRadius >= 4.2f),
+                  "every gate opening is at least 4.2 m in radius (1.6 m body, ears fold through openings)");
+            Check(director.levels.levels.SelectMany(l => l.required).Where(s => s.IsGate).All(s => Mathf.Abs(s.axis.normalized.y) <= Mathf.Sin(20.5f * Mathf.Deg2Rad)),
+                  "every gate's opening is within 20° of upright (the elephant can't fly straight up through it)");
             var savedPos = flight.travel.position; var savedRot = flight.travel.rotation;
             try
             {
@@ -200,7 +201,7 @@ namespace WhenElephantsFly.EditorTools
         static void TestRules(GameDirector d, ElephantFlight flight)
         {
             Fresh(d, flight);
-            Check(d.LevelIndex == 0 && d.Mode == GameMode.Playing && d.RequiredTotal == 5, "a new game starts at level 1 with 5 required collectibles");
+            Check(d.LevelIndex == 0 && d.Mode == GameMode.Playing && d.StarsTotal == 5, $"a new game starts at level 1 with 5 stars ({d.StarsTotal}) and {d.GatesTotal} gates");
             Check(d.glow && d.glow.game == d && d.GlowTarget.HasValue, "Glow is the game's guide and has an objective");
             // Skipping ahead: flying to a level-3 collectible does nothing while level 1 is on.
             var donut = d.levels.levels[2].required[3].position;
@@ -219,6 +220,44 @@ namespace WhenElephantsFly.EditorTools
             d.Recover("test");
             Check(d.Score == score && Vector3.Distance(flight.travel.position, first) < 3, $"recovery returns to the last star and keeps the points ({Vector3.Distance(flight.travel.position, first):F1} m)");
             Check(d.NextRequired == d.Required[1], "after recovery Glow's objective is still the next star");
+            TestGates(d, flight);
+        }
+
+        static void TestGates(GameDirector d, ElephantFlight flight)
+        {
+            // Find a level with a plain gate (not a star in a gate) and start it.
+            for (int li = 0; li < d.LevelCount; li++)
+            {
+                int gi = d.levels.levels[li].required.FindIndex(s => s.IsGate && !s.starInGate);
+                if (gi < 0) continue;
+                d.Progress.unlocked = d.LevelCount;
+                d.ReplayLevel(li);
+                var gate = d.Required[gi];
+                var axis = gate.Axis; var c = gate.Position; float r = gate.spot.holeRadius;
+                var side = Vector3.Cross(axis, Vector3.up).normalized;
+                if (side.sqrMagnitude < .1f) side = Vector3.right;
+                // Past the outside of the frame: no.
+                Visit(d, flight, c - axis * 6 + side * (r + 2.5f), true); Visit(d, flight, c + axis * 6 + side * (r + 2.5f));
+                Check(!gate.Collected, $"flying past the outside of a gate doesn't count (level {li + 1} gate {gi + 1})");
+                // Through the frame's edge, just outside the opening: no.
+                Visit(d, flight, c - axis * 6 + side * (r + .6f), true); Visit(d, flight, c + axis * 6 + side * (r + .6f));
+                Check(!gate.Collected, "crossing just outside the opening doesn't count");
+                // A miss leaves it the objective, and Glow's route still leads through its centre.
+                var path = new System.Collections.Generic.List<Vector3>();
+                bool led = false;
+                if (d.NextRequired == gate && d.GlowPath(path)) led = path.Exists(p => Vector3.Distance(p, c) < .01f);
+                else if (d.NextRequired != gate) led = true;   // an earlier objective comes first: fine
+                Check(led, "after a miss, Glow's route still goes through the gate's centre");
+                // Through the centre: yes, once.
+                Visit(d, flight, c - axis * 6 + side * (r * .5f), true); Visit(d, flight, c + axis * 6 + side * (r * .5f));
+                Check(gate.Collected, "flying through the opening completes the gate");
+                int score = d.Score;
+                Visit(d, flight, c - axis * 6, true); Visit(d, flight, c + axis * 6);
+                Check(d.Score == score, "a completed gate doesn't score again");
+                d.ReplayLevel(0);
+                return;
+            }
+            Check(false, "a plain gate exists for the gate tests");
         }
 
         // ---------------- full playthrough ----------------

@@ -48,6 +48,11 @@ namespace WhenElephantsFly.Game
         public Color accent = new Color(.62f, .45f, 1f);
     }
 
+    /// <summary>Sculptural openings the elephant flies through (aerial gates).</summary>
+    public enum GateShape { None, Ring, Triangle, Star, Organic, Hexagon, Arch, Tunnel, Spiral }
+
+    public enum GateMotion { None, Bob, Slide, Wobble, Spin }
+
     [Serializable]
     public class GameSpot
     {
@@ -65,5 +70,20 @@ namespace WhenElephantsFly.Game
         public bool assist = true;
         [Tooltip("A memorable moment: bigger celebration and sound.")]
         public bool special;
+
+        [Header("Aerial gate (a sculpture to fly through; holeRadius is its opening)")]
+        public GateShape gate;
+        [Tooltip("Also a star at the gate's centre (one pass collects both).")]
+        public bool starInGate;
+        [Tooltip("Tube thickness of the frame, metres.")]
+        public float frameThickness = .6f;
+        [Tooltip("Tunnels and spirals: length along the axis, metres.")]
+        public float length = 14;
+        [Tooltip("Material name (from GameDirector's gate materials).")]
+        public string material = "";
+        public GateMotion motion;
+        public float motionAmount = 1.5f, motionPeriod = 8;
+
+        public bool IsGate => gate != GateShape.None;
     }
 }

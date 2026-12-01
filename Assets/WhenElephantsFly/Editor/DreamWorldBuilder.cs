@@ -175,6 +175,8 @@ namespace WhenElephantsFly.EditorTools
             if (earWings)
             {
                 var flight = FlightSetup.Build(systems, locomotion, travel, mainCam, earWings, bounds);
+                var bodySkin = travel.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r => r.name == "Elephant_mesh");
+                CandyElephant.Apply(bodySkin, flight, systems);
                 GameSetup.Build(systems, flight);
             }
 

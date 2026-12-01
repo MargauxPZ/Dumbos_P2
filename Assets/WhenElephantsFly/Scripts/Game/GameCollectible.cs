@@ -17,10 +17,28 @@ namespace WhenElephantsFly.Game
         ParticleSystem sparkles;
         float phase, bornAt, collectedAt = -1;
         Vector3 basePosition;
+        Quaternion baseRotation;
         static Mesh starMesh, quadMesh, pearlMesh;
 
+        // Gates
+        Renderer frame, skin;
+        Transform veil;
+        Material completedFrame;
+
+        /// <summary>How gates look (set by the director before creating them).</summary>
+        public struct GateLook
+        {
+            public System.Func<string, Material> material;
+            public Material completed, veil, glass;
+        }
+        public static GateLook Look;
+
         public bool Collected => collectedAt >= 0;
-        public Vector3 Position => basePosition;
+        public bool IsGate => spot != null && spot.IsGate;
+        /// <summary>Where it is now (gates may drift, slide or bob).</summary>
+        public Vector3 Position => IsGate ? transform.position : basePosition;
+        /// <summary>The direction through the opening (gates turn with their motion).</summary>
+        public Vector3 Axis => IsGate ? transform.forward : spot.axis.normalized;
 
         public static GameCollectible Create(Transform parent, int level, int index, bool bonus, GameSpot spot,
                                              Material coreMat, Material pearlMat, Material haloMat, Material sparkleMat)
@@ -28,7 +46,7 @@ namespace WhenElephantsFly.Game
             if (!starMesh) starMesh = GameFx.Star();
             if (!quadMesh) quadMesh = GameFx.Quad();
             if (!pearlMesh) { var tmp = GameObject.CreatePrimitive(PrimitiveType.Sphere); pearlMesh = tmp.GetComponent<MeshFilter>().sharedMesh; DestroyNow(tmp); }
-            var go = new GameObject($"{(bonus ? "Bonus" : "Star")} L{level + 1}-{index + 1}");
+            var go = new GameObject($"{(spot.IsGate ? "Gate " + spot.gate : bonus ? "Bonus" : "Star")} L{level + 1}-{index + 1}");
             go.transform.SetParent(parent, false);
             go.transform.position = spot.position;
             var c = go.AddComponent<GameCollectible>();
@@ -36,7 +54,12 @@ namespace WhenElephantsFly.Game
             c.basePosition = spot.position;
             c.phase = (index * 1.37f + level * .71f) % 6.28f;
             c.bornAt = Time.time;
-            float size = bonus ? .75f : 1.35f;
+            if (spot.IsGate)
+            {
+                c.BuildGate();
+                if (!spot.starInGate) return c;
+            }
+            float size = bonus ? .75f : spot.IsGate ? 1.1f : 1.35f;
             c.core = GameFx.Visual("Core", go.transform, bonus ? pearlMesh : starMesh, bonus ? pearlMat : coreMat).transform;
             c.core.localScale = Vector3.one * size;
             c.halo = GameFx.Visual("Halo", go.transform, quadMesh, haloMat).transform;
@@ -67,11 +90,72 @@ namespace WhenElephantsFly.Game
         /// <summary>Stills and tests in edit mode: skip the fade-in and orient the halo now.</summary>
         public void ShowNow() { bornAt = -100; Update(); }
 
-        public void Collect() { if (!Collected) collectedAt = Time.time; if (sparkles) sparkles.Stop(); }
+        public void Collect()
+        {
+            if (!Collected) collectedAt = Application.isPlaying ? Time.time : (float)UnityEditorTime();
+            if (sparkles) sparkles.Stop();
+            if (IsGate)
+            {
+                // Completed: the frame turns to lit gold and stays (visibly different from gates still to do).
+                if (frame && completedFrame) frame.sharedMaterial = completedFrame;
+                // Done: it stays as a lit landmark but is no longer an obstacle on the way to what's next.
+                if (frame && frame.TryGetComponent<MeshCollider>(out var col)) col.enabled = false;
+                if (core) core.gameObject.SetActive(false);
+                if (halo) halo.gameObject.SetActive(false);
+            }
+        }
+
+        void BuildGate()
+        {
+            var s = spot;
+            baseRotation = Quaternion.LookRotation(s.axis.sqrMagnitude > 1e-4f ? s.axis.normalized : Vector3.forward, Vector3.up);
+            transform.rotation = baseRotation;
+            var mesh = GameFx.GateFrame(s, index + level * 7);
+            var mat = Look.material != null ? Look.material(s.material) : null;
+            var f = GameFx.Visual("Frame", transform, mesh, mat, true);
+            frame = f.GetComponent<Renderer>();
+            var col = f.AddComponent<MeshCollider>();
+            col.sharedMesh = mesh;
+            completedFrame = Look.completed;
+            if (s.gate == GateShape.Tunnel && Look.glass)
+                skin = GameFx.Visual("Glass Skin", transform, GameFx.TunnelSkin(s.holeRadius + s.frameThickness, s.length), Look.glass).GetComponent<Renderer>();
+            if (Look.veil)
+            {
+                // A soft glow across the opening: "this one is still to do", and where to aim.
+                if (!quadMesh) quadMesh = GameFx.Quad();
+                veil = GameFx.Visual("Opening Glow", transform, quadMesh, Look.veil).transform;
+                veil.localScale = Vector3.one * s.holeRadius * 2.1f;
+            }
+        }
+
+        void UpdateGate(float t)
+        {
+            var s = spot;
+            float w = (t / Mathf.Max(.5f, s.motionPeriod) + phase / 6.28f) * Mathf.PI * 2;
+            var pos = basePosition; var rot = baseRotation;
+            switch (s.motion)
+            {
+                case GateMotion.Bob: pos += Vector3.up * Mathf.Sin(w) * s.motionAmount; break;
+                case GateMotion.Slide: pos += baseRotation * Vector3.right * Mathf.Sin(w) * s.motionAmount; break;
+                case GateMotion.Wobble: rot = baseRotation * Quaternion.Euler(Mathf.Sin(w) * s.motionAmount * 4, Mathf.Sin(w * .7f) * s.motionAmount * 3, Mathf.Sin(w * 1.3f) * s.motionAmount * 5); break;
+                case GateMotion.Spin: rot = baseRotation * Quaternion.Euler(0, 0, t * s.motionAmount * 12); break;
+            }
+            transform.SetPositionAndRotation(pos, rot);
+            float appear = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - bornAt) / 1.2f));
+            transform.localScale = Vector3.one * Mathf.Lerp(.6f, 1, appear);
+            if (veil)
+            {
+                float done = Collected ? Mathf.Clamp01((t - collectedAt) / 1.5f) : 0;
+                veil.gameObject.SetActive(done < 1);
+                veil.localScale = Vector3.one * s.holeRadius * 2.1f * (1 + Mathf.Sin(t * 2 + phase) * .04f + done * .6f);   // a membrane in the opening
+            }
+            if (core) core.localRotation = Quaternion.Euler(0, t * 55 + phase * 30, 0);
+        }
 
         void Update()
         {
             float t = Application.isPlaying ? Time.time : (float)UnityEditorTime();
+            if (IsGate) { UpdateGate(t); return; }
             var cam = Camera.main;
             if (Collected)
             {

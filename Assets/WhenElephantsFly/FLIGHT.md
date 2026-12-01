@@ -61,6 +61,19 @@ top edge level with the crown, and stands slightly off the neck and shoulder (`h
 Every few seconds both ears fan gently out and back, as resting elephants do (`idleFan`, `idleFanPeriod`).
 The ears unfold to full size as the player raises or flaps their arms.
 
+**The candy elephant.** On Rebuild World the scene's elephant is restyled as an amber gummy candy (`CandyElephant`):
+- **Body and ears:** the `Gummy Character` shader. It gives a gel colour that deepens with thickness, light shining through, a glow along thin edges and a soft rim, and keeps the original texture as detail so the eyes and wrinkles read.
+- **Ears:** more translucent than the body, with a lighter inner side.
+- **Eyes:** glossy candy eyes with a catch-light, on the eye bones.
+- **Original asset:** `Assets/Elephant` is not touched.
+- **Gummy feel:** `CandyJiggle` gives a soft squash on take-off, landing and each stroke.
+- **Flock:** `FlightBirds` is a small flock (7 birds) that keeps the elephant company, driven by the flight states:
+  - it rises from below at take-off and flies with the elephant while flying, gliding and hovering;
+  - the birds orbit the sides, ride above or trail behind, swapping places now and then;
+  - they stretch out with speed and draw in when hovering;
+  - they peel away and fade on landing;
+  - they have no colliders and keep out of the camera's line to the elephant.
+
 The elephant stays a quadruped. In the air its legs dangle and trail with speed, then reach for the ground before
 touchdown. The trunk and tail sway. The body pitches with climb and lean, rolls with banking, and bounces with each
 downstroke.

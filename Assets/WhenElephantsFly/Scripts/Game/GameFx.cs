@@ -83,6 +83,185 @@ namespace WhenElephantsFly.Game
             return go;
         }
 
+        // ---------------- aerial gates ----------------
+
+        /// <summary>A tube following a polyline (closed or open), with parallel-transported frames.</summary>
+        public static void AddTube(List<Vector3> v, List<Vector3> n, List<int> t, IList<Vector3> path, bool closed, float radius, int sides = 14)
+        {
+            int count = path.Count;
+            if (count < 2) return;
+            int rings = closed ? count + 1 : count;
+            int start = v.Count;
+            Vector3 prevNormal = Vector3.zero;
+            for (int i = 0; i < rings; i++)
+            {
+                var p = path[i % count];
+                var a = path[closed ? (i - 1 + count) % count : Mathf.Max(0, i - 1)];
+                var b = path[closed ? (i + 1) % count : Mathf.Min(count - 1, i + 1)];
+                var tangent = (b - a).normalized;
+                var normal = i == 0 ? Vector3.Cross(tangent, Mathf.Abs(tangent.z) < .9f ? Vector3.forward : Vector3.up).normalized
+                                    : Vector3.ProjectOnPlane(prevNormal, tangent).normalized;
+                if (normal.sqrMagnitude < 1e-6f) normal = Vector3.Cross(tangent, Vector3.up).normalized;
+                prevNormal = normal;
+                var binormal = Vector3.Cross(tangent, normal);
+                for (int j = 0; j <= sides; j++)
+                {
+                    float w = j / (float)sides * Mathf.PI * 2;
+                    var d = normal * Mathf.Cos(w) + binormal * Mathf.Sin(w);
+                    v.Add(p + d * radius); n.Add(d);
+                }
+            }
+            for (int i = 0; i < rings - 1; i++)
+                for (int j = 0; j < sides; j++)
+                {
+                    int a = start + i * (sides + 1) + j, b = a + sides + 1;
+                    t.Add(a); t.Add(a + 1); t.Add(b); t.Add(a + 1); t.Add(b + 1); t.Add(b);
+                }
+        }
+
+        static List<Vector3> Chaikin(List<Vector3> pts, int iterations)
+        {
+            for (int k = 0; k < iterations; k++)
+            {
+                var o = new List<Vector3>(pts.Count * 2);
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    var a = pts[i]; var b = pts[(i + 1) % pts.Count];
+                    o.Add(Vector3.Lerp(a, b, .25f)); o.Add(Vector3.Lerp(a, b, .75f));
+                }
+                pts = o;
+            }
+            return pts;
+        }
+
+        /// <summary>
+        /// The frame's centre line in the gate's local XY plane (the opening faces +Z). rc is the centre-line inradius,
+        /// so the clear opening is rc minus the tube radius, whatever the shape.
+        /// </summary>
+        public static List<Vector3> GateOutline(GateShape shape, float rc, out bool closed, int seed)
+        {
+            closed = true;
+            var pts = new List<Vector3>();
+            switch (shape)
+            {
+                case GateShape.Triangle:
+                case GateShape.Hexagon:
+                {
+                    int sides = shape == GateShape.Triangle ? 3 : 6;
+                    float circ = rc / Mathf.Cos(Mathf.PI / sides);
+                    for (int i = 0; i < sides; i++)
+                    {
+                        float a = Mathf.PI / 2 + i * Mathf.PI * 2 / sides;
+                        pts.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * circ * 1.06f);   // rounding pulls the sides in a little
+                    }
+                    return Chaikin(pts, 4);
+                }
+                case GateShape.Star:
+                {
+                    for (int i = 0; i < 10; i++)
+                    {
+                        float a = Mathf.PI / 2 + i * Mathf.PI / 5;
+                        float r = i % 2 == 0 ? rc * 1.9f : rc * 1.05f;
+                        pts.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * r);
+                    }
+                    return Chaikin(pts, 3);
+                }
+                case GateShape.Organic:
+                {
+                    float p1 = seed * .7f, p2 = seed * 1.3f;
+                    for (int i = 0; i < 72; i++)
+                    {
+                        float a = i / 72f * Mathf.PI * 2;
+                        float r = rc * (1 + .09f * (Mathf.Sin(3 * a + p1) + 1) + .06f * (Mathf.Sin(5 * a + p2) + 1));
+                        pts.Add(new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 1.08f, Mathf.Sin(2 * a + p1) * rc * .12f));
+                    }
+                    return pts;
+                }
+                case GateShape.Arch:
+                {
+                    closed = false;
+                    for (int i = 0; i <= 60; i++)
+                    {
+                        float a = Mathf.Lerp(-40, 220, i / 60f) * Mathf.Deg2Rad;
+                        pts.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * rc);
+                    }
+                    return pts;
+                }
+                default:
+                    for (int i = 0; i < 72; i++)
+                    {
+                        float a = i / 72f * Mathf.PI * 2;
+                        pts.Add(new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * rc);
+                    }
+                    return pts;
+            }
+        }
+
+        /// <summary>Frame mesh of a gate (also its collider), in the gate's local space; the opening faces +Z.</summary>
+        public static Mesh GateFrame(GameSpot s, int seed)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            float tube = s.frameThickness, rc = s.holeRadius + tube;
+            if (s.gate == GateShape.Tunnel)
+            {
+                // An airy tunnel: hoops and rails (the glass skin is a separate, collider-free mesh).
+                float half = s.length / 2;
+                for (int k = 0; k <= 4; k++) AddTube(v, n, t, GateOutline(GateShape.Ring, rc, out _, seed).ConvertAll(p => p + Vector3.forward * Mathf.Lerp(-half, half, k / 4f)), true, tube);
+                for (int k = 0; k < 6; k++)
+                {
+                    float a = k * Mathf.PI / 3 + .3f;
+                    var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * rc;
+                    AddTube(v, n, t, new[] { d - Vector3.forward * half, d + Vector3.forward * half }, false, tube * .55f, 10);
+                }
+            }
+            else if (s.gate == GateShape.Spiral)
+            {
+                float half = s.length / 2;
+                var helix = new List<Vector3>();
+                for (int i = 0; i <= 160; i++)
+                {
+                    float k = i / 160f, a = k * Mathf.PI * 2 * 2.5f;
+                    helix.Add(new Vector3(Mathf.Cos(a) * rc, Mathf.Sin(a) * rc, Mathf.Lerp(-half, half, k)));
+                }
+                AddTube(v, n, t, helix, false, tube);
+                foreach (float z in new[] { -half, half }) AddTube(v, n, t, GateOutline(GateShape.Ring, rc, out _, seed).ConvertAll(p => p + Vector3.forward * z), true, tube * .8f);
+            }
+            else
+            {
+                var outline = GateOutline(s.gate, rc, out bool closed, seed);
+                AddTube(v, n, t, outline, closed, tube);
+            }
+            var m = new Mesh { name = "Gate " + s.gate, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0); m.RecalculateBounds();
+            return m;
+        }
+
+        /// <summary>A double-sided glass cylinder for tunnels (seen from inside and outside), no collider.</summary>
+        public static Mesh TunnelSkin(float radius, float length)
+        {
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            const int seg = 48;
+            for (int side = 0; side < 2; side++)
+            {
+                int start = v.Count;
+                for (int i = 0; i <= seg; i++)
+                {
+                    float a = i / (float)seg * Mathf.PI * 2;
+                    var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                    foreach (float z in new[] { -length / 2, length / 2 }) { v.Add(d * radius + Vector3.forward * z); n.Add(side == 0 ? d : -d); }
+                }
+                for (int i = 0; i < seg; i++)
+                {
+                    int a = start + i * 2;
+                    if (side == 0) { t.Add(a); t.Add(a + 2); t.Add(a + 1); t.Add(a + 1); t.Add(a + 2); t.Add(a + 3); }
+                    else { t.Add(a); t.Add(a + 1); t.Add(a + 2); t.Add(a + 1); t.Add(a + 3); t.Add(a + 2); }
+                }
+            }
+            var m = new Mesh { name = "Tunnel Skin" };
+            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0); m.RecalculateBounds();
+            return m;
+        }
+
         // ---------------- particles ----------------
 
         /// <summary>A non-looping particle system that only emits on request (bursts).</summary>
@@ -165,6 +344,7 @@ namespace WhenElephantsFly.Game
         public static AudioClip LevelComplete() => Chime("complete", new[] { 523.25f, 659.25f, 783.99f, 1046.5f, 783.99f, 1046.5f, 1318.5f }, .12f, .8f, 3f);
         public static AudioClip Gateway() => Chime("gateway", new[] { 392f, 587.33f, 783.99f, 1174.7f }, .09f, 1.1f, 2.6f);
         public static AudioClip Finale() => Chime("finale", new[] { 261.63f, 392f, 523.25f, 659.25f, 783.99f, 1046.5f, 1318.5f, 1568f, 2093f }, .16f, 1.6f, 5f);
+        public static AudioClip GateChime(int step) { int i = Mathf.Clamp(step, 0, Scale.Length - 1); return Chime("gate" + i, new[] { Scale[i] * .25f, Scale[i] * .5f, Scale[i] * .75f, Scale[i] }, .05f, .7f, 2f); }
         public static AudioClip Bump() => Chime("bump", new[] { 196f, 146.8f }, .05f, .18f, .6f);
     }
 }

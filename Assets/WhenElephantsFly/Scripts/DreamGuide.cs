@@ -155,34 +155,36 @@ namespace WhenElephantsFly
         /// Where Glow wants to be: a lead ahead of the elephant toward the objective, showing the climb or descent
         /// clearly, never inside scenery and never behind a wall (it lifts or steps aside until the way is clear).
         /// </summary>
+        readonly System.Collections.Generic.List<Vector3> glowRoute = new System.Collections.Generic.List<Vector3>();
+
         Vector3 GameDesired(Vector3 e)
         {
-            var target = game.GlowTarget;
-            if (!target.HasValue)
+            if (!game.GlowPath(glowRoute) || glowRoute.Count == 0)
                 return e + Vector3.up * 3.5f + elephant.forward * 6;   // finale / nothing left: stay close
-            var t = target.Value;
+            // Past the last point, keep going a little in the same direction (never sit on a star and hide it).
+            var last = glowRoute[glowRoute.Count - 1];
+            var before = glowRoute.Count > 1 ? glowRoute[glowRoute.Count - 2] : e;
+            var tail = last - before; tail.y = 0;
+            if (tail.sqrMagnitude > .01f) glowRoute.Add(last + tail.normalized * 4 + Vector3.up * .6f);
+            // Fly the glowRoute: a lead ahead of the elephant along it, through every opening's centre.
+            var cur = e; float remain = gameLead; var desired = glowRoute[glowRoute.Count - 1];
+            var t = glowRoute[0];
+            bool firstLeg = true, found = false;
+            foreach (var p in glowRoute)
+            {
+                float d = Vector3.Distance(cur, p);
+                if (d >= remain) { desired = cur + (p - cur) / Mathf.Max(d, 1e-4f) * remain; found = true; break; }
+                remain -= d; cur = p; firstLeg = false;
+            }
+            if (!found) firstLeg = false;
             var to = t - e;
-            float dist = to.magnitude;
-            Vector3 desired;
-            if (dist <= gameLead + 2)
-            {
-                // Arrived: wait a little beyond the star, on the line of flight. Flying to Glow goes through the
-                // star, and from the camera behind the elephant the star stays in front of Glow (never hidden).
-                var flatTo = new Vector3(to.x, 0, to.z);
-                desired = t + (flatTo.sqrMagnitude > .01f ? flatTo.normalized * 4 : Vector3.zero) + Vector3.up * .6f;
-            }
-            else
-            {
-                desired = e + to / dist * gameLead;
-                float dy = t.y - e.y;
-                desired.y = e.y + 1.5f + Mathf.Clamp(dy * .7f, -10, 10);   // a clear "up" or "down" cue
-            }
             if (game.flight)
             {
                 float floor = game.flight.FloorAt(desired, out _);
                 desired.y = Mathf.Max(desired.y, floor + 2.2f);
             }
-            if (!Blocked(e, desired)) return desired;
+            // Beyond the first point the glowRoute itself is validated: follow it exactly (through every opening).
+            if (!firstLeg || !Blocked(e, desired)) return desired;
             // Find a clear spot: up first (over roofs and bears), then to either side, closest to the target wins.
             var side = Vector3.Cross(Vector3.up, to).normalized;
             Vector3 best = e + Vector3.up * 4; float bestScore = float.MaxValue;
