@@ -1,6 +1,6 @@
 # DigiPhant setup record — TrialTeam_P2
 
-Last updated: 2026-11-25
+Last updated: 2026-11-30
 
 ## Environment
 
@@ -10,13 +10,20 @@ Last updated: 2026-11-25
 | Unity editor | 6000.6.10f1 (starter reference: 6000.6.0f1; course package verified on 6000.6.3f1) |
 | Template / pipeline | Universal 3D (`com.unity.template.urp-blank`), URP 17.6.0 |
 | Input | Input System 1.20.1 |
-| Python | 3.15.2 from python.org (`/usr/local/bin/python3.15`) |
+| Python | Original setup: 3.15.2 from python.org (`/usr/local/bin/python3.15`). 2026-11-30 setup (Apple M5 Pro): 3.14.8 from python.org (`/Library/Frameworks/Python.framework/Versions/3.14/bin/python3.14`) |
 | Python deps | mediapipe 0.10.35, opencv-contrib-python 4.14.0.94 (supplied pins, unchanged), numpy 2.5.5 |
+| Git LFS | Required. The repo stores textures, models, audio and `.task` files in LFS (91 files). 2026-11-30 setup: git-lfs 3.8.1, official release binary in `~/.local/bin` (added to PATH in `~/.zprofile`) |
 
-**Python note:** The course asks for Python 3.12 or 3.14, and 3.15.2 is what's installed. The pinned
-packages install on it, `pip check` is clean and all 11 supplied tests pass, so no pins were changed.
-If a MediaPipe task added later has no wheel for 3.15, install Python 3.12 or 3.14 from python.org
-and rebuild `.venv`.
+**Python note:** The course asks for Python 3.12 or 3.14. `Tools/setup_tracking.sh` uses the first of
+`python3.12`, `python3.14`, `python3.15`, `python3.13`, `python3` it finds. The pinned packages install on
+both 3.14.8 and 3.15.2, and `pip check` is clean on both, so no pins were changed. If a MediaPipe task
+added later has no wheel for 3.15, install Python 3.12 or 3.14 from python.org and rebuild `.venv`.
+
+**Git LFS note:** Without Git LFS, a clone contains small text placeholders instead of the real files, and
+Unity shows missing meshes, blank or pink textures and no audio. Install Git LFS before opening the
+project, then run `git lfs install` and `git lfs pull` with Unity closed. Run `git lfs pull` before
+`Tools/setup_tracking.sh`, because the script copies `Tracking/gesture_recognizer.task` into the clone.
+If git reports `'git-lfs' was not found on your path`, open a new terminal so the PATH change takes effect.
 
 ## Starter and layout
 
@@ -111,7 +118,8 @@ DigiPhantStarter/Tracking/.venv/bin/python DigiPhantStarter/Tracking/bridge.py -
 - Bridge: `DigiPhantStarter/Tracking/dream_gestures.py` (new) plus about 15 added lines in `bridge.py`
   (`Tracking/bridge.patch`). It runs MediaPipe's Gesture Recognizer (`gesture_recognizer.task`, Apache 2.0)
   on the same frames and sends P1's thumb command to UDP port 5058. The pose protocol on 5055 is unchanged.
-  Tests: `test_dream_gestures.py`, plus the original 11 tests (19 in total, all passing).
+  Tests: `test_dream_gestures.py`, plus the original 11 tests. 21 in total as of 2026-11-30, all passing
+  (the earlier record said 19).
 - Unity: `DigiPhantLocomotion` gained an optional `externalMovement` hook (`docs/locomotion-external-movement.patch`);
   nothing else uses it, so the course and reference scenes behave as before. `DreamThumbControl` (dream scene only) uses it.
 - These edits live in the instructor's clone. Keep the two patch files in the team repo so they can be reapplied.
@@ -119,9 +127,27 @@ DigiPhantStarter/Tracking/.venv/bin/python DigiPhantStarter/Tracking/bridge.py -
 
 ## Verification
 
+**Setup on a second Mac (done 2026-11-30, Apple M5 Pro, Python 3.14.8):**
+- Git LFS 3.8.1 installed. `git lfs pull` downloaded all 91 LFS files and no placeholders remain.
+- `Tools/setup_tracking.sh`: starter at `4e6dab5`, `bridge.patch` applied cleanly, gesture files copied,
+  `.venv` created with Python 3.14.8. `pip check` is clean and all 21 Python tests pass.
+- `Tracking/pose_landmarker_full.task` matches its `asset-checksums.json` entry.
+- Comparison between the starter and the `Assets/` copies:
+  - `Assets/SavannahCourse/` is identical.
+  - In `Assets/Elephant/`, binaries match. The two `.cs` scripts differ only in line endings
+    (`.gitattributes` normalises them to LF; the starter uses CRLF).
+  - In `Assets/DigiPhant/`, only `Runtime/DigiPhantLocomotion.cs` differs. That is the team's
+    `externalMovement` hook (see Thumb steering), so it is intended.
+- Quitting Unity on this Mac emptied the `m_RuntimeSettings` list in
+  `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`. The change was reverted with `git restore`.
+  If it appears again after opening Unity, don't commit it unless the team decides to.
+- Not yet checked on this Mac: opening the project and scenes in Unity after the LFS pull (models, textures,
+  audio), Play mode with the camera, setting the neutral pose, an elephant response and thumb steering.
+
 **Static and automated checks (done 2026-11-25):**
 - Starter and `Assets/` copies are byte-identical. All 124 `asset-checksums.json` entries match,
-  including `Tracking/pose_landmarker_full.task`.
+  including `Tracking/pose_landmarker_full.task`. (This was true at import, before the team's
+  `DigiPhantLocomotion.cs` change and line-ending normalisation. See the 2026-11-30 comparison above.)
 - `pip check`: clean. `import cv2, mediapipe` works on 3.15.2. Python unittest: 11 tests OK.
 - Unity headless import and compile: no `error CS`, exited 0.
 - Savannah validations:
