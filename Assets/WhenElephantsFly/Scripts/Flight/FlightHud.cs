@@ -44,6 +44,8 @@ namespace WhenElephantsFly.Flight
 
         void Update()
         {
+            var v = hub ? hub.voice : null;
+            if (v && v.CalibrationPrompt != "") Toast(v.CalibrationPrompt, .25f);
             var k = Keyboard.current;
             if (k == null) return;
             if (k.f2Key.wasPressedThisFrame) showDetails = !showDetails;

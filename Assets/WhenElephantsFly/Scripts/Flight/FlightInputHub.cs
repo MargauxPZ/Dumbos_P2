@@ -35,7 +35,7 @@ namespace WhenElephantsFly.Flight
             {
                 i.tracking = true;
                 i.left = body.Left; i.right = body.Right;
-                i.flap = body.Flap; i.flapRate = body.FlapRate; i.flapCycles = body.FlapCycles;
+                i.flap = body.Flap; i.flapRate = body.FlapRate; i.flapCycles = body.FlapCycles; i.flapBeats = body.FlapBeats;
                 i.glide = body.Glide; i.bank = body.BankValue; i.lean = body.LeanValue; i.brake = body.Brake;
                 i.gesture = body.Gesture;
                 BodySource = "camera";

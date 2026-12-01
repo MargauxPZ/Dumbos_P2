@@ -21214,7 +21214,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhenElephantsFly.Flight.VoicePitchTracker
   listen: 1
-  device: 
+  device: Scarlett
   sampleRate: 44100
   window: 2048
   minHz: 70

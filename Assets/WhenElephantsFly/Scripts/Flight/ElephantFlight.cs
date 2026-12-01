@@ -144,6 +144,7 @@ namespace WhenElephantsFly.Flight
         public event Action<string, string> Event;
 
         Vector3 position;
+        int lastFlapBeats;
         float bankVelocity, deploy, airWeight, bob, pitch, roll, recovery, lastVy, lastArmElevation = 90;
         Vector3 bodyRestPosition; Quaternion bodyRestRotation; bool haveRest;
         Func<Vector2?> innerMovement, wrapper;
@@ -469,7 +470,12 @@ namespace WhenElephantsFly.Flight
 
             // Ears: unfold when the arms rise or flap, stay out in the air, fold during the final approach.
             float armsUp = Mathf.InverseLerp(35, 75, Mathf.Max(intent.left.elevation, intent.right.elevation));
-            float wantDeploy = Airborne ? 1 : Mathf.Clamp01(Mathf.Max(intent.flap * 2.5f, armsUp, TakeoffCharge * 2));
+            // Each recognised stroke plays one full ear flap (not a 1:1 copy of the arms, which jitters with tracking noise).
+            bool beat = intent.flapBeats != 0 && intent.flapBeats != lastFlapBeats;
+            lastFlapBeats = intent.flapBeats;
+            if (beat && ears && State != FlightState.Landing && !tuckEars) ears.Flap(intent.flapRate);
+            bool flapping = ears && (ears.Flapping || intent.flap >= .25f);
+            float wantDeploy = Airborne ? 1 : Mathf.Clamp01(Mathf.Max(intent.flap * 2.5f, armsUp, TakeoffCharge * 2, flapping ? 1 : 0));
             if (State == FlightState.Landing) wantDeploy = Mathf.Lerp(.25f, 1, Mathf.InverseLerp(.3f, landingHeight, Altitude));
             deploy = Mathf.MoveTowards(deploy, wantDeploy, dt * (wantDeploy > deploy ? 2.2f : 1.2f));
             if (ears)
@@ -483,6 +489,9 @@ namespace WhenElephantsFly.Flight
                     var spread = new ArmPose { elevation = Mathf.Clamp((intent.left.elevation + intent.right.elevation) * .5f, floor, 100), elbow = 5, wrist = 0 };
                     ears.leftArm = ears.rightArm = spread;
                 }
+                else if (flapping)
+                    // Between strokes of a flapping run: hold the ears level rather than tracing the arms.
+                    ears.leftArm = ears.rightArm = new ArmPose { elevation = 90, elbow = 5, wrist = 0 };
                 else { ears.leftArm = intent.left; ears.rightArm = intent.right; }
                 ears.deploy = deploy;
                 ears.bank = Airborne ? Bank : intent.bank * .6f;     // standing: the ears answer a shoulder tilt too

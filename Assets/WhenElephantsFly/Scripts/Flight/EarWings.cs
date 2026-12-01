@@ -106,6 +106,44 @@ namespace WhenElephantsFly.Flight
         [Tooltip("Small automatic stabilising strokes while hovering, degrees.")]
         [Range(0, 25)] public float hoverStroke = 9;
 
+        [Header("Flap stroke (played whole once a flap is recognised, instead of following the arms 1:1)")]
+        [Tooltip("Root raise at the top of the stroke, degrees.")]
+        [Range(0, 90)] public float flapUp = 48;
+        [Tooltip("Root raise at the bottom of the stroke, degrees (negative = below level).")]
+        [Range(-90, 0)] public float flapDown = -42;
+        [Tooltip("Root raise the stroke starts and ends at, degrees.")]
+        [Range(-30, 30)] public float flapLevel = 6;
+        [Tooltip("Stroke length range, seconds (follows the player's flap rate within it).")]
+        public Vector2 flapDuration = new Vector2(.45f, .9f);
+        [Tooltip("Middle of the ear folds this much on the upstroke and opens on the downstroke, degrees.")]
+        [Range(0, 60)] public float flapFold = 22;
+
+        /// <summary>A full flap stroke is playing.</summary>
+        public bool Flapping => flapT < 1;
+
+        float flapT = 1, flapLength = .7f;
+        bool flapQueued;
+
+        /// <summary>Play one full flap. If one is already playing, the next starts right after it.</summary>
+        public void Flap(float rate = 0)
+        {
+            flapLength = Mathf.Clamp(rate > 0 ? .9f / rate : .7f, flapDuration.x, flapDuration.y);
+            if (Flapping) flapQueued = true;
+            else flapT = 0;
+        }
+
+        /// <summary>Stroke shape at phase p (0..1): (root raise, middle fold). Up, a stronger down, back to level.</summary>
+        Vector2 FlapStroke(float p)
+        {
+            float raise;
+            if (p < .3f) raise = Mathf.Lerp(flapLevel, flapUp, Mathf.SmoothStep(0, 1, p / .3f));
+            else if (p < .75f) raise = Mathf.Lerp(flapUp, flapDown, Mathf.SmoothStep(0, 1, (p - .3f) / .45f));
+            else raise = Mathf.Lerp(flapDown, flapLevel, Mathf.SmoothStep(0, 1, (p - .75f) / .25f));
+            float fold = p < .3f ? flapFold * Mathf.Sin(p / .3f * Mathf.PI * .5f)
+                       : p < .5f ? flapFold * Mathf.Cos((p - .3f) / .2f * Mathf.PI * .5f) : 0;
+            return new Vector2(raise, fold);
+        }
+
         /// <summary>Root raise velocity of both ears (degrees/second), for the body's flap bounce.</summary>
         public float RootRaiseVelocity { get; private set; }
         public Vector3 LeftTip => TipOf(left);
@@ -150,6 +188,11 @@ namespace WhenElephantsFly.Flight
             if (!ready || left.angle == null || right.angle == null || left.angle.Length != left.bones.Length || right.angle.Length != right.bones.Length) { Prepare(left); Prepare(right); ready = true; }
             dt = Mathf.Clamp(dt, 0, .05f);
             time += dt;
+            if (Flapping)
+            {
+                flapT += dt / Mathf.Max(flapLength, .05f);
+                if (flapT >= 1 && flapQueued) { flapT = 0; flapQueued = false; }
+            }
             float before = left.angle[0].z + right.angle[0].z;
             Solve(left, leftArm, dt);
             Solve(right, rightArm, dt);
@@ -207,7 +250,14 @@ namespace WhenElephantsFly.Flight
 
             // Deployed: the player's arm, joint by joint.
             float rootRaise = Mathf.Clamp((arm.elevation - elevationForLevel) * elevationGain, minRaise, maxRaise);
-            if (hovering) rootRaise += hoverStroke * Mathf.Sin(time * 2 * Mathf.PI * 1.4f);
+            if (Flapping)
+            {
+                // A recognised flap plays as a whole stroke; the arm's exact angles are ignored until it ends.
+                var stroke = FlapStroke(flapT);
+                rootRaise = stroke.x;
+                arm = new ArmPose { elevation = arm.elevation, elbow = stroke.y / Mathf.Max(elbowFold, .01f), wrist = 0 };
+            }
+            else if (hovering) rootRaise += hoverStroke * Mathf.Sin(time * 2 * Mathf.PI * 1.4f);
             rootRaise += bank * side * -bankAsymmetry;          // bank right: right ear drops, left ear lifts
             float raiseSpeed = dt > 0 ? (rootRaise - currentRootRaise) / Mathf.Max(dt, 1e-3f) : 0;
             float sweep = Mathf.Min(airspeed * sweepPerSpeed, maxSpeedSweep) + Mathf.Max(0, arm.elbow) * .25f + bank * side * 6;

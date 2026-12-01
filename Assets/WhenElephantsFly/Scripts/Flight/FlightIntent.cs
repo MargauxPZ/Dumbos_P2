@@ -39,6 +39,8 @@ namespace WhenElephantsFly.Flight
         public float flapRate;
         [Tooltip("Number of complete flap cycles detected since flapping began (used for take-off).")]
         public int flapCycles;
+        [Tooltip("Running count of recognised flap strokes (top of a synchronised stroke). Each change plays one full ear flap.")]
+        public int flapBeats;
         [Tooltip("0..1: both arms held out horizontally and still (airplane pose).")]
         public float glide;
         [Tooltip("-1 (lean/turn left) .. +1 (right), after dead zone.")]

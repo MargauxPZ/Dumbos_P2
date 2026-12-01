@@ -39,6 +39,7 @@ Other keys:
 
 - **F2** details
 - **F5** start/stop recording
+- **V** guided voice calibration (quiet, then low / middle / high notes; saved per machine)
 - **Shift+G** flight assist on/off (off by default)
 - **H** hide the card
 - **Tab** DigiPhant panel (unchanged)

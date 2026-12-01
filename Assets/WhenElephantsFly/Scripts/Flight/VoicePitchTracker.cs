@@ -1,5 +1,7 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace WhenElephantsFly.Flight
 {
@@ -24,8 +26,13 @@ namespace WhenElephantsFly.Flight
 
         [Header("Microphone")]
         public bool listen = true;
-        [Tooltip("Empty = the system default microphone.")]
+        [Tooltip("Empty = the system default microphone. Otherwise the first device whose name contains this (e.g. \"Scarlett\"); falls back to the default if none does.")]
         public string device = "";
+        [Tooltip("Interface input used when the device delivers several channels (0 = input 1).")]
+        [Min(0)] public int inputChannel = 0;
+        [Tooltip("Log the microphone level to the Console every 2 s (for checking the input).")]
+        public bool logLevels = true;
+        float nextLevelLog;
         [Min(8000)] public int sampleRate = 44100;
         [Tooltip("Analysis window, samples (2048 at 44.1 kHz ≈ 46 ms, enough for ~70 Hz).")]
         public int window = 2048;
@@ -71,8 +78,11 @@ namespace WhenElephantsFly.Flight
         public float CaptureProgress { get; private set; }
         public string Status { get; private set; } = "off";
 
+        public string ActiveDevice { get; private set; }
+
         AudioClip clip;
-        float[] buffer, half;
+        string activeDevice;
+        float[] buffer, half, interleaved;
         float lastPresent = -10, semis = float.NaN, captureStart, captureLength;
         readonly List<float> history = new List<float>();
         int octaveRun; float octaveCandidate;
@@ -90,7 +100,7 @@ namespace WhenElephantsFly.Flight
         public void StartMicrophone()
         {
             if (Microphone.devices.Length == 0) { Status = "no microphone"; return; }
-            string dev = string.IsNullOrEmpty(device) ? null : device;
+            string dev = activeDevice = FindDevice(device);
             Microphone.GetDeviceCaps(dev, out int minF, out int maxF);
             int rate = sampleRate;
             if (maxF > 0) rate = Mathf.Clamp(rate, minF, maxF);
@@ -98,21 +108,43 @@ namespace WhenElephantsFly.Flight
             sampleRate = rate;
             buffer = new float[window];
             Listening = clip != null;
+            ActiveDevice = dev ?? "system default";
             Status = Listening ? "listening" : "microphone unavailable";
+            Debug.Log($"[Voice] microphone: {ActiveDevice} ({(clip != null ? clip.channels : 0)} ch, {rate} Hz, input {inputChannel + 1})");
+        }
+
+        static string FindDevice(string wanted)
+        {
+            if (string.IsNullOrEmpty(wanted)) return null;
+            foreach (var d in Microphone.devices) if (d == wanted) return d;
+            foreach (var d in Microphone.devices) if (d.IndexOf(wanted, System.StringComparison.OrdinalIgnoreCase) >= 0) return d;
+            Debug.LogWarning($"[Voice] no microphone matching \"{wanted}\"; using the system default.");
+            return null;
         }
 
         public void StopMicrophone()
         {
-            if (clip != null) Microphone.End(string.IsNullOrEmpty(device) ? null : device);
+            if (clip != null) Microphone.End(activeDevice);
             clip = null; Listening = false;
         }
 
         void Update()
         {
+            var k = Keyboard.current;
+            if (k != null && k.vKey.wasPressedThisFrame && calibrating == null && Listening) calibrating = StartCoroutine(CalibrateRoutine());
             if (!Listening || clip == null) { Present = false; Hold(Time.realtimeSinceStartupAsDouble, Time.deltaTime); return; }
-            int pos = Microphone.GetPosition(string.IsNullOrEmpty(device) ? null : device);
+            int pos = Microphone.GetPosition(activeDevice);
             if (pos < window) return;                          // ring buffer just wrapped; skip a frame
-            clip.GetData(buffer, pos - window);
+            int ch = clip.channels;
+            if (ch <= 1) clip.GetData(buffer, pos - window);
+            else
+            {
+                // Multi-input interface: GetData is interleaved; keep only the chosen input.
+                if (interleaved == null || interleaved.Length != window * ch) interleaved = new float[window * ch];
+                clip.GetData(interleaved, pos - window);
+                int c = Mathf.Min(inputChannel, ch - 1);
+                for (int i = 0; i < window; i++) buffer[i] = interleaved[i * ch + c];
+            }
             // Halve the rate above 30 kHz (pairwise average): a quarter of the YIN cost, still ample for voices.
             if (sampleRate > 30000)
             {
@@ -121,6 +153,12 @@ namespace WhenElephantsFly.Flight
                 Analyse(half, sampleRate / 2, Time.realtimeSinceStartupAsDouble);
             }
             else Analyse(buffer, sampleRate, Time.realtimeSinceStartupAsDouble);
+            if (logLevels && Time.unscaledTime >= nextLevelLog)
+            {
+                nextLevelLog = Time.unscaledTime + 2;
+                float peak = 0; foreach (var x in buffer) peak = Mathf.Max(peak, Mathf.Abs(x));
+                Debug.Log($"[Voice] level rms {Rms:F4} peak {peak:F4} (needs rms > {Mathf.Max(minRms, noiseRms * noiseMargin):F4})  status {Status}  pitch {RawHz:F0} Hz conf {Confidence:F2}");
+            }
         }
 
         /// <summary>Analyses one window of samples taken at <paramref name="time"/> seconds (public for tests).</summary>
@@ -226,6 +264,43 @@ namespace WhenElephantsFly.Flight
         }
 
         public string LastCaptureResult { get; private set; } = "";
+        /// <summary>On-screen instruction while the guided calibration (V key) runs; empty otherwise.</summary>
+        public string CalibrationPrompt { get; private set; } = "";
+        Coroutine calibrating;
+
+        IEnumerator CalibrateRoutine()
+        {
+            var steps = new (Capture what, string say)[]
+            {
+                (Capture.Noise, "stay quiet"),
+                (Capture.Low, "hum your LOW comfortable note"),
+                (Capture.Middle, "hum your MIDDLE note"),
+                (Capture.High, "hum your HIGH comfortable note"),
+            };
+            for (int s = 0; s < steps.Length; s++)
+            {
+                var (what, say) = steps[s];
+                for (int attempt = 0; attempt < 3; attempt++)
+                {
+                    CalibrationPrompt = $"Voice calibration {s + 1}/4: get ready to {say}…";
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    BeginCapture(what, 3);
+                    while (Capturing != Capture.None)
+                    {
+                        if (!Listening) { CalibrationPrompt = ""; calibrating = null; yield break; }
+                        CalibrationPrompt = $"Voice calibration {s + 1}/4: {say} now  {CaptureProgress * 100:F0}%";
+                        yield return null;
+                    }
+                    CalibrationPrompt = LastCaptureResult;
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    if (!LastCaptureResult.Contains("try again")) break;
+                }
+            }
+            CalibrationPrompt = $"Voice calibrated: low {lowHz:F0} // middle {middleHz:F0} // high {highHz:F0} Hz";
+            yield return new WaitForSecondsRealtime(3f);
+            CalibrationPrompt = "";
+            calibrating = null;
+        }
 
         void FinishCapture()
         {

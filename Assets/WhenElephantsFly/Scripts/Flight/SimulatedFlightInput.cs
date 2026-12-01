@@ -60,6 +60,8 @@ namespace WhenElephantsFly.Flight
                 i.flap = Mathf.Clamp01(Mathf.Min(flapTime / .8f, 1) * amplitude * 2 / 90f);
                 i.flapRate = rate;
                 i.flapCycles = Mathf.FloorToInt(flapTime * rate);
+                i.flapBeats = i.flapCycles + 1;
+                // Synth restarts at 1 for every new hold; the controller resets its count when flapBeats is 0 between holds.
                 i.gesture = "flapping";
             }
             else if (glide) { i.left = i.right = new ArmPose { elevation = 90, elbow = 6, wrist = 0 }; i.glide = 1; i.gesture = "gliding"; }
