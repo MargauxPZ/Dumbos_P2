@@ -21,7 +21,7 @@ namespace WhenElephantsFly.EditorTools
         public const float SpanLength = 4.0f;
         public const int Bones = 8;
         const int Stations = 64, ChordSamples = 18;
-        const float RootChord = .85f, MaxChord = 2.1f, MaxChordAt = .4f;
+        const float RootChord = 1.0f, MaxChord = 2.45f, MaxChordAt = .45f;   // broad, round baby-elephant ears
         const float Thickness = .07f, Cup = .07f;
         const float RootLift = .3f;
 

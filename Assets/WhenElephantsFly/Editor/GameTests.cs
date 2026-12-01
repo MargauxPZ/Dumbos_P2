@@ -120,6 +120,7 @@ namespace WhenElephantsFly.EditorTools
             var director = Object.FindAnyObjectByType<GameDirector>();
             var flight = Object.FindAnyObjectByType<ElephantFlight>();
             if (!director || !flight || !director.levels) { Check(false, "game set up in the scene (Rebuild World)"); Finish(); return; }
+            director.flightAssist = true;   // the play-through checks measure the game with its assistance available
             var problems = GameSetup.Validate(director.levels, flight);
             Check(problems.Count == 0, "every collectible clear of scenery, above the floor and inside the flight area" + (problems.Count > 0 ? ":\n  " + string.Join("\n  ", problems) : ""));
             var counts = director.levels.levels.Select(l => l.required.Count).ToArray();

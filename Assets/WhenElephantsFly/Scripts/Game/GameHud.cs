@@ -5,8 +5,7 @@ using WhenElephantsFly.Flight;
 namespace WhenElephantsFly.Game
 {
     /// <summary>
-    /// The game interface: level and world (top left), stars collected (top centre), score (top right),
-    /// one contextual hint at a time (bottom), a short non-blocking level-complete card, and the finale.
+    /// The game interface: stars collected (top centre), one contextual hint at a time (bottom), a short non-blocking level-complete card, and the finale.
     /// Soft translucent surfaces and restrained motion; the flight card (bottom left) stays as it is.
     /// The coach decides when a hint helps: at first contact with a skill, and when the player struggles.
     /// </summary>
@@ -97,7 +96,6 @@ namespace WhenElephantsFly.Game
         public void Coach(float dt)
         {
             if (!game || !flight || game.Level == null) return;
-            if (flightHud && flightHud.TutorialActive) return;
             bool busy = Time.unscaledTime < hintUntil;
             if (game.Mode == GameMode.ToGateway)
             {
@@ -148,8 +146,8 @@ namespace WhenElephantsFly.Game
             if (to.y > 5 && flight.VerticalSpeed < .5f) Hint(Say("Hum a higher note to reach the next circle.", "Press ↑ (hum high) to climb to the next circle."), hintSeconds);
             else if (to.y < -5 && flight.VerticalSpeed > -.5f) Hint(Say("Hum a lower note to descend.", "Press ↓ (hum low) to descend."), hintSeconds);
             else if (Mathf.Abs(bearing) > 40)
-                Hint(bearing < 0 ? Say("Lower your left shoulder to turn left.", "Press A to turn left.")
-                                 : Say("Lower your right shoulder to turn right.", "Press D to turn right."), hintSeconds);
+                Hint(bearing < 0 ? Say("Turner: lean left to turn left.", "Press A to turn left.")
+                                 : Say("Turner: lean right to turn right.", "Press D to turn right."), hintSeconds);
             else if (dist < 25 && flight.Speed > 9) Hint(Say("Show both palms in front of you to slow down.", "Hold B to slow down."), hintSeconds);
             else Hint("Follow the light.", hintSeconds);
         }
@@ -162,7 +160,7 @@ namespace WhenElephantsFly.Game
             if (text.Contains("higher")) return "Press ↑ (hum high) to climb.";
             if (text.Contains("lower note")) return "Press ↓ (hum low) to descend.";
             if (text.Contains("palms")) return "Hold B to slow down.";
-            if (text.Contains("shoulder") || text.Contains("Tilt")) return "Press A or D to turn.";
+            if (text.Contains("Lean") || text.Contains("shoulder") || text.Contains("Tilt")) return "Press A or D to turn.";
             if (text.Contains("Flap")) return "Hold Space to flap.";
             return text;
         }
@@ -182,7 +180,7 @@ namespace WhenElephantsFly.Game
             number = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = ink } };
             line = new GUIStyle(GUI.skin.label) { fontSize = 19, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = ink } };
             title = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = ink } };
-            big = new GUIStyle(title) { fontSize = 54 };
+            big = new GUIStyle(title) { fontSize = 50, wordWrap = false, clipping = TextClipping.Overflow };
             scoreStyle = new GUIStyle(number) { alignment = TextAnchor.MiddleRight };
             panelStyle = new GUIStyle { normal = { background = panel }, border = new RectOffset(20, 20, 20, 20) };
         }
@@ -198,16 +196,6 @@ namespace WhenElephantsFly.Game
             var m = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
             w /= s; h /= s;
-
-            // Top left: level and world (gentle slide-in on a new level).
-            float slide = Mathf.SmoothStep(0, 1, Mathf.Clamp01((now - levelAt) / .6f));
-            var tl = new Rect(22 - (1 - slide) * 40, 20, 320, 64);
-            Panel(tl, .95f * slide);
-            GUI.color = new Color(accent.r, accent.g, accent.b, slide);
-            GUI.DrawTexture(new Rect(tl.x + 14, tl.y + 14, 4, 36), white);
-            GUI.color = new Color(1, 1, 1, slide);
-            GUI.Label(new Rect(tl.x + 28, tl.y + 9, 290, 18), $"LEVEL {game.LevelIndex + 1:00}", small);
-            GUI.Label(new Rect(tl.x + 28, tl.y + 27, 290, 28), level.name, label);
 
             // Top centre: required collected / total.
             if (game.Mode == GameMode.Playing || now - collectAt < 2)
@@ -240,14 +228,8 @@ namespace WhenElephantsFly.Game
                 }
             }
 
-            // Top right: total score.
-            var tr = new Rect(w - 22 - 190, 20, 190, 64);
-            Panel(tr, .95f);
-            GUI.Label(new Rect(tr.x + 18, tr.y + 9, 160, 18), "SCORE", small);
-            GUI.Label(new Rect(tr.x + 10, tr.y + 22, tr.width - 26, 36), game.Score.ToString("#,0", CultureInfo.InvariantCulture), scoreStyle);
-
             // Bottom: one contextual hint (above the flight card's height, centred).
-            if (now < hintUntil && !(flightHud && flightHud.TutorialActive))
+            if (now < hintUntil)
             {
                 float a = Mathf.Clamp01((now - hintShownAt) / .35f) * Mathf.Clamp01((hintUntil - now) / .6f);
                 var size = line.CalcSize(new GUIContent(hint));
@@ -282,14 +264,17 @@ namespace WhenElephantsFly.Game
                 float a = Mathf.Clamp01((ft - 1.5f) / 2f);
                 if (a > 0)
                 {
-                    var fr = new Rect(w / 2 - 330, h * .17f, 660, 270);
+                    bool worlds = game.LevelCount > 1;
+                    float fw = Mathf.Min(760, w - 40);
+                    var fr = new Rect(w / 2 - fw / 2, h * .17f, fw, worlds ? 290 : 256);
                     Panel(fr, a * .9f);
                     GUI.color = new Color(1, 1, 1, a);
-                    GUI.Label(new Rect(fr.x, fr.y + 18, fr.width, 70), "WHEN ELEPHANTS FLY", big);
-                    GUI.Label(new Rect(fr.x, fr.y + 92, fr.width, 30), "You made the impossible possible.", line);
-                    GUI.Label(new Rect(fr.x, fr.y + 130, fr.width, 28), $"{game.Progress.unlocked}/{game.LevelCount} worlds completed", line);
-                    GUI.Label(new Rect(fr.x, fr.y + 162, fr.width, 40), $"Total score  {finaleScore.ToString("#,0", CultureInfo.InvariantCulture)}", number);
-                    GUI.Label(new Rect(fr.x, fr.y + 214, fr.width, 28), "R  start again     //     1–6  revisit a world", line);
+                    float y = fr.y + 28;
+                    GUI.Label(new Rect(fr.x + 20, y, fr.width - 40, 64), "WHEN ELEPHANTS FLY", big); y += 74;
+                    GUI.Label(new Rect(fr.x + 20, y, fr.width - 40, 30), "You made the impossible possible.", line); y += 38;
+                    if (worlds) { GUI.Label(new Rect(fr.x + 20, y, fr.width - 40, 28), $"{game.Progress.unlocked}/{game.LevelCount} worlds completed", line); y += 34; }
+                    GUI.Label(new Rect(fr.x + 20, y, fr.width - 40, 40), $"Total score  {finaleScore.ToString("#,0", CultureInfo.InvariantCulture)}", number); y += 50;
+                    GUI.Label(new Rect(fr.x + 20, y, fr.width - 40, 28), worlds ? $"R  start again     //     1–{game.LevelCount}  revisit a world" : "R  fly again", line);
                     GUI.color = Color.white;
                 }
             }

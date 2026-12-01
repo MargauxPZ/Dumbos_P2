@@ -40,6 +40,7 @@ namespace WhenElephantsFly
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoAttach()
         {
+            if (!DigiPhant.DigiPhantController.MachineVision) return;
             if (!FindAnyObjectByType<DreamWorldBounds>() || FindAnyObjectByType<DreamThumbControl>()) return;
             var loco = FindAnyObjectByType<DigiPhantLocomotion>();
             if (!loco) return;

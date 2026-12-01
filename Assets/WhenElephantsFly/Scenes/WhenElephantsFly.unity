@@ -105156,12 +105156,12 @@ MonoBehaviour:
   - {fileID: 1479321910}
   - {fileID: 1479321909}
   allowTakeoff: 1
-  flapCyclesToTakeOff: 3
-  takeoffChargeRate: 0.5
+  flapCyclesToTakeOff: 1
+  takeoffChargeRate: 3
   takeoffChargeDecay: 0.35
   prepareThreshold: 0.15
-  takeoffHeight: 6
-  takeoffClimb: 3.2
+  takeoffHeight: 3
+  takeoffClimb: 6
   minFlapSpeed: 4
   cruiseSpeed: 10
   maxSpeed: 18

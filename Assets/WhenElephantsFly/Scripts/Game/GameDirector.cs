@@ -47,6 +47,8 @@ namespace WhenElephantsFly.Game
         public string savePath = "";
 
         [Header("Flight assistance")]
+        [Tooltip("Master switch for flight assistance (Shift+G toggles it in play). Off = the player has full, unassisted control.")]
+        public bool flightAssist = false;
         [Tooltip("How much the game helps on the approach to a circle (0 = none). Each level scales it (gentler later on).\n" +
                  "Near a circle it nudges the elephant onto the line through the opening, eases off excess speed and forgives height errors. " +
                  "It never flies the route for the player.")]
@@ -66,6 +68,9 @@ namespace WhenElephantsFly.Game
         [Min(2)] public int stuckBumps = 5;
         [Tooltip("Seconds near the edge of the flight area before returning to the checkpoint.")]
         [Min(1)] public float outsideSeconds = 6;
+
+        [Tooltip("Camera framing after the last level: distance, height, pitch, field of view.")]
+        public Vector4 finaleFraming = new Vector4(70, 34, 22, 66);
 
         [Header("Moving gummy bears (level 2)")]
         public float gummyBounceHeight = 2.2f;
@@ -291,6 +296,7 @@ namespace WhenElephantsFly.Game
             get
             {
                 if (Mode == GameMode.ToGateway && gateway) return gateway.transform.position;
+                if (AwaitingLanding) return Level.landing + Vector3.up * 2;
                 if (Mode != GameMode.Playing || !NextRequired) return null;
                 return NextRequired.Position;
             }
@@ -329,6 +335,7 @@ namespace WhenElephantsFly.Game
             for (float d = start; d < goal; d += 3) path.Add(route.Evaluate(d));
             path.Add(route.Evaluate(goal));
             if (Mode == GameMode.ToGateway && gateway) path.Add(gateway.transform.position + gateway.forward * (gateway.radius + 12));
+            if (AwaitingLanding) path.Add(Level.landing + Vector3.up * 2);
             return true;
         }
 
@@ -361,7 +368,8 @@ namespace WhenElephantsFly.Game
 
         /// <summary>The actual next objective (ignoring via points), for hints.</summary>
         public Vector3? Objective => Mode == GameMode.ToGateway && gateway ? gateway.transform.position
-                                    : Mode == GameMode.Playing && NextRequired ? NextRequired.Position : (Vector3?)null;
+                                    : Mode == GameMode.Playing && NextRequired ? NextRequired.Position
+                                    : AwaitingLanding ? Level.landing : (Vector3?)null;
 
         // ---------------- per frame ----------------
 
@@ -377,6 +385,11 @@ namespace WhenElephantsFly.Game
             if (k == null) return;
             if (k.f6Key.wasPressedThisFrame) NewGame(false);
             if (k.f7Key.wasPressedThisFrame) Recover("manual");
+            if (k.shiftKey.isPressed && k.gKey.wasPressedThisFrame)
+            {
+                flightAssist = !flightAssist;
+                if (hud) hud.Toast(flightAssist ? "Flight assist on   //   Shift+G to turn off" : "Flight assist off   //   Shift+G to turn on", 2.5f);
+            }
             if (Mode == GameMode.Finished && k.rKey.wasPressedThisFrame) NewGame(true);
             for (int i = 0; i < Mathf.Min(6, LevelCount); i++)
             {
@@ -402,6 +415,7 @@ namespace WhenElephantsFly.Game
                 Progress.Level(LevelIndex).seconds += dt;
                 ApproachAssist(centre, dt);
                 CheckCollect(centre);
+                CheckLanding();
                 if (Level.sugarStorm) UpdateStorm(centre);
             }
             else if (Mode == GameMode.ToGateway && gateway)
@@ -641,8 +655,23 @@ namespace WhenElephantsFly.Game
                 if (hud) hud.Collected(c, false);
             }
             NextObjective();
-            if (!c.bonus && RequiredCollected >= RequiredTotal) CompleteLevel();
-            else Save();
+            if (!c.bonus && RequiredCollected >= RequiredTotal && !Level.FinishesByLanding) CompleteLevel();
+            else
+            {
+                if (AwaitingLanding && hud) hud.Toast("Now hum low to land on the platform!", 5);
+                Save();
+            }
+        }
+
+        /// <summary>Every required collectible is in; the level ends on touchdown at its landing point.</summary>
+        public bool AwaitingLanding => Mode == GameMode.Playing && Level != null && Level.FinishesByLanding && RequiredCollected >= RequiredTotal;
+
+        void CheckLanding()
+        {
+            if (!AwaitingLanding || flight.Airborne) return;
+            var p = flight.travel.position;
+            var flat = new Vector2(p.x - Level.landing.x, p.z - Level.landing.z);
+            if (flat.magnitude <= Level.landingRadius && Mathf.Abs(p.y - Level.landing.y) < 2) CompleteLevel();
         }
 
         void CompleteLevel()
@@ -694,7 +723,7 @@ namespace WhenElephantsFly.Game
                 // Pull the camera back and up: the whole dream spreads out below the sugar clouds.
                 var f = cameraRig.flying;
                 savedFraming = new[] { f.distance, f.height, f.pitch, f.fieldOfView }; framingSaved = true;
-                f.distance = 70; f.height = 34; f.pitch = 22; f.fieldOfView = 66;
+                f.distance = finaleFraming.x; f.height = finaleFraming.y; f.pitch = finaleFraming.z; f.fieldOfView = finaleFraming.w;
             }
             if (hud) hud.Finale(Score);
             Event?.Invoke("final", Score.ToString());
@@ -747,7 +776,7 @@ namespace WhenElephantsFly.Game
         {
             InOpening = false; AssistNow = 0;
             if (disabledForOpening.Count > 0 && Vector3.Distance(centre, openingAt) > openingClear) RestoreOpening();
-            float k = assistStrength * (Level != null ? Level.assist : 1);
+            float k = flightAssist ? assistStrength * (Level != null ? Level.assist : 1) : 0;
             var c = Mode == GameMode.Playing ? NextRequired : null;
             var fwd = Quaternion.Euler(0, flight.Heading, 0) * Vector3.forward;
             var intent = flight.LastIntent;

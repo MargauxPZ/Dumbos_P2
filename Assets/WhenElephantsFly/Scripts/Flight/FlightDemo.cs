@@ -44,8 +44,6 @@ namespace WhenElephantsFly.Flight
                 Time.timeScale = Mathf.Clamp(speed, .25f, 4);
             var director = FindAnyObjectByType<Game.GameDirector>();
             if (director) { director.resumeSavedProgress = false; director.saveProgress = false; }
-            var hud = FindAnyObjectByType<FlightHud>();
-            if (hud) hud.tutorialWhenUncalibrated = false;   // before its Start: no tutorial in the scripted demo
         }
 
         public const string EditorAutopilotFlag = "WEF_GameAutopilot";
@@ -61,8 +59,6 @@ namespace WhenElephantsFly.Flight
             if (!runDemo) { enabled = false; return; }
             if (!flight) flight = FindAnyObjectByType<ElephantFlight>();
             if (!hub) hub = FindAnyObjectByType<FlightInputHub>();
-            var hud = FindAnyObjectByType<FlightHud>();
-            if (hud) hud.End(false);                 // no tutorial during the scripted demo
             if (flight) flight.allowTakeoff = true;
             started = Time.time;
             home = flight.transform.position;
@@ -71,6 +67,7 @@ namespace WhenElephantsFly.Flight
             if (!string.IsNullOrEmpty(videoDir)) { Directory.CreateDirectory(videoDir); Time.captureFramerate = 30; }
             if (gameDemo && (game = FindAnyObjectByType<Game.GameDirector>()))
             {
+                game.flightAssist = true;   // the autopilot is tuned to fly with the assistance
                 pilot = new Game.GameAutopilot(game, flight, imperfectPilot);
                 hub.scripted = () => pilot.Intent(Time.time - started);
                 game.Event += (k, d) => { if (k != "collision") Write($"game {k} {d} (level {game.LevelIndex + 1}, {game.RequiredCollected}/{game.RequiredTotal}, score {game.Score})"); };
@@ -135,7 +132,6 @@ namespace WhenElephantsFly.Flight
 
         readonly float[] shotTimes = { 1.2f, 3.5f, 7f, 15f, 21f, 34f, 65.5f };
         int nextShot;
-        FlightHud hud;
 
         string videoDir;
         int videoFrame;
@@ -144,10 +140,7 @@ namespace WhenElephantsFly.Flight
         {
             float t = Time.time - started;
             if (!string.IsNullOrEmpty(videoDir) && !Application.isBatchMode) ScreenCapture.CaptureScreenshot(Path.Combine(videoDir, $"frame{videoFrame++:00000}.png"));
-            // Screenshots (they include the HUD), and a glimpse of the tutorial card at the start.
-            if (!hud) hud = FindAnyObjectByType<FlightHud>();
-            if (hud && !gameDemo && t > .3f && t < .5f && !hud.TutorialActive) hud.Begin();
-            if (hud && t > 1.6f && t < 2 && hud.TutorialActive) { hud.End(false); flight.allowTakeoff = true; }
+            // Screenshots (they include the HUD).
             if (nextShot < shotTimes.Length && t >= shotTimes[nextShot])
             {
                 string dir = System.Environment.GetEnvironmentVariable("DREAM_PERF_DIR");
