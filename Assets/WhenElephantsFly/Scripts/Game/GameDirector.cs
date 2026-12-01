@@ -46,6 +46,21 @@ namespace WhenElephantsFly.Game
         [Tooltip("Empty = the app's data folder.")]
         public string savePath = "";
 
+        [Header("Flight assistance")]
+        [Tooltip("How much the game helps on the approach to a circle (0 = none). Each level scales it (gentler later on).\n" +
+                 "Near a circle it nudges the elephant onto the line through the opening, eases off excess speed and forgives height errors. " +
+                 "It never flies the route for the player.")]
+        [Range(0, 2)] public float assistStrength = 1;
+        [Tooltip("Away from circles, small heading errors are smoothed along Glow's way, unless the player tilts away on purpose.")]
+        public bool smoothSmallErrors = true;
+        [Tooltip("Draw a luminous trail along the flight line to the next circle.")]
+        public bool showApproachTrail = true;
+        public Material trailMaterial;
+        [Tooltip("Further than this from the flight line (metres) for 2 s counts as lost: Glow comes back and shows the way.")]
+        [Min(8)] public float lostDistance = 24;
+        [Tooltip("When missed or lost, hovering (both palms up) this long returns to the last circle.")]
+        [Min(1)] public float returnHoldSeconds = 3;
+
         [Header("Recovery")]
         [Tooltip("This many bumps within 10 s means the elephant is stuck: back to the last checkpoint.")]
         [Min(2)] public int stuckBumps = 5;
@@ -84,6 +99,20 @@ namespace WhenElephantsFly.Game
         public float LevelTime { get; private set; }
         public GameCollectible NextRequired { get; private set; }
         public bool InOpening { get; private set; }
+        /// <summary>The level's flight line (null for an old layout).</summary>
+        public GameRoute Route => Level?.Route;
+        /// <summary>Where the elephant is along the flight line, and how far from it, metres.</summary>
+        public float RouteS { get; private set; }
+        public float RouteOffset { get; private set; }
+        /// <summary>Flew past the current circle without going through: Glow shows a return loop.</summary>
+        public bool Missed { get; private set; }
+        /// <summary>Far from the flight line: Glow comes back and shows the way to rejoin it.</summary>
+        public bool Lost { get; private set; }
+        /// <summary>Seconds missed or lost (the HUD offers the return after a while).</summary>
+        public float AstraySeconds { get; private set; }
+        public int MissCount { get; private set; }
+        /// <summary>The assist's current pull, 0–1 (tests, debugging).</summary>
+        public float AssistNow { get; private set; }
         public Vector3 ElephantCentre => flight ? flight.travel.position + Vector3.up * flight.bodyCentre : transform.position;
 
         /// <summary>Game events: collect, bonus, through, complete, gateway, final, recover, collision, level.</summary>
@@ -96,12 +125,17 @@ namespace WhenElephantsFly.Game
         AudioSource audioSource;
         Vector3 lastCentre, checkpoint;
         float checkpointHeading, outsideTime, clock;
-        bool checkpointAir, viaPassed, started;
+        bool checkpointAir, started;
         readonly Queue<float> bumps = new Queue<float>();
         readonly List<Collider> disabledForOpening = new List<Collider>();
         Vector3 openingAt; float openingClear;
         float stormBaseRate; Vector3 stormBaseCentre; float stormBaseInner, stormBaseOuter;
         float[] savedFraming; bool framingSaved;
+        readonly List<Vector3> guide = new List<Vector3>(), returnPath = new List<Vector3>();
+        float lostTime, hoverHold, returnBuiltAt = -10;
+        LineRenderer trail; MaterialPropertyBlock trailBlock;
+        bool hasGuide; int returnIndex;
+        readonly List<Vector3> trailPoints = new List<Vector3>();
 
         void Awake()
         {
@@ -143,12 +177,14 @@ namespace WhenElephantsFly.Game
             if (!bigBurst && sparkleMaterial) bigBurst = GameFx.Burst("Celebration", root, sparkleMaterial, .9f, 11, 2.2f, -.05f);
             if (snowfall) { stormBaseRate = snowfall.maxRate; stormBaseCentre = snowfall.centre; stormBaseInner = snowfall.innerRadius; stormBaseOuter = snowfall.outerRadius; }
             if (flight) { flight.Event -= OnFlightEvent; flight.Event += OnFlightEvent; }
+            MakeTrail();
             if (glow) glow.game = this;
             if (Progress.levels.Count == 0) Progress.BeginRun(0);
             int level = Mathf.Clamp(Progress.currentLevel, 0, Mathf.Max(0, LevelCount - 1));
             bool resumed = level > 0 || Progress.Level(0).required.Count > 0;
             if (Progress.finished) { Progress.finished = false; level = 0; Progress.BeginRun(0); resumed = false; }
             StartLevel(level, keepCollected: true, place: level > 0);
+            if (level == 0 && flight && !flight.Airborne) { FaceStart(Level); flight.ResetToGround(); }
             if (resumed && hud) hud.Toast($"Welcome back: level {level + 1}, {Level.name}   //   F6 new game", 6);
         }
 
@@ -213,11 +249,20 @@ namespace WhenElephantsFly.Game
             if (index == 0)
             {
                 if (flight.locomotion) flight.locomotion.ResetPosition();
+                FaceStart(level);
                 flight.ResetToGround();
             }
             else flight.Teleport(level.gateway, StartHeading(level, index), FlightState.Hovering, 0);
             if (glow) glow.SnapNow();
             lastCentre = ElephantCentre;
+        }
+
+        /// <summary>On the ground at the start: face along the flight line (toward the first circle).</summary>
+        void FaceStart(GameLevel level)
+        {
+            if (!flight || !flight.travel || flight.Airborne) return;
+            if (Vector3.Distance(flight.travel.position, level.start) > 6) return;
+            flight.travel.rotation = Quaternion.Euler(0, level.startHeading, 0);
         }
 
         void ClearSpawned()
@@ -236,65 +281,76 @@ namespace WhenElephantsFly.Game
         {
             GameCollectible next = null;
             foreach (var c in required) if (c && !c.Collected) { next = c; break; }
-            if (next != NextRequired) { ObjectiveTime = 0; viaPassed = false; }
+            if (next != NextRequired) { ObjectiveTime = 0; Missed = false; returnPath.Clear(); }
             NextRequired = next;
         }
 
-        /// <summary>Where Glow should lead: the next collectible (through its via point first), the gateway, or nothing.</summary>
+        /// <summary>Where Glow should lead: the next circle, the gateway, or nothing.</summary>
         public Vector3? GlowTarget
         {
             get
             {
                 if (Mode == GameMode.ToGateway && gateway) return gateway.transform.position;
                 if (Mode != GameMode.Playing || !NextRequired) return null;
-                var s = NextRequired.spot;
-                return s.hasVia && !viaPassed ? s.via : NextRequired.Position;
+                return NextRequired.Position;
             }
         }
 
         /// <summary>
-        /// The route Glow flies ahead of the elephant: the approach point, through the opening's centre and out the
-        /// other side, then on toward the following objective. Every point is a validated waypoint (layout check),
-        /// so Glow never cuts through scenery between them. Returns false when there is nothing to lead to.
+        /// The way Glow flies and the trail shows, starting at the elephant: along the flight line through the next
+        /// circle's centre and a little beyond; when missed, a wide return loop round to the approach; when lost, a
+        /// gentle curve back onto the line first. Every piece is either the validated flight line or a loop checked
+        /// for clear air. Returns false when there is nothing to lead to.
         /// </summary>
         public bool GlowPath(List<Vector3> path)
         {
             path.Clear();
-            if (Mode == GameMode.ToGateway && gateway)
+            var route = Route;
+            if (Mode == GameMode.Finished) return false;
+            if (route == null)
             {
-                var g = gateway.transform; float r = gateway.radius;
-                // Line up only if the elephant is still well before the gateway; otherwise straight through.
-                if (Vector3.Dot(ElephantCentre - g.position, gateway.forward) < -(r + 12)) path.Add(g.position - gateway.forward * (r + 10));
-                path.Add(g.position); path.Add(g.position + gateway.forward * (r + 12));
+                var t = GlowTarget; if (!t.HasValue) return false;
+                path.Add(ElephantCentre); path.Add(t.Value); return true;
+            }
+            float goal = GoalDistance(route);
+            if ((Missed || Lost) && returnPath.Count > 1)
+            {
+                // The return loop (from where the elephant is on it), then on along the line through the circle.
+                // Progress along the loop only moves forward (the loop passes close to itself near the circle).
+                int from = NearestIndex(returnPath, ElephantCentre, Mathf.Max(0, returnIndex - 4), Mathf.Min(returnPath.Count, returnIndex + 40));
+                returnIndex = Mathf.Max(returnIndex, from);
+                for (int i = returnIndex; i < returnPath.Count; i++) path.Add(returnPath[i]);
+                float join = route.Nearest(returnPath[returnPath.Count - 1], out _);
+                for (float d = join + 3; d < goal; d += 3) path.Add(route.Evaluate(d));
+                path.Add(route.Evaluate(goal));
                 return true;
             }
-            if (Mode != GameMode.Playing || !NextRequired) return false;
-            AddObjective(NextRequired, !viaPassed, path);
-            // Then the one after, so Glow flows on instead of stopping dead.
-            bool after = false;
-            foreach (var c in required)
-            {
-                if (c == NextRequired) { after = true; continue; }
-                if (after && c && !c.Collected) { AddObjective(c, true, path); break; }
-            }
+            float start = Mathf.Min(RouteS, goal - 1);
+            for (float d = start; d < goal; d += 3) path.Add(route.Evaluate(d));
+            path.Add(route.Evaluate(goal));
+            if (Mode == GameMode.ToGateway && gateway) path.Add(gateway.transform.position + gateway.forward * (gateway.radius + 12));
             return true;
         }
 
-        void AddObjective(GameCollectible c, bool includeVia, List<Vector3> path)
+        /// <summary>How far along the line guidance runs: a little past the next circle (or to the gateway).</summary>
+        float GoalDistance(GameRoute route)
         {
-            var s = c.spot;
-            if (s.hasVia && includeVia) path.Add(s.via);
-            if (s.passThrough || c.IsGate)
-            {
-                var axis = c.Axis;
-                var from = path.Count > 0 ? path[path.Count - 1] : ElephantCentre;
-                if (Vector3.Dot(c.Position - from, axis) < 0) axis = -axis;   // the side we come from
-                float half = c.IsGate && (s.gate == GateShape.Tunnel || s.gate == GateShape.Spiral) ? s.length / 2 : 0;
-                path.Add(c.Position - axis * (half + 4));
-                path.Add(c.Position);
-                path.Add(c.Position + axis * (half + 9));
-            }
-            else path.Add(c.Position);
+            if (Mode == GameMode.ToGateway) return route.Length;
+            if (NextRequired) return Mathf.Min(route.Length + 10, SpotDistance(NextRequired) + 12);
+            return route.Length;
+        }
+
+        public float SpotDistance(GameCollectible c)
+        {
+            if (c.spot.routeDistance >= 0) return c.spot.routeDistance;
+            var r = Route; return r != null ? r.Nearest(c.Position, out _) : 0;
+        }
+
+        static int NearestIndex(List<Vector3> pts, Vector3 p, int from = 0, int to = int.MaxValue)
+        {
+            int best = from; float bd = float.MaxValue;
+            for (int i = from; i < Mathf.Min(to, pts.Count); i++) { float d = (pts[i] - p).sqrMagnitude; if (d < bd) { bd = d; best = i; } }
+            return best;
         }
 
         Material FindGateMaterial(string name)
@@ -338,39 +394,162 @@ namespace WhenElephantsFly.Game
             var centre = ElephantCentre;
             clock += dt;
             ObjectiveTime += dt;
+            UpdateRoute(centre, dt);
+            hasGuide = GlowPath(guide);
             if (Mode == GameMode.Playing)
             {
                 LevelTime += dt;
                 Progress.Level(LevelIndex).seconds += dt;
-                UpdateVia(centre);
-                AssistOpening(centre, dt);
+                ApproachAssist(centre, dt);
                 CheckCollect(centre);
                 if (Level.sugarStorm) UpdateStorm(centre);
             }
-            else if (Mode == GameMode.ToGateway && gateway && gateway.Crossed(lastCentre, centre, 3))
-                EnterNextLevel();
+            else if (Mode == GameMode.ToGateway && gateway)
+            {
+                ApproachAssist(centre, dt);
+                if (gateway.Crossed(lastCentre, centre, 3 + Level.passForgiveness)) EnterNextLevel();
+            }
+            UpdateRoles();
+            UpdateTrail();
             UpdateRecovery(centre, dt);
             lastCentre = centre;
         }
 
-        void UpdateVia(Vector3 centre)
+        // ---------------- the flight line: progress, missed, lost ----------------
+
+        void UpdateRoute(Vector3 centre, float dt)
         {
-            if (!NextRequired || !NextRequired.spot.hasVia) return;
-            var s = NextRequired.spot;
-            if (viaPassed)
+            var route = Route;
+            if (route == null) return;
+            float s = route.Nearest(centre, RouteS, 40, out float off);
+            if (off > 30) s = route.Nearest(centre, out off);   // teleported, or far away: search the whole line
+            RouteS = s; RouteOffset = off;
+            if (Mode == GameMode.Finished) { Missed = Lost = false; return; }
+
+            // Missed: past the current circle (along the line) without going through it.
+            if (Mode == GameMode.Playing && NextRequired && !Missed)
             {
-                // Missed the opening and flew on: lead back round to the approach point for another try.
-                var dir = (NextRequired.Position - s.via).normalized;
-                if (Vector3.Dot(centre - NextRequired.Position, dir) > 14) { viaPassed = false; Event?.Invoke("missed", $"{NextRequired.level + 1}-{NextRequired.index + 1}"); }
-                return;
+                float gs = SpotDistance(NextRequired);
+                var through = route.Tangent(gs);
+                if (s > gs + 4 && off < lostDistance * 1.5f && Vector3.Dot(centre - NextRequired.Position, through) > 1.5f)
+                {
+                    Missed = true; Lost = false; MissCount++;
+                    BuildReturn(centre, gs);
+                    Event?.Invoke("missed", $"{NextRequired.level + 1}-{NextRequired.index + 1}");
+                    if (hud) hud.Toast("Missed it: follow Glow round for another go", 3.5f);
+                }
             }
-            // Passed = close to the approach point, or already in line with the opening between it and the star.
-            var axis = (NextRequired.Position - s.via).normalized;
-            var rel = centre - s.via;
-            float along = Vector3.Dot(rel, axis);
-            float lateral = (rel - axis * along).magnitude;
-            if (Vector3.Distance(centre, s.via) < 7 || (along > 0 && lateral < (s.passThrough ? s.holeRadius + 4 : 8)))
-                viaPassed = true;
+            if (Missed && NextRequired)
+            {
+                // Back on the approach (well before the circle, close to the line): the normal guidance takes over.
+                float gs = SpotDistance(NextRequired);
+                if (s < gs - 10 && off < 10 && Vector3.Dot(Quaternion.Euler(0, flight.Heading, 0) * Vector3.forward, route.Tangent(s)) > .7f) { Missed = false; returnPath.Clear(); }
+                else if (clock - returnBuiltAt > 2 && NearestDistance(returnPath, centre) > 16) BuildReturn(centre, gs);   // wandered off the loop: redraw it from here
+            }
+            // Lost: far from the line for a while.
+            lostTime = off > lostDistance ? lostTime + dt : 0;
+            if (!Lost && !Missed && lostTime > 2)
+            {
+                Lost = true;
+                BuildRejoin(centre);
+                Event?.Invoke("lost", $"{off:F0}");
+            }
+            if (Lost)
+            {
+                if (off < lostDistance * .5f) { Lost = false; returnPath.Clear(); }
+                else if (clock - returnBuiltAt > 2 && NearestDistance(returnPath, centre) > 16) BuildRejoin(centre);
+            }
+            AstraySeconds = Missed || Lost ? AstraySeconds + dt : 0;
+        }
+
+        static float NearestDistance(List<Vector3> pts, Vector3 p)
+        {
+            if (pts.Count == 0) return float.MaxValue;
+            float bd = float.MaxValue;
+            foreach (var q in pts) bd = Mathf.Min(bd, (q - p).sqrMagnitude);
+            return Mathf.Sqrt(bd);
+        }
+
+        /// <summary>
+        /// A wide, flyable loop back to the approach of the missed circle: carry on a little, turn round with a
+        /// 24 m radius (twice the elephant's tightest, never an about-turn on the spot), on whichever side is clear,
+        /// and join the flight line 40 m before the opening, lined up with it.
+        /// </summary>
+        void BuildReturn(Vector3 e, float gateS)
+        {
+            returnBuiltAt = clock;
+            var f = Quaternion.Euler(0, flight.Heading, 0) * Vector3.forward;
+            Pick(e, f, Mathf.Max(0, gateS - 40), 8);
+        }
+
+        /// <summary>A gentle curve from where the lost elephant is, back onto the line a little ahead (toward the circle).</summary>
+        void BuildRejoin(Vector3 e)
+        {
+            var route = Route; returnBuiltAt = clock;
+            float goal = NextRequired && Mode == GameMode.Playing ? SpotDistance(NextRequired) : route.Length;
+            float joinS = Mathf.Clamp(RouteS + 18, 0, Mathf.Max(0, goal - 25));
+            var f = Quaternion.Euler(0, flight.Heading, 0) * Vector3.forward;
+            Pick(e, f, joinS, 4);
+        }
+
+        /// <summary>
+        /// The shortest path that never turns tighter than the radius, from the elephant (going straight a few metres
+        /// first) to the flight line at aimS, arriving lined up with it (a Dubins path). Of the clear ones, the shortest.
+        /// </summary>
+        void Pick(Vector3 e, Vector3 f, float aimS, float straight)
+        {
+            var route = Route;
+            var end = route.Evaluate(aimS); var et = route.Tangent(aimS);
+            List<Vector3> best = null; float bestScore = float.MaxValue;
+            foreach (float radius in new[] { 24f, 19 })
+            {
+                foreach (float run in new[] { straight, straight + 12 })
+                {
+                    var pts = GameDubins.Path(e, f, run, end, et, radius, 1.5f);
+                    if (pts == null) continue;
+                    EaseHeights(pts, e.y, end.y);
+                    float score = Length(pts) + (Clear(pts) ? 0 : 10000) + FloorPenalty(pts);
+                    if (score < bestScore) { bestScore = score; best = pts; }
+                }
+                if (bestScore < 10000) break;
+            }
+            returnPath.Clear(); returnIndex = 0;
+            if (best != null) returnPath.AddRange(best);
+        }
+
+        /// <summary>Heights ease from the elephant's to the line's along the way, and stay well above the floor.</summary>
+        void EaseHeights(List<Vector3> pts, float from, float to)
+        {
+            float total = Mathf.Max(1, Length(pts)), d = 0;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                if (i > 0) d += Vector3.Distance(new Vector3(pts[i].x, 0, pts[i].z), new Vector3(pts[i - 1].x, 0, pts[i - 1].z));
+                var p = pts[i];
+                p.y = Mathf.Lerp(from, to, Mathf.SmoothStep(0, 1, d / total));
+                if (i > 0 && i < pts.Count - 1) p.y = Mathf.Max(p.y, flight.FloorAt(p, out _) + 6);
+                pts[i] = p;
+            }
+        }
+
+        static float Length(List<Vector3> pts) { float l = 0; for (int i = 1; i < pts.Count; i++) l += Vector3.Distance(pts[i - 1], pts[i]); return l; }
+
+        bool Clear(List<Vector3> pts)
+        {
+            for (int i = 1; i < pts.Count; i++)
+            {
+                var d = pts[i] - pts[i - 1]; float len = d.magnitude;
+                if (len < .01f) continue;
+                foreach (var h in Physics.SphereCastAll(pts[i - 1], 2.4f, d / len, len, ~0, QueryTriggerInteraction.Ignore))
+                    if (!h.transform.IsChildOf(flight.travel) && (!root || !h.transform.IsChildOf(root))) return false;
+            }
+            return true;
+        }
+
+        float FloorPenalty(List<Vector3> pts)
+        {
+            float pen = 0;
+            for (int i = 0; i < pts.Count; i += 3) { float floor = flight.FloorAt(pts[i], out _); if (pts[i].y < floor + 5) pen += 200; }
+            return pen;
         }
 
         void CheckCollect(Vector3 centre)
@@ -387,21 +566,23 @@ namespace WhenElephantsFly.Game
         }
 
         /// <summary>
-        /// An opening counts only when the elephant's centre crosses its plane inside the opening: flying past the
-        /// outside or touching the frame does not. Gates are strict (their clear radius); the world's own openings
-        /// (the donut, the floating ring) allow half a metre because their meshes are irregular.
+        /// An opening counts when the elephant's centre crosses its plane inside the opening, with a forgiving margin
+        /// (the level's passForgiveness, about the frame's width and a bit): a slightly off-centre pass counts,
+        /// flying past the outside does not.
         /// </summary>
-        public bool ThroughOpening(GameCollectible c, Vector3 centre) => ThroughOpening(c, lastCentre, centre);
+        public bool ThroughOpening(GameCollectible c, Vector3 centre) => ThroughOpening(c, lastCentre, centre, Forgiveness(c));
 
-        public static bool ThroughOpening(GameCollectible c, Vector3 from, Vector3 to)
+        /// <summary>Metres beyond the opening that still count (a slightly off-centre pass is a pass).</summary>
+        public float Forgiveness(GameCollectible c) => c.IsGate ? (Level != null ? Level.passForgiveness : 1.5f) : 1.2f;
+
+        public static bool ThroughOpening(GameCollectible c, Vector3 from, Vector3 to, float forgiveness = 0)
         {
             var n = c.Axis;
             float da = Vector3.Dot(from - c.Position, n), db = Vector3.Dot(to - c.Position, n);
             if (Mathf.Sign(da) == Mathf.Sign(db) && da != 0 && db != 0) return false;
             float k = Mathf.Abs(da - db) < 1e-5f ? 0 : da / (da - db);
             var p = Vector3.Lerp(from, to, k);
-            float allowed = c.IsGate ? c.spot.holeRadius : c.spot.holeRadius + .5f;
-            return Vector3.Distance(p, c.Position) < allowed;
+            return Vector3.Distance(p, c.Position) < c.spot.holeRadius + forgiveness;
         }
 
         static float SegmentDistance(Vector3 p, Vector3 a, Vector3 b)
@@ -435,16 +616,22 @@ namespace WhenElephantsFly.Game
             if (glow) glow.Celebrate(special);
             if (!c.bonus)
             {
-                // Checkpoint: the star itself, or for an opening, a little beyond it on the way out.
-                var safe = c.Position;
-                if (c.spot.passThrough || c.IsGate)
+                // Checkpoint: on the flight line a little beyond the circle, facing along it (the next one in view).
+                var safe = c.Position; float heading = flight.Heading;
+                var route = Route;
+                if (route != null && (c.spot.passThrough || c.IsGate))
+                {
+                    float s = SpotDistance(c) + 12;
+                    safe = route.Evaluate(s) - Vector3.up * flight.bodyCentre;
+                    var t = route.Tangent(s); heading = Mathf.Atan2(t.x, t.z) * Mathf.Rad2Deg;
+                }
+                else if (c.spot.passThrough || c.IsGate)
                 {
                     var exit = c.Axis;
                     if (Vector3.Dot(exit, centreNow - lastCentre) < 0) exit = -exit;
-                    float half = c.IsGate && (c.spot.gate == GateShape.Tunnel || c.spot.gate == GateShape.Spiral) ? c.spot.length / 2 : 0;
-                    safe += exit * (c.spot.holeRadius + 10 + half);
+                    safe += exit * (c.spot.holeRadius + 10);
                 }
-                SetCheckpoint(safe, flight.Heading, true);
+                SetCheckpoint(safe, heading, true);
                 Event?.Invoke(c.IsGate ? "gate" : special ? "through" : "collect", $"{c.level + 1}-{c.index + 1}");
                 if (hud) hud.Collected(c, special);
             }
@@ -549,44 +736,147 @@ namespace WhenElephantsFly.Game
 
         // ---------------- openings (ring, donut) ----------------
 
-        void AssistOpening(Vector3 centre, float dt)
+        /// <summary>
+        /// Gentle flight assistance (strength = assistStrength × the level's assist): on the approach to the next
+        /// circle it eases the elephant toward the line through the opening's centre (sideways and in height), turns
+        /// it a little toward the opening's axis, eases off excess speed and steadies it for the last metres. Away
+        /// from circles it only smooths small heading errors along Glow's way. It never flies the
+        /// route: a player heading elsewhere, or tilting firmly, keeps full control.
+        /// </summary>
+        void ApproachAssist(Vector3 centre, float dt)
         {
-            InOpening = false;
-            // Colliders switched off for an opening come back only once the elephant is well clear of it
-            // (the next objective may already be another star while the body is still inside the hole).
+            InOpening = false; AssistNow = 0;
             if (disabledForOpening.Count > 0 && Vector3.Distance(centre, openingAt) > openingClear) RestoreOpening();
-            var c = NextRequired;
-            if (!c || !c.spot.passThrough) { if (disabledForOpening.Count == 0) flight.tuckEars = false; return; }
-            var s = c.spot;
-            float tHalf = c.IsGate && (s.gate == GateShape.Tunnel || s.gate == GateShape.Spiral) ? s.length / 2 : 0;
-            var axis = c.Axis;
-            var to = c.Position - centre;
-            if (Vector3.Dot(to, axis) < 0) axis = -axis;           // whichever side the elephant comes from
-            float along = Vector3.Dot(to, axis);
-            var lateral = to - axis * along;
+            float k = assistStrength * (Level != null ? Level.assist : 1);
+            var c = Mode == GameMode.Playing ? NextRequired : null;
             var fwd = Quaternion.Euler(0, flight.Heading, 0) * Vector3.forward;
-            var flatAxis = new Vector3(axis.x, 0, axis.z);
-            bool lined = flatAxis.sqrMagnitude > .1f && Vector3.Dot(fwd, flatAxis.normalized) > .55f;
-            float reach = s.holeRadius + 7;
-            if (s.assist && lined && along > -3 - tHalf && along < 26 + tHalf && lateral.magnitude < reach)
+            var intent = flight.LastIntent;
+            // Deliberately steering away = tilting firmly the other way from where the way goes (then: back off).
+            bool Away(Vector3 dir) { float ang = Vector3.SignedAngle(fwd, new Vector3(dir.x, 0, dir.z), Vector3.up); return Mathf.Abs(intent.bank) > .35f && Mathf.Abs(ang) > 4 && Mathf.Sign(intent.bank) != Mathf.Sign(ang); }
+
+            if (c && (c.spot.passThrough || c.IsGate) && !Missed && flight.Airborne)
             {
-                // Closer = firmer, like a gentle magnet onto the axis.
-                float w = Mathf.InverseLerp(26, 4, along) * Mathf.InverseLerp(reach, s.holeRadius * .5f, lateral.magnitude);
-                w = Mathf.Max(w, along < 6 ? .8f : 0);
-                flight.Assist(lateral * Mathf.Clamp01(w * 2.2f * dt), Mathf.Atan2(flatAxis.x, flatAxis.z) * Mathf.Rad2Deg, 70 * w * dt);
-                InOpening = along < 10 + tHalf && lateral.magnitude < s.holeRadius + 1.5f;
+                var s = c.spot;
+                var axis = c.Axis;
+                var to = c.Position - centre;
+                if (Vector3.Dot(to, axis) < 0) axis = -axis;           // the side we come from
+                float along = Vector3.Dot(to, axis);
+                var lateral = to - axis * along;
+                var flatAxis = new Vector3(axis.x, 0, axis.z);
+                float facing = flatAxis.sqrMagnitude > .01f ? Vector3.Dot(fwd, flatAxis.normalized) : 0;
+                bool small = s.holeRadius < 4;                          // the donut: a magnet, camera control is too coarse for it
+                float reach = small ? s.holeRadius + 7 : s.holeRadius + 12;
+                float range = small ? 26 : 32;
+                if (s.assist && facing > (small ? .55f : .45f) && along > -2 && along < range && lateral.magnitude < reach)
+                {
+                    // Closer = firmer: nothing at the edge of the zone, most in the last few metres.
+                    float w = Mathf.InverseLerp(range, 5, along) * Mathf.Clamp01(1.15f - lateral.magnitude / reach);
+                    if (Away(to) && !small) w *= .3f;                   // the player is steering away on purpose: back off
+                    if (small) w = Mathf.Max(w, along < 6 ? .8f : 0);
+                    AssistNow = Mathf.Clamp01(w * k);
+                    // Toward the line through the centre (sideways and height: imperfect altitude is forgiven).
+                    float pull = small ? 2.2f : 1.1f;
+                    flight.Assist(lateral * Mathf.Clamp01(w * k * pull * dt), Mathf.Atan2(flatAxis.x, flatAxis.z) * Mathf.Rad2Deg, (small ? 70 : 38) * w * k * dt);
+                    // Not too fast into it (a calm, steady final approach).
+                    flight.AssistSpeed(small ? 9 : 12.5f, 3.5f * w * k, dt);
+                    float inside = s.holeRadius + Forgiveness(c) + (small ? .3f : 1.5f);
+                    InOpening = along < 9 && lateral.magnitude < inside;
+                }
+                flight.tuckEars = InOpening && (small || s.holeRadius < 6);
+                if (InOpening && disabledForOpening.Count == 0)
+                {
+                    // In the final metres the frame (or the donut's rim) never stops the elephant: let it through.
+                    float reachOff = s.holeRadius + s.frameThickness * 2 + 3.5f;
+                    foreach (var col in Physics.OverlapSphere(c.Position, reachOff, ~0, QueryTriggerInteraction.Ignore))
+                        if (col.enabled && !col.transform.IsChildOf(flight.travel)) { col.enabled = false; disabledForOpening.Add(col); }
+                    openingAt = c.Position; openingClear = s.holeRadius + 10;
+                }
+                if (disabledForOpening.Count > 0 && small) flight.tuckEars = true;
+                if (AssistNow > 0) return;
             }
-            flight.tuckEars = InOpening;
-            if (InOpening && disabledForOpening.Count == 0)
+            else if (disabledForOpening.Count == 0) flight.tuckEars = false;
+
+            // Elsewhere: smooth small heading errors along Glow's way (the line, or the return loop), unless the player
+            // is steering away from it on purpose.
+            if (smoothSmallErrors && hasGuide && guide.Count >= 3 && flight.Airborne)
             {
-                // Inside the opening the body sphere would scrape the rim: let the elephant through.
-                float half = c.IsGate && (s.gate == GateShape.Tunnel || s.gate == GateShape.Spiral) ? s.length / 2 : 0;
-                float reachOff = Mathf.Sqrt((s.holeRadius + s.frameThickness * 2 + 2) * (s.holeRadius + s.frameThickness * 2 + 2) + half * half) + 1;
-                foreach (var col in Physics.OverlapSphere(c.Position, Mathf.Max(s.holeRadius + 3.5f, reachOff), ~0, QueryTriggerInteraction.Ignore))
-                    if (col.enabled && !col.transform.IsChildOf(flight.travel)) { col.enabled = false; disabledForOpening.Add(col); }
-                openingAt = c.Position; openingClear = s.holeRadius + 9 + half;
+                int near = NearestIndex(guide, centre, 0, 12);
+                float off = Vector3.Distance(guide[near], centre);
+                // The way 6–10 m ahead.
+                int ahead = near; float run = 0;
+                while (ahead + 1 < guide.Count - 1 && run < 6) { run += Vector3.Distance(guide[ahead], guide[ahead + 1]); ahead++; }
+                var t = guide[Mathf.Min(ahead + 1, guide.Count - 1)] - guide[ahead];
+                var flatT = new Vector3(t.x, 0, t.z);
+                if (off < 14 && flatT.sqrMagnitude > .01f && Vector3.Angle(fwd, flatT) < 30 && !Away(flatT))
+                {
+                    var side = guide[near] - centre; var tn = t.normalized; side -= tn * Vector3.Dot(side, tn);
+                    AssistNow = Mathf.Max(AssistNow, .15f * k);
+                    flight.Assist(side * Mathf.Clamp01(.3f * k * dt), Mathf.Atan2(flatT.x, flatT.z) * Mathf.Rad2Deg, 8 * k * dt);
+                }
             }
-            if (disabledForOpening.Count > 0) flight.tuckEars = true;
+        }
+
+        // ---------------- what to fly to: circle hierarchy and the approach trail ----------------
+
+        /// <summary>The next circle shines and pulses, the one after is softer, later ones dim; done ones go quiet.</summary>
+        void UpdateRoles()
+        {
+            bool afterCurrent = false, nextSet = false;
+            foreach (var c in required)
+            {
+                if (!c) continue;
+                GameCollectible.Role role;
+                if (c.Collected) role = GameCollectible.Role.Done;
+                else if (Mode == GameMode.Playing && c == NextRequired) { role = GameCollectible.Role.Current; afterCurrent = true; }
+                else if (afterCurrent && !nextSet) { role = GameCollectible.Role.Next; nextSet = true; }
+                else role = GameCollectible.Role.Later;
+                c.SetRole(role);
+            }
+        }
+
+        void MakeTrail()
+        {
+            if (trail || !trailMaterial || !root) return;
+            var go = new GameObject("Approach Trail");
+            go.transform.SetParent(root, false);
+            trail = go.AddComponent<LineRenderer>();
+            trail.sharedMaterial = trailMaterial;
+            trail.useWorldSpace = true;
+            trail.textureMode = LineTextureMode.Tile;
+            trail.textureScale = new Vector2(.25f, 1);
+            trail.numCornerVertices = 3;
+            trail.alignment = LineAlignment.View;
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.receiveShadows = false;
+            trail.widthCurve = new AnimationCurve(new Keyframe(0, .15f), new Keyframe(.12f, .9f), new Keyframe(1, 1.2f));
+            trailBlock = new MaterialPropertyBlock();
+        }
+
+        /// <summary>The luminous trail: from just ahead of the elephant along Glow's way to the next circle.</summary>
+        void UpdateTrail()
+        {
+            if (!trail) return;
+            bool show = showApproachTrail && Mode != GameMode.Finished && hasGuide;
+            trailPoints.Clear();
+            if (show)
+            {
+                // Start a few metres ahead of the elephant so the trail never covers it.
+                var e = ElephantCentre; int first = 0;
+                while (first < guide.Count - 2 && Vector3.Distance(guide[first], e) < 5) first++;
+                for (int i = first; i < guide.Count; i++) trailPoints.Add(guide[i]);
+                show = trailPoints.Count >= 2;
+            }
+            trail.enabled = show;
+            if (!show) return;
+            trail.positionCount = trailPoints.Count;
+            for (int i = 0; i < trailPoints.Count; i++) trail.SetPosition(i, trailPoints[i]);
+            trail.GetPropertyBlock(trailBlock);
+            var accent = Level != null ? Level.accent : Color.white;
+            trailBlock.SetColor("_ColorA", Color.Lerp(accent, Color.white, .35f) * 1.4f);
+            trailBlock.SetColor("_ColorB", new Color(1f, .9f, .65f) * 1.2f);
+            trailBlock.SetVector("_Fade", new Vector4(-1, 1e6f, 1, 0));   // no length fade: the width eases in near the elephant
+            trailBlock.SetFloat("_Base", .55f);
+            trail.SetPropertyBlock(trailBlock);
         }
 
         void RestoreOpening()
@@ -639,6 +929,9 @@ namespace WhenElephantsFly.Game
         {
             while (bumps.Count > 0 && clock - bumps.Peek() > 10) bumps.Dequeue();
             if (bumps.Count >= stuckBumps) { Recover("stuck"); return; }
+            // Optional return when astray: hover (both palms up) for a few seconds, back to the last circle.
+            hoverHold = (Missed || Lost) && flight.State == FlightState.Hovering ? hoverHold + dt : 0;
+            if (hoverHold > returnHoldSeconds) { Recover("returned"); return; }
             if (bounds)
             {
                 var flat = new Vector2(centre.x - bounds.centre.x, centre.z - bounds.centre.z).magnitude;
@@ -663,8 +956,10 @@ namespace WhenElephantsFly.Game
             else
             {
                 if (LevelIndex == 0 && flight.locomotion) flight.locomotion.ResetPosition();
+                if (LevelIndex == 0) FaceStart(Level);
                 flight.ResetToGround();
             }
+            Missed = Lost = false; returnPath.Clear(); lostTime = 0; hoverHold = 0; AstraySeconds = 0;
             Progress.Level(LevelIndex).recoveries++;
             lastCentre = ElephantCentre;
             if (glow) glow.SnapNow();

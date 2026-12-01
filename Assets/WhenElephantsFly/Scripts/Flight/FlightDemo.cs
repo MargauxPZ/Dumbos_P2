@@ -11,6 +11,7 @@ namespace WhenElephantsFly.Flight
     /// lines, writes Captures/flight-demo.txt next to the build (or the data folder) and quits.
     /// In the editor, enable "Run Demo" on this component before pressing Play.
     /// </summary>
+    [DefaultExecutionOrder(10000)]   // after the camera rig: frames are captured with the camera in place
     public class FlightDemo : MonoBehaviour
     {
         public bool runDemo;
@@ -37,6 +38,7 @@ namespace WhenElephantsFly.Flight
             var demo = FindAnyObjectByType<FlightDemo>();
             if (!demo) demo = new GameObject("Flight Demo").AddComponent<FlightDemo>();
             demo.runDemo = true; demo.quitWhenDone = true; demo.gameDemo = gameRun;
+            demo.imperfectPilot = System.Array.IndexOf(args, "-humanPilot") >= 0;
             int speedArg = System.Array.IndexOf(args, "-gameSpeed");
             if (speedArg >= 0 && speedArg + 1 < args.Length && float.TryParse(args[speedArg + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float speed))
                 Time.timeScale = Mathf.Clamp(speed, .25f, 4);
@@ -47,6 +49,8 @@ namespace WhenElephantsFly.Flight
         }
 
         public const string EditorAutopilotFlag = "WEF_GameAutopilot";
+        [Tooltip("The demo's simulated player is deliberately imperfect (late, coarse, wandering input), like a person (-humanPilot).")]
+        public bool imperfectPilot;
 
         void Start()
         {
@@ -67,13 +71,32 @@ namespace WhenElephantsFly.Flight
             if (!string.IsNullOrEmpty(videoDir)) { Directory.CreateDirectory(videoDir); Time.captureFramerate = 30; }
             if (gameDemo && (game = FindAnyObjectByType<Game.GameDirector>()))
             {
-                pilot = new Game.GameAutopilot(game, flight);
+                pilot = new Game.GameAutopilot(game, flight, imperfectPilot);
                 hub.scripted = () => pilot.Intent(Time.time - started);
                 game.Event += (k, d) => { if (k != "collision") Write($"game {k} {d} (level {game.LevelIndex + 1}, {game.RequiredCollected}/{game.RequiredTotal}, score {game.Score})"); };
             }
             else hub.scripted = Script;
             flight.Event += (k, d) => { if (!gameDemo || k == "collision") Write($"event {k} {d}"); };
             Write("start (simulated input)");
+        }
+
+        RenderTexture videoTarget; Texture2D videoFrameTex;
+
+        /// <summary>Off-screen runs (-batchmode) have no screen to capture: render the game camera itself (no on-screen interface).</summary>
+        void LateUpdate()
+        {
+            if (string.IsNullOrEmpty(videoDir) || !Application.isBatchMode) return;
+            var cam = Camera.main;
+            if (!cam) return;
+            if (!videoTarget) { videoTarget = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; videoFrameTex = new Texture2D(1280, 720, TextureFormat.RGB24, false); }
+            var oldTarget = cam.targetTexture; var oldRect = cam.rect;
+            cam.targetTexture = videoTarget; cam.rect = new Rect(0, 0, 1, 1);
+            cam.Render();
+            cam.targetTexture = oldTarget; cam.rect = oldRect;
+            var prev = RenderTexture.active; RenderTexture.active = videoTarget;
+            videoFrameTex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); videoFrameTex.Apply();
+            RenderTexture.active = prev;
+            File.WriteAllBytes(Path.Combine(videoDir, $"frame{videoFrame++:00000}.jpg"), videoFrameTex.EncodeToJPG(90));
         }
 
         void Write(string s)
@@ -120,7 +143,7 @@ namespace WhenElephantsFly.Flight
         void Update()
         {
             float t = Time.time - started;
-            if (!string.IsNullOrEmpty(videoDir)) ScreenCapture.CaptureScreenshot(Path.Combine(videoDir, $"frame{videoFrame++:00000}.png"));
+            if (!string.IsNullOrEmpty(videoDir) && !Application.isBatchMode) ScreenCapture.CaptureScreenshot(Path.Combine(videoDir, $"frame{videoFrame++:00000}.png"));
             // Screenshots (they include the HUD), and a glimpse of the tutorial card at the start.
             if (!hud) hud = FindAnyObjectByType<FlightHud>();
             if (hud && !gameDemo && t > .3f && t < .5f && !hud.TutorialActive) hud.Begin();

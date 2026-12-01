@@ -19,6 +19,8 @@ namespace WhenElephantsFly.Game
         public int bonusPoints = 50;
         [Tooltip("A collectible counts when the elephant's body comes this close, metres (the ears make it wide).")]
         public float collectRadius = 4.6f;
+        [Tooltip("Layout generator version (Rebuild World regenerates an older layout).")]
+        public int layoutVersion;
     }
 
     [Serializable]
@@ -46,6 +48,26 @@ namespace WhenElephantsFly.Game
         public bool sugarStorm;
         [Tooltip("Accent colour of this level's interface and gateway.")]
         public Color accent = new Color(.62f, .45f, 1f);
+
+        [Header("Flight line")]
+        [Tooltip("The smooth trajectory the circles sit on (samples every 2 m, from this level's start to the next " +
+                 "level's gateway). Glow flies it, the approach trail draws it. Regenerate Level Layout rebuilds it.")]
+        public List<Vector3> route = new List<Vector3>();
+        [Tooltip("Flight assistance for this level (multiplies GameDirector's assist strength): gentler later on.")]
+        [Range(0, 1.5f)] public float assist = 1;
+        [Tooltip("A pass slightly off-centre still counts: metres beyond the opening's radius.")]
+        [Min(0)] public float passForgiveness = 1.5f;
+
+        [NonSerialized] GameRoute cached; [NonSerialized] int cachedCount = -1;
+        /// <summary>The flight line (rebuilt when the samples change).</summary>
+        public GameRoute Route
+        {
+            get
+            {
+                if (cached == null || cachedCount != route.Count) { cached = route.Count >= 2 ? new GameRoute(route) : null; cachedCount = route.Count; }
+                return cached;
+            }
+        }
     }
 
     /// <summary>Sculptural openings the elephant flies through (aerial gates).</summary>
@@ -83,6 +105,8 @@ namespace WhenElephantsFly.Game
         public string material = "";
         public GateMotion motion;
         public float motionAmount = 1.5f, motionPeriod = 8;
+        [Tooltip("Where the opening sits along the level's flight line, metres.")]
+        public float routeDistance = -1;
 
         public bool IsGate => gate != GateShape.None;
     }

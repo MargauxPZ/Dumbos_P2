@@ -295,7 +295,7 @@ namespace WhenElephantsFly.EditorTools
                 }
                 lastPhase = name;
             }
-            int startTakeoffs = flight.Takeoffs, startLandings = flight.Landings;
+            int startTakeoffs = flight.Takeoffs, startLandings = flight.Landings, startCollisions = flight.Collisions;
             Phase("stand", 1);
             Check(flight.State == FlightState.Grounded, "standing still stays grounded");
             Phase("one flap", .6f, flap: true);
@@ -344,7 +344,7 @@ namespace WhenElephantsFly.EditorTools
             Phase("take off again", 6, flap: true);
             Check(flight.Takeoffs == startTakeoffs + 2, "takes off again after landing");
             Check(maxStep < .2f, $"no sudden altitude changes (largest step {maxStep * 100:F1} cm per frame)");
-            Check(flight.Collisions < 6, $"few collisions on this route ({flight.Collisions})");
+            Check(flight.Collisions - startCollisions < 6, $"few collisions on this route ({flight.Collisions - startCollisions})");
 
             File.WriteAllText(Path.Combine(dir, "flight_trace.csv"), trace.ToString());
             recorder.End();

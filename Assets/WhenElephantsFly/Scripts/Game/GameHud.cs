@@ -28,6 +28,8 @@ namespace WhenElephantsFly.Game
         public string LastHint { get; private set; } = "";
 
         string hint = ""; float hintUntil, hintShownAt;
+        bool offeredReturn;
+        Texture2D chevron;
         float bannerAt = -100, finaleAt = -100, bumpAt = -100, recoverAt = -100, collectAt = -100, levelAt = -100;
         string bannerTitle, bannerName, bannerLine, bannerPoints, bannerNext, collectText = "";
         int finaleScore;
@@ -75,7 +77,7 @@ namespace WhenElephantsFly.Game
         public void Recovered(string why)
         {
             recoverAt = Time.unscaledTime;
-            Hint(why == "outside" ? "Back inside the dream: follow the light." : "Back to your last star: follow the light.", 4);
+            Hint(why == "outside" ? "Back inside the dream: follow the light." : "Back to your last circle: follow the light.", 4);
         }
 
         void Hint(string text, float seconds)
@@ -124,6 +126,18 @@ namespace WhenElephantsFly.Game
                 if (!string.IsNullOrEmpty(spot.spot.hint) && flight.Airborne) { Hint(Adapt(spot.spot.hint), hintSeconds); return; }
             }
             if (dist < bestDistance - 4) { bestDistance = dist; bestAt = Time.time; }
+            // Astray for a while (missed or lost): offer the way back, once per episode.
+            if (game.Missed || game.Lost)
+            {
+                if (!offeredReturn && game.AstraySeconds > 7 && !busy)
+                {
+                    offeredReturn = true;
+                    Hint(Say("Follow Glow round, or hover with both palms up for 3 s to return to the last circle.",
+                             "Follow Glow round, or hold B for 3 s (or F7) to return to the last circle."), 6.5f);
+                }
+                return;
+            }
+            offeredReturn = false;
             if (busy || !flight.Airborne) return;
             // Struggling: not getting closer for a while. Say what to do about where the star is.
             if (Time.time - bestAt < struggleSeconds) return;
@@ -131,7 +145,7 @@ namespace WhenElephantsFly.Game
             var fwd = Quaternion.Euler(0, flight.Heading, 0) * Vector3.forward;
             var flat = new Vector3(to.x, 0, to.z);
             float bearing = Vector3.SignedAngle(fwd, flat, Vector3.up);
-            if (to.y > 5 && flight.VerticalSpeed < .5f) Hint(Say("Hum a higher note to reach the next star.", "Press ↑ (hum high) to climb to the next star."), hintSeconds);
+            if (to.y > 5 && flight.VerticalSpeed < .5f) Hint(Say("Hum a higher note to reach the next circle.", "Press ↑ (hum high) to climb to the next circle."), hintSeconds);
             else if (to.y < -5 && flight.VerticalSpeed > -.5f) Hint(Say("Hum a lower note to descend.", "Press ↓ (hum low) to descend."), hintSeconds);
             else if (Mathf.Abs(bearing) > 40)
                 Hint(bearing < 0 ? Say("Lower your left shoulder to turn left.", "Press A to turn left.")
@@ -200,12 +214,14 @@ namespace WhenElephantsFly.Game
             {
                 float pop = 1 + Mathf.Max(0, 1 - (now - collectAt) / .45f) * .25f;
                 bool gates = game.GatesTotal > 0;
+                bool circlesOnly = gates && game.StarsTotal == game.GatesTotal;   // every star sits in a circle: one counter
+                if (circlesOnly) gates = false;
                 float pw = gates ? 300 : 164;
                 var tc = new Rect(w / 2 - pw / 2, 18, pw, 50);
                 Panel(tc, 1);
-                GUI.color = new Color(1, .82f, .3f);
+                GUI.color = circlesOnly ? accent : new Color(1, .82f, .3f);
                 float st = 30 * pop;
-                GUI.DrawTexture(new Rect(tc.x + 22 - (st - 30) / 2, tc.y + 10 - (st - 30) / 2, st, st), star);
+                GUI.DrawTexture(new Rect(tc.x + 22 - (st - 30) / 2, tc.y + 10 - (st - 30) / 2, st, st), circlesOnly ? ringIcon : star);
                 GUI.color = Color.white;
                 GUI.Label(new Rect(tc.x + 50, tc.y, 100, tc.height), $"{game.StarsCollected} / {game.StarsTotal}", number);
                 if (gates)
@@ -280,11 +296,39 @@ namespace WhenElephantsFly.Game
 
             GUI.matrix = m;
             w = Screen.width; h = Screen.height;
+            NextCircleArrow(accent);
             // Bump: a gentle pink flash at the edges. Recovery: a soft white fade.
             float bump = Mathf.Clamp01(1 - (now - bumpAt) / .45f);
             if (bump > 0) { GUI.color = new Color(1, .55f, .25f, bump * .16f); GUI.DrawTexture(new Rect(0, 0, w, h), white); }
             float rec = Mathf.Clamp01(1 - (now - recoverAt) / .9f);
             if (rec > 0) { GUI.color = new Color(1, .98f, 1, rec * .85f); GUI.DrawTexture(new Rect(0, 0, w, h), white); }
+            GUI.color = Color.white;
+        }
+
+        /// <summary>The next circle (or gateway) is off screen: a small ring and arrow at the edge, pointing to it.</summary>
+        void NextCircleArrow(Color accent)
+        {
+            var cam = Camera.main;
+            var target = game.Objective;
+            if (!cam || !target.HasValue || game.Mode == GameMode.Finished) return;
+            var vp = cam.WorldToViewportPoint(target.Value);
+            if (vp.z > 0 && vp.x > .03f && vp.x < .97f && vp.y > .05f && vp.y < .95f) return;
+            if (!chevron) chevron = DreamGuide.MakeChevron();
+            var rect = cam.pixelRect;
+            var dir = new Vector2(vp.x - .5f, vp.y - .5f);
+            if (vp.z < 0) dir = -dir;
+            if (dir.sqrMagnitude < 1e-4f) dir = Vector2.down;
+            dir.Normalize();
+            float x = rect.x + rect.width * (.5f + dir.x * .4f), y = Screen.height - (rect.y + rect.height * (.5f + dir.y * .38f));
+            float size = Mathf.Max(30, Screen.height / 22f);
+            float pulse = 1 + Mathf.Sin(Time.unscaledTime * 4) * .08f;
+            GUI.color = new Color(accent.r, accent.g, accent.b, .95f);
+            GUI.DrawTexture(new Rect(x - size * .6f * pulse, y - size * .6f * pulse, size * 1.2f * pulse, size * 1.2f * pulse), ringIcon);
+            var mm = GUI.matrix;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(-dir.y, dir.x) * Mathf.Rad2Deg, new Vector2(x, y));
+            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(x + size * .55f, y - size * .4f, size * .8f, size * .8f), chevron);
+            GUI.matrix = mm;
             GUI.color = Color.white;
         }
 

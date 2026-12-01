@@ -54,7 +54,7 @@ namespace WhenElephantsFly.Flight
 
         public void Begin()
         {
-            if (Recording) return;
+            if (Recording && csv != null) return;   // (after a script reload in the editor "Recording" can survive without its files)
             Directory.CreateDirectory(Folder());
             stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", Inv);
             CurrentFile = Path.Combine(Folder(), $"flight_{stamp}.csv");
@@ -71,6 +71,7 @@ namespace WhenElephantsFly.Flight
         public void End()
         {
             if (!Recording) return;
+            if (csv == null) { Recording = false; return; }
             Log("session", "end", "");
             if (airborneSince >= 0) airTime += Time.realtimeSinceStartup - airborneSince;
             float duration = Time.realtimeSinceStartup - startTime;
@@ -110,7 +111,7 @@ namespace WhenElephantsFly.Flight
         {
             var k = Keyboard.current;
             if (k != null && k.f5Key.wasPressedThisFrame) { if (Recording) End(); else Begin(); }
-            if (!Recording || !flight) return;
+            if (!Recording || csv == null || !flight) return;
             var body = hub ? hub.body : null;
             bool tracking = body && body.Fresh;
             if (lastTracking && !tracking) { interruptions++; Log("tracking", "lost", ""); }
@@ -123,7 +124,7 @@ namespace WhenElephantsFly.Flight
         }
 
         /// <summary>Writes one row now (tests drive the recorder without the play loop).</summary>
-        public void SampleNow() { if (Recording && flight) WriteRow(Time.realtimeSinceStartup - startTime); }
+        public void SampleNow() { if (Recording && csv != null && flight) WriteRow(Time.realtimeSinceStartup - startTime); }
 
         string Header()
         {

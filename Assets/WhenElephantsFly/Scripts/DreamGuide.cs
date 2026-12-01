@@ -75,7 +75,35 @@ namespace WhenElephantsFly
             startTime = Time.time;
             chevron = MakeChevron();
             dot = MakeDot();
+            if (GameActive && game.trailMaterial) MakeLightTrail(game.trailMaterial);
         }
+
+        TrailRenderer lightTrail;
+
+        /// <summary>A continuous ribbon of light behind Glow, so its way through each circle stays visible.</summary>
+        void MakeLightTrail(Material m)
+        {
+            if (lightTrail) return;
+            var anchor = bubble ? bubble : transform;
+            lightTrail = anchor.gameObject.AddComponent<TrailRenderer>();
+            lightTrail.sharedMaterial = m;
+            lightTrail.time = 2.2f;
+            lightTrail.minVertexDistance = .4f;
+            lightTrail.widthCurve = new AnimationCurve(new Keyframe(0, 1.1f), new Keyframe(1, 0));
+            lightTrail.textureMode = LineTextureMode.Stretch;
+            lightTrail.alignment = LineAlignment.View;
+            lightTrail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_ColorA", new Color(1f, .95f, .75f) * 1.6f);
+            block.SetColor("_ColorB", new Color(.75f, .9f, 1f) * 1.4f);
+            block.SetFloat("_Base", .85f);
+            block.SetFloat("_PulseStrength", 0);
+            block.SetVector("_Fade", new Vector4(-1, 1, .95f, 0));   // bright at Glow, fading along the tail
+            lightTrail.SetPropertyBlock(block);
+        }
+
+        /// <summary>Lead ahead of the elephant: a little further at speed, closer when slow (always reachable).</summary>
+        float LeadNow => game && game.flight ? Mathf.Clamp(8 + game.flight.Speed * .6f, 10, 17) : gameLead;
 
         Vector3 Target(float s) => route.Evaluate(s, out _) + Vector3.up * height;
 
@@ -140,12 +168,13 @@ namespace WhenElephantsFly
             // Waiting: the elephant fell behind or is heading away from Glow.
             var fwd = elephant.forward;
             Waiting = sep > waitDistance || (sep > gameLead * .6f && Vector3.Dot(fwd, (transform.position - e).normalized) < -.2f);
+            bool astray = game.Missed || game.Lost;   // showing the way back: pulse, but keep moving briskly ahead
             transform.position = Vector3.SmoothDamp(transform.position, desired + Vector3.up * Mathf.Sin(Time.time * 1.3f) * .3f,
-                                                    ref velocity, Waiting ? 1.1f : .55f, gameMaxSpeed, Mathf.Max(dt, 1e-4f));
+                                                    ref velocity, Waiting ? .75f : .5f, gameMaxSpeed, Mathf.Max(dt, 1e-4f));
             float c = Mathf.Clamp01((Time.time - celebrateAt) / (celebrateBig ? 1.4f : .8f));
             float flare = c < 1 ? Mathf.Sin(c * Mathf.PI) * (celebrateBig ? .9f : .45f) : 0;
-            pulse = Mathf.Lerp(pulse, Waiting ? 1 : 0, dt * 2);
-            float beat = 1 + Mathf.Sin(Time.time * (Waiting ? 5f : 2.2f)) * (Waiting ? .14f : .04f) + flare;
+            pulse = Mathf.Lerp(pulse, Waiting || astray ? 1 : 0, dt * 2);
+            float beat = 1 + Mathf.Sin(Time.time * (Waiting || astray ? 5f : 2.2f)) * (Waiting || astray ? .14f : .04f) + flare;
             if (bubble) { bubble.localScale = Vector3.one * 2.6f * beat; if (c < 1) bubble.localRotation = Quaternion.Euler(0, c * 720, 0); }
             if (glow) glow.localScale = Vector3.one * (3.4f + pulse * 1.8f + flare * 4) * beat;
             if (glow && viewCamera) glow.rotation = Quaternion.LookRotation(glow.position - viewCamera.transform.position);
@@ -167,7 +196,7 @@ namespace WhenElephantsFly
             var tail = last - before; tail.y = 0;
             if (tail.sqrMagnitude > .01f) glowRoute.Add(last + tail.normalized * 4 + Vector3.up * .6f);
             // Fly the glowRoute: a lead ahead of the elephant along it, through every opening's centre.
-            var cur = e; float remain = gameLead; var desired = glowRoute[glowRoute.Count - 1];
+            var cur = e; float remain = LeadNow; var desired = glowRoute[glowRoute.Count - 1];
             var t = glowRoute[0];
             bool firstLeg = true, found = false;
             foreach (var p in glowRoute)
@@ -248,7 +277,7 @@ namespace WhenElephantsFly
         }
 
         /// <summary>Rounded chevron pointing right, white with a soft edge (drawn rotated on screen).</summary>
-        static Texture2D MakeChevron()
+        public static Texture2D MakeChevron()
         {
             const int n = 64;
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };

@@ -524,6 +524,13 @@ namespace WhenElephantsFly.Flight
             Heading = Mathf.MoveTowardsAngle(Heading, headingGoal, maxDegrees);
         }
 
+        /// <summary>Game assist: eases the forward speed down toward a ceiling (a calm final approach), never up.</summary>
+        public void AssistSpeed(float max, float rate, float dt)
+        {
+            if (!Airborne || Speed <= max || rate <= 0) return;
+            Speed = Mathf.MoveTowards(Speed, max, rate * dt);
+        }
+
         /// <summary>Place the elephant in the air (captures, tests, debugging).</summary>
         public void Teleport(Vector3 p, float heading, FlightState state, float speed)
         {

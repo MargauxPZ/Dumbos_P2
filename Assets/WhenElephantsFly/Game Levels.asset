@@ -16,150 +16,158 @@ MonoBehaviour:
   - name: The Impossible Playground
     objective: Learn to fly
     start: {x: 0, y: 0, z: 0}
-    startHeading: 0
+    startHeading: 36.567196
     startGrounded: 1
     gateway: {x: 0, y: 0, z: 0}
     gatewayForward: {x: 0, y: 0, z: 1}
     gatewayRadius: 9
     required:
-    - position: {x: 1, y: 4.267499, z: 9.5}
-      hint: Follow the light.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -12, y: 13.559999, z: 9}
-      hint: Flap your arms to take off.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -36, y: 11, z: -24}
-      hint: Stretch your arms out to glide.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -16.081635, y: 15.010152, z: -12.3159485}
-      hint: Hum a higher note and fly through the ring.
-      hasVia: 1
-      via: {x: -21.3805, y: 15.010152, z: -25.274422}
-      passThrough: 1
-      axis: {x: 0.35612077, y: -0.33869147, z: 0.87089956}
-      holeRadius: 3.9000013
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -2, y: 24, z: 2}
-      hint: 'Higher still: hum a higher note!'
+    - position: {x: 9.881143, y: 10.0168295, z: 12.570662}
+      hint: 'Flap your arms to take off: fly through the big circle ahead.'
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.68431413, y: 0.21843629, z: 0.69570094}
-      holeRadius: 6.2
-      assist: 1
-      special: 0
-      gate: 4
-      starInGate: 1
-      frameThickness: 0.75
-      length: 0
-      material: Vinyl Tangerine
-      motion: 0
-      motionAmount: 0
-      motionPeriod: 0
-    - position: {x: 41, y: 40, z: 22}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: 0.0044184, y: 0.079637565, z: 0.9968141}
-      holeRadius: 5.5
-      assist: 1
-      special: 0
-      gate: 3
-      starInGate: 0
-      frameThickness: 0.75
-      length: 0
-      material: Gloss Chrome
-      motion: 0
-      motionAmount: 0
-      motionPeriod: 0
-    - position: {x: 24, y: 35, z: 31}
-      hint: Stretch your arms and glide through the tunnel.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.95556736, y: -0.28952733, z: -0.055362515}
-      holeRadius: 6
-      assist: 1
-      special: 0
-      gate: 7
-      starInGate: 0
-      frameThickness: 0.75
-      length: 14
-      material: Vinyl Tangerine
-      motion: 0
-      motionAmount: 0
-      motionPeriod: 0
-    - position: {x: 8, y: 30, z: 20}
-      hint: 'Climb through the rings: hum higher.'
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.7980075, y: -0.24937734, z: -0.5486302}
-      holeRadius: 6
+      axis: {x: 0.57812464, y: 0.02816939, z: 0.8154621}
+      holeRadius: 6.6
       assist: 1
       special: 0
       gate: 1
-      starInGate: 0
+      starInGate: 1
       frameThickness: 0.75
       length: 0
       material: Vinyl Cobalt
       motion: 0
       motionAmount: 0
       motionPeriod: 0
+      routeDistance: 16
+    - position: {x: -11.02173, y: 10.991293, z: 55.358494}
+      hint: 'Lower a shoulder to turn: follow Glow round the curve.'
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: -0.86283404, y: 0.0024409925, z: 0.5054814}
+      holeRadius: 7.6
+      assist: 1
+      special: 0
+      gate: 4
+      starInGate: 1
+      frameThickness: 0.75
+      length: 0
+      material: Vinyl Tangerine
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 74
+    - position: {x: -46.14626, y: 10.994118, z: 74.336525}
+      hint: Stretch your arms out to glide.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: -0.9379933, y: 0.0023523183, z: 0.34664556}
+      holeRadius: 7.6
+      assist: 1
+      special: 0
+      gate: 5
+      starInGate: 1
+      frameThickness: 0.75
+      length: 0
+      material: Vinyl Lemon
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 114
+    - position: {x: -85.213066, y: 11.534923, z: 77.55642}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: -0.93814754, y: 0.020495748, z: -0.34562865}
+      holeRadius: 7.6
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.75
+      length: 0
+      material: Vinyl Cherry
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 154
+    - position: {x: -108.941986, y: 12.321864, z: 47.5479}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: -0.19784921, y: 0.018615838, z: -0.9800557}
+      holeRadius: 7.6
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.75
+      length: 0
+      material: Vinyl Cobalt
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 194
+    - position: {x: -100.25329, y: 13.304805, z: -7.065715}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.3584896, y: 0.016943587, z: -0.93337995}
+      holeRadius: 6.6
+      assist: 1
+      special: 0
+      gate: 4
+      starInGate: 1
+      frameThickness: 0.75
+      length: 0
+      material: Vinyl Tangerine
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 250
+    - position: {x: -80.27124, y: 13.932289, z: -41.475372}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.6604338, y: 0.009693961, z: -0.7508217}
+      holeRadius: 7.6
+      assist: 1
+      special: 0
+      gate: 5
+      starInGate: 1
+      frameThickness: 0.75
+      length: 0
+      material: Vinyl Lemon
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 290
+    - position: {x: -48.307007, y: 14.002222, z: -65.10774}
+      hint: Hum a slightly higher note to rise a little.
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.8947492, y: -0.0004420682, z: -0.44656867}
+      holeRadius: 7.6
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.75
+      length: 0
+      material: Vinyl Cherry
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 330
     bonus:
-    - position: {x: -28, y: 20, z: 4}
+    - position: {x: 12.810497, y: 16.167395, z: 39.183434}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -176,7 +184,8 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
-    - position: {x: 8, y: 16, z: -10}
+      routeDistance: 45
+    - position: {x: -108.16347, y: 18.326717, z: 19.760859}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -193,190 +202,327 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
+      routeDistance: 222
     bouncingGummies: 0
     sugarStorm: 0
     accent: {r: 0.45, g: 0.55, b: 1, a: 1}
+    route:
+    - {x: 0, y: 9.5, z: 0}
+    - {x: 1.2567227, y: 9.569331, z: 1.5483974}
+    - {x: 2.5121703, y: 9.638122, z: 3.0978527}
+    - {x: 3.764728, y: 9.705861, z: 4.649692}
+    - {x: 5.0120964, y: 9.77209, z: 6.2057705}
+    - {x: 6.2509446, y: 9.83643, z: 7.76872}
+    - {x: 7.4765596, y: 9.898597, z: 9.342153}
+    - {x: 8.682497, y: 9.958416, z: 10.930807}
+    - {x: 9.860225, y: 10.015819, z: 12.540571}
+    - {x: 10.9987755, y: 10.070838, z: 14.178355}
+    - {x: 12.084416, y: 10.123595, z: 15.8517475}
+    - {x: 13.100366, y: 10.174274, z: 17.568392}
+    - {x: 14.02665, y: 10.223097, z: 19.335073}
+    - {x: 14.840192, y: 10.270295, z: 21.156456}
+    - {x: 15.515342, y: 10.3160925, z: 23.033587}
+    - {x: 16.02335, y: 10.360672, z: 24.962652}
+    - {x: 16.338396, y: 10.404196, z: 26.932325}
+    - {x: 16.437443, y: 10.4467745, z: 28.924385}
+    - {x: 16.30419, y: 10.488477, z: 30.91423}
+    - {x: 15.931909, y: 10.529338, z: 32.87327}
+    - {x: 15.324844, y: 10.56936, z: 34.772564}
+    - {x: 14.497675, y: 10.608516, z: 36.586815}
+    - {x: 13.473148, y: 10.646748, z: 38.29747}
+    - {x: 12.2787695, y: 10.683962, z: 39.894356}
+    - {x: 10.94341, y: 10.720013, z: 41.37565}
+    - {x: 9.494691, y: 10.75471, z: 42.746586}
+    - {x: 7.9573374, y: 10.787822, z: 44.017643}
+    - {x: 6.3524566, y: 10.819082, z: 45.202583}
+    - {x: 4.6974716, y: 10.848212, z: 46.316708}
+    - {x: 3.0064716, y: 10.8749485, z: 47.37557}
+    - {x: 1.2906855, y: 10.899063, z: 48.39393}
+    - {x: -0.4409934, y: 10.920386, z: 49.385124}
+    - {x: -2.181574, y: 10.938826, z: 50.360687}
+    - {x: -3.9255996, y: 10.954388, z: 51.330147}
+    - {x: -5.668882, y: 10.967162, z: 52.300964}
+    - {x: -7.4083376, y: 10.977335, z: 53.278664}
+    - {x: -9.14181, y: 10.985156, z: 54.266926}
+    - {x: -10.868036, y: 10.990931, z: 55.2678}
+    - {x: -12.586549, y: 10.994986, z: 56.281895}
+    - {x: -14.297587, y: 10.997647, z: 57.308548}
+    - {x: -16.002089, y: 10.99922, z: 58.346035}
+    - {x: -17.70156, y: 10.999969, z: 59.391724}
+    - {x: -19.398037, y: 11.000108, z: 60.442284}
+    - {x: -21.093908, y: 10.999799, z: 61.49381}
+    - {x: -22.791813, y: 10.999156, z: 62.54206}
+    - {x: -24.494432, y: 10.998252, z: 63.582615}
+    - {x: -26.20436, y: 10.99713, z: 64.6111}
+    - {x: -27.92396, y: 10.99582, z: 65.62335}
+    - {x: -29.655201, y: 10.994356, z: 66.61553}
+    - {x: -31.399656, y: 10.9927845, z: 67.5843}
+    - {x: -33.15842, y: 10.991179, z: 68.5268}
+    - {x: -34.93219, y: 10.989654, z: 69.440765}
+    - {x: -36.721294, y: 10.988359, z: 70.324326}
+    - {x: -38.525776, y: 10.9874935, z: 71.17604}
+    - {x: -40.34545, y: 10.987289, z: 71.9948}
+    - {x: -42.18, y: 10.988013, z: 72.779655}
+    - {x: -44.02901, y: 10.989952, z: 73.529816}
+    - {x: -45.891987, y: 10.993405, z: 74.24456}
+    - {x: -47.768417, y: 10.998664, z: 74.923195}
+    - {x: -49.657745, y: 11.005998, z: 75.56502}
+    - {x: -51.55942, y: 11.015644, z: 76.16925}
+    - {x: -53.472885, y: 11.027796, z: 76.73498}
+    - {x: -55.397614, y: 11.042592, z: 77.26103}
+    - {x: -57.333122, y: 11.060112, z: 77.74586}
+    - {x: -59.27893, y: 11.080378, z: 78.18736}
+    - {x: -61.234604, y: 11.1033535, z: 78.58278}
+    - {x: -63.199635, y: 11.128949, z: 78.92846}
+    - {x: -65.173386, y: 11.157034, z: 79.21981}
+    - {x: -67.155014, y: 11.187432, z: 79.45128}
+    - {x: -69.14323, y: 11.219944, z: 79.61641}
+    - {x: -71.136116, y: 11.254344, z: 79.70797}
+    - {x: -73.13102, y: 11.290393, z: 79.71827}
+    - {x: -75.12436, y: 11.32784, z: 79.63949}
+    - {x: -77.11147, y: 11.366429, z: 79.46421}
+    - {x: -79.08673, y: 11.405915, z: 79.18587}
+    - {x: -81.04365, y: 11.446056, z: 78.79921}
+    - {x: -82.975075, y: 11.486634, z: 78.300735}
+    - {x: -84.87359, y: 11.5274515, z: 77.68885}
+    - {x: -86.731865, y: 11.568347, z: 76.96394}
+    - {x: -88.54299, y: 11.609199, z: 76.128174}
+    - {x: -90.30072, y: 11.6499195, z: 75.185234}
+    - {x: -91.99953, y: 11.69046, z: 74.1399}
+    - {x: -93.63477, y: 11.730802, z: 72.99762}
+    - {x: -95.202415, y: 11.770946, z: 71.7642}
+    - {x: -96.69902, y: 11.810906, z: 70.44547}
+    - {x: -98.12157, y: 11.8507, z: 69.04717}
+    - {x: -99.46741, y: 11.890342, z: 67.57486}
+    - {x: -100.73415, y: 11.929832, z: 66.03397}
+    - {x: -101.919785, y: 11.96917, z: 64.429825}
+    - {x: -103.02267, y: 12.008336, z: 62.7677}
+    - {x: -104.04172, y: 12.04731, z: 61.052853}
+    - {x: -104.97639, y: 12.086065, z: 59.290577}
+    - {x: -105.82676, y: 12.124578, z: 57.486126}
+    - {x: -106.59359, y: 12.162833, z: 55.644573}
+    - {x: -107.2781, y: 12.200823, z: 53.770836}
+    - {x: -107.881966, y: 12.238552, z: 51.86956}
+    - {x: -108.40709, y: 12.276034, z: 49.94505}
+    - {x: -108.85553, y: 12.313292, z: 48.001198}
+    - {x: -109.22928, y: 12.35035, z: 46.0416}
+    - {x: -109.53027, y: 12.387234, z: 44.069515}
+    - {x: -109.76032, y: 12.423961, z: 42.08788}
+    - {x: -109.92122, y: 12.460545, z: 40.099422}
+    - {x: -110.01475, y: 12.496991, z: 38.106655}
+    - {x: -110.04289, y: 12.533298, z: 36.111893}
+    - {x: -110.00792, y: 12.569456, z: 34.11721}
+    - {x: -109.91248, y: 12.605452, z: 32.124496}
+    - {x: -109.75972, y: 12.641271, z: 30.135351}
+    - {x: -109.5532, y: 12.676907, z: 28.151043}
+    - {x: -109.2969, y: 12.71235, z: 26.172533}
+    - {x: -108.99507, y: 12.747601, z: 24.200441}
+    - {x: -108.65212, y: 12.782662, z: 22.23508}
+    - {x: -108.27239, y: 12.817547, z: 20.27647}
+    - {x: -107.86002, y: 12.852266, z: 18.324457}
+    - {x: -107.418785, y: 12.886838, z: 16.37876}
+    - {x: -106.95192, y: 12.921276, z: 14.439056}
+    - {x: -106.46209, y: 12.955598, z: 12.505012}
+    - {x: -105.951294, y: 12.989818, z: 10.576386}
+    - {x: -105.42089, y: 13.023941, z: 8.653076}
+    - {x: -104.8716, y: 13.0579815, z: 6.735061}
+    - {x: -104.30357, y: 13.0919485, z: 4.8225064}
+    - {x: -103.71653, y: 13.12585, z: 2.9157007}
+    - {x: -103.109825, y: 13.159694, z: 1.015072}
+    - {x: -102.48255, y: 13.193492, z: -0.87887716}
+    - {x: -101.83365, y: 13.22726, z: -2.7655215}
+    - {x: -101.162056, y: 13.261016, z: -4.644193}
+    - {x: -100.466705, y: 13.294785, z: -6.5142217}
+    - {x: -99.74666, y: 13.328591, z: -8.374885}
+    - {x: -99.001114, y: 13.362459, z: -10.225463}
+    - {x: -98.22944, y: 13.396414, z: -12.065291}
+    - {x: -97.43117, y: 13.430472, z: -13.893735}
+    - {x: -96.60594, y: 13.464645, z: -15.710195}
+    - {x: -95.75355, y: 13.498923, z: -17.514048}
+    - {x: -94.873795, y: 13.533278, z: -19.30471}
+    - {x: -93.966545, y: 13.567658, z: -21.081566}
+    - {x: -93.03149, y: 13.601984, z: -22.843998}
+    - {x: -92.0683, y: 13.636142, z: -24.591215}
+    - {x: -91.0765, y: 13.669988, z: -26.322342}
+    - {x: -90.05543, y: 13.703346, z: -28.036375}
+    - {x: -89.00427, y: 13.736016, z: -29.732138}
+    - {x: -87.922104, y: 13.767772, z: -31.408308}
+    - {x: -86.80793, y: 13.798372, z: -33.063393}
+    - {x: -85.66074, y: 13.827574, z: -34.695744}
+    - {x: -84.47953, y: 13.855129, z: -36.3037}
+    - {x: -83.26346, y: 13.880814, z: -37.885513}
+    - {x: -82.01192, y: 13.904422, z: -39.439434}
+    - {x: -80.72454, y: 13.925784, z: -40.963814}
+    - {x: -79.40125, y: 13.944775, z: -42.457176}
+    - {x: -78.04237, y: 13.961322, z: -43.918262}
+    - {x: -76.648575, y: 13.9754095, z: -45.346058}
+    - {x: -75.220795, y: 13.987079, z: -46.739933}
+    - {x: -73.76033, y: 13.996431, z: -48.099537}
+    - {x: -72.26868, y: 14.003618, z: -49.424877}
+    - {x: -70.74751, y: 14.008836, z: -50.716263}
+    - {x: -69.19864, y: 14.012317, z: -51.97425}
+    - {x: -67.62383, y: 14.014316, z: -53.199646}
+    - {x: -66.02489, y: 14.0151, z: -54.393337}
+    - {x: -64.40343, y: 14.014932, z: -55.55633}
+    - {x: -62.76106, y: 14.014064, z: -56.689583}
+    - {x: -61.099155, y: 14.012729, z: -57.794006}
+    - {x: -59.418945, y: 14.011126, z: -58.870373}
+    - {x: -57.72149, y: 14.0094185, z: -59.91931}
+    - {x: -56.007664, y: 14.007736, z: -60.941284}
+    - {x: -54.278206, y: 14.006169, z: -61.93656}
+    - {x: -52.533703, y: 14.004771, z: -62.905262}
+    - {x: -50.77467, y: 14.003568, z: -63.84733}
+    - {x: -49.001526, y: 14.002552, z: -64.76256}
+    - {x: -47.214645, y: 14.001702, z: -65.65066}
+    - {x: -45.41434, y: 14.000976, z: -66.51121}
+    - {x: -43.600872, y: 14.000318, z: -67.34369}
+    - {x: -41.774525, y: 13.9996605, z: -68.14745}
+    - {x: -39.93547, y: 13.99893, z: -68.92179}
+    - {x: -38.083965, y: 13.998046, z: -69.66585}
+    - {x: -36.220238, y: 13.996921, z: -70.378746}
+    - {x: -34.344555, y: 13.995468, z: -71.05954}
+    - {x: -32.45722, y: 13.993604, z: -71.70733}
+    - {x: -30.558638, y: 13.9912615, z: -72.32139}
+    - {x: -28.649347, y: 13.988395, z: -72.90127}
+    - {x: -26.730045, y: 13.984992, z: -73.44698}
+    - {x: -24.801481, y: 13.98109, z: -73.959175}
+    - {x: -22.864677, y: 13.976783, z: -74.4393}
+    - {x: -20.92075, y: 13.972235, z: -74.8897}
+    - {x: -18.970915, y: 13.9676895, z: -75.31376}
+    - {x: -17.01646, y: 13.963474, z: -75.71594}
+    - {x: -15.058703, y: 13.960002, z: -76.10179}
+    - {x: -13.099072, y: 13.957773, z: -76.47786}
+    - {x: -11.138963, y: 13.957368, z: -76.85154}
+    - {x: -9.179923, y: 13.959436, z: -77.23088}
+    - {x: -7.22368, y: 13.964689, z: -77.62428}
+    - {x: -5.2720733, y: 13.973876, z: -78.04008}
+    - {x: -3.327174, y: 13.987761, z: -78.486046}
+    - {x: -1.391128, y: 14.007095, z: -78.9688}
+    - {x: 0.5339684, y: 14.03258, z: -79.493195}
+    - {x: 2.446449, y: 14.064837, z: -80.061646}
+    - {x: 4.345287, y: 14.10437, z: -80.67364}
+    - {x: 6.230683, y: 14.151547, z: -81.32533}
+    assist: 1.2
+    passForgiveness: 2.6
   - name: The Gummy Wonderland
-    objective: 'Master steering: weave between the gummy bears'
-    start: {x: 1.9000001, y: 21.9, z: -8.200001}
+    objective: 'Steering: a gentle slalom over the gummy meadow'
+    start: {x: 6.230683, y: 14.151547, z: -81.32533}
     startHeading: 0
     startGrounded: 1
-    gateway: {x: 1.9000001, y: 21.9, z: -8.200001}
-    gatewayForward: {x: 0.35713744, y: 0, z: -0.9340518}
+    gateway: {x: 6.230683, y: 14.151547, z: -81.32533}
+    gatewayForward: {x: 0.93529147, y: 0, z: -0.35387835}
     gatewayRadius: 9
     required:
-    - position: {x: 6, y: 16, z: -16}
-      hint: Dive through the jelly ring.
+    - position: {x: 31.234797, y: 15.315942, z: -87.487434}
+      hint: "Lower your right shoulder: weave right\u2026"
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.43721893, y: -0.34202015, z: -0.83178234}
-      holeRadius: 5.5
+      axis: {x: 0.99751633, y: 0.04827369, z: 0.05129157}
+      holeRadius: 7.2
       assist: 1
       special: 0
       gate: 4
-      starInGate: 0
-      frameThickness: 1
+      starInGate: 1
+      frameThickness: 0.95
+      length: 0
+      material: Gummy Purple
+      motion: 3
+      motionAmount: 0.8
+      motionPeriod: 6
+      routeDistance: 26
+    - position: {x: 73.496254, y: 15.153222, z: -76.33193}
+      hint: "\u2026then your left: a gentle slalom."
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.99833465, y: -0.05768682, z: 0.00047234187}
+      holeRadius: 7.2
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.95
+      length: 0
+      material: Gummy Orange
+      motion: 3
+      motionAmount: 0.8
+      motionPeriod: 6
+      routeDistance: 70
+    - position: {x: 115.65091, y: 12.10975, z: -87.56224}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.9976967, y: -0.034183975, z: -0.058589824}
+      holeRadius: 7.2
+      assist: 1
+      special: 0
+      gate: 4
+      starInGate: 1
+      frameThickness: 0.95
+      length: 0
+      material: Gummy Cobalt
+      motion: 3
+      motionAmount: 0.8
+      motionPeriod: 6
+      routeDistance: 114
+    - position: {x: 150.7138, y: 16.536982, z: -65.639626}
+      hint: 'Hum higher: the next circle is a little higher.'
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.44086874, y: 0.08531531, z: 0.8935077}
+      holeRadius: 7.2
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.95
+      length: 0
+      material: Gummy Cherry
+      motion: 3
+      motionAmount: 0.8
+      motionPeriod: 6
+      routeDistance: 158
+    - position: {x: 143.6191, y: 16.917315, z: -25.36729}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: -0.7462708, y: -0.012268392, z: 0.66552943}
+      holeRadius: 7.2
+      assist: 1
+      special: 0
+      gate: 4
+      starInGate: 1
+      frameThickness: 0.95
+      length: 0
+      material: Gummy Amber
+      motion: 3
+      motionAmount: 0.8
+      motionPeriod: 6
+      routeDistance: 202
+    - position: {x: 102.16354, y: 16.019423, z: -14.621912}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: -0.994757, y: -0.026078064, z: -0.09888583}
+      holeRadius: 7.2
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.95
       length: 0
       material: Gummy Emerald
       motion: 3
-      motionAmount: 1.2
-      motionPeriod: 5
-    - position: {x: 11, y: 7, z: -32}
-      hint: Lower your left shoulder to turn left.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 21, y: 7.5, z: -40}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 34, y: 7, z: -40}
-      hint: Lower your right shoulder to turn right.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 42, y: 15, z: -31}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: 0.311472, y: -0.012001355, z: 0.9501796}
-      holeRadius: 5.5
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 0
-      frameThickness: 1
-      length: 0
-      material: Gummy Purple
-      motion: 3
-      motionAmount: 1.2
-      motionPeriod: 5
-    - position: {x: 41, y: 8, z: -21}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.27582458, y: 0.07707441, z: 0.95811296}
-      holeRadius: 4.8
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 1
-      frameThickness: 0.55
-      length: 0
-      material: Gummy Purple
-      motion: 3
-      motionAmount: 1.2
-      motionPeriod: 5
-    - position: {x: 33, y: 10, z: -15}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 26, y: 16, z: -10}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.92958426, y: -0.02634311, z: -0.36766708}
-      holeRadius: 5.5
-      assist: 1
-      special: 0
-      gate: 4
-      starInGate: 0
-      frameThickness: 1
-      length: 0
-      material: Gummy Orange
-      motion: 3
-      motionAmount: 1.2
-      motionPeriod: 5
-    - position: {x: 24, y: 7, z: -22}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.025802126, y: 0.23032084, z: -0.9727726}
-      holeRadius: 4.8
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 1
-      frameThickness: 0.55
-      length: 0
-      material: Gummy Orange
-      motion: 3
-      motionAmount: 1.2
-      motionPeriod: 5
-    - position: {x: 31, y: 13, z: -24}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
+      motionAmount: 0.8
+      motionPeriod: 6
+      routeDistance: 246
     bonus:
-    - position: {x: 46, y: 14, z: -40}
+    - position: {x: 52.275543, y: 21.35328, z: -81.48728}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -393,7 +539,8 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
-    - position: {x: 3, y: 16, z: -20}
+      routeDistance: 48
+    - position: {x: 154.01817, y: 22.562532, z: -44.266315}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -410,25 +557,169 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
+      routeDistance: 180
     bouncingGummies: 1
     sugarStorm: 0
     accent: {r: 1, g: 0.55, b: 0.7, a: 1}
+    route:
+    - {x: 6.230683, y: 14.151547, z: -81.32533}
+    - {x: 8.103105, y: 14.20656, z: -82.00912}
+    - {x: 9.967104, y: 14.269475, z: -82.714874}
+    - {x: 11.827534, y: 14.34018, z: -83.42926}
+    - {x: 13.690324, y: 14.41839, z: -84.13668}
+    - {x: 15.561815, y: 14.503635, z: -84.81991}
+    - {x: 17.44788, y: 14.595248, z: -85.46092}
+    - {x: 19.35306, y: 14.692335, z: -86.041756}
+    - {x: 21.279842, y: 14.793758, z: -86.54543}
+    - {x: 23.228224, y: 14.898152, z: -86.95695}
+    - {x: 25.195673, y: 15.003942, z: -87.264145}
+    - {x: 27.177479, y: 15.109411, z: -87.458405}
+    - {x: 29.167421, y: 15.212787, z: -87.53508}
+    - {x: 31.15861, y: 15.312331, z: -87.493454}
+    - {x: 33.144314, y: 15.406441, z: -87.33651}
+    - {x: 35.11867, y: 15.493708, z: -87.07039}
+    - {x: 37.077187, y: 15.572977, z: -86.70368}
+    - {x: 39.01699, y: 15.643348, z: -86.24677}
+    - {x: 40.936893, y: 15.704173, z: -85.71122}
+    - {x: 42.837303, y: 15.75502, z: -85.10922}
+    - {x: 44.720028, y: 15.79563, z: -84.4533}
+    - {x: 46.58802, y: 15.825875, z: -83.756004}
+    - {x: 48.445103, y: 15.845701, z: -83.02977}
+    - {x: 50.29568, y: 15.855105, z: -82.28692}
+    - {x: 52.144485, y: 15.854088, z: -81.53963}
+    - {x: 53.996334, y: 15.842651, z: -80.79998}
+    - {x: 55.855824, y: 15.820784, z: -80.079994}
+    - {x: 57.727104, y: 15.788467, z: -79.39167}
+    - {x: 59.613605, y: 15.745695, z: -78.74685}
+    - {x: 61.517803, y: 15.692486, z: -78.15719}
+    - {x: 63.440952, y: 15.628919, z: -77.633835}
+    - {x: 65.38298, y: 15.555154, z: -77.187164}
+    - {x: 67.34238, y: 15.471462, z: -76.82642}
+    - {x: 69.31629, y: 15.378238, z: -76.55936}
+    - {x: 71.30069, y: 15.2760105, z: -76.39187}
+    - {x: 73.290665, y: 15.16543, z: -76.32773}
+    - {x: 75.280815, y: 15.047257, z: -76.368385}
+    - {x: 77.265724, y: 14.92233, z: -76.51291}
+    - {x: 79.24036, y: 14.791526, z: -76.75801}
+    - {x: 81.20051, y: 14.6557255, z: -77.09822}
+    - {x: 83.14311, y: 14.515772, z: -77.52618}
+    - {x: 85.06642, y: 14.372439, z: -78.0329}
+    - {x: 86.97013, y: 14.22641, z: -78.60826}
+    - {x: 88.85529, y: 14.078258, z: -79.241264}
+    - {x: 90.72419, y: 13.9284525, z: -79.92046}
+    - {x: 92.580086, y: 13.777363, z: -80.63412}
+    - {x: 94.42704, y: 13.625293, z: -81.370445}
+    - {x: 96.26957, y: 13.472517, z: -82.117615}
+    - {x: 98.11246, y: 13.319338, z: -82.86382}
+    - {x: 99.960495, y: 13.166171, z: -83.59722}
+    - {x: 101.818214, y: 13.013653, z: -84.30582}
+    - {x: 103.68974, y: 12.862762, z: -84.97748}
+    - {x: 105.57844, y: 12.714957, z: -85.599915}
+    - {x: 107.486725, y: 12.572304, z: -86.160736}
+    - {x: 109.41575, y: 12.437596, z: -86.64761}
+    - {x: 111.36519, y: 12.314384, z: -87.04857}
+    - {x: 113.333015, y: 12.206934, z: -87.3523}
+    - {x: 115.31544, y: 12.120061, z: -87.548676}
+    - {x: 117.30688, y: 12.058852, z: -87.62922}
+    - {x: 119.30021, y: 12.028264, z: -87.5876}
+    - {x: 121.28716, y: 12.032671, z: -87.42011}
+    - {x: 123.25887, y: 12.075403, z: -87.125854}
+    - {x: 125.20659, y: 12.158396, z: -86.706696}
+    - {x: 127.12224, y: 12.281967, z: -86.16705}
+    - {x: 128.99902, y: 12.444805, z: -85.51328}
+    - {x: 130.83165, y: 12.644125, z: -84.75299}
+    - {x: 132.61636, y: 12.875975, z: -83.89421}
+    - {x: 134.35062, y: 13.135571, z: -82.9448}
+    - {x: 136.03282, y: 13.417655, z: -81.91183}
+    - {x: 137.66185, y: 13.7167425, z: -80.80131}
+    - {x: 139.23657, y: 14.027348, z: -79.61798}
+    - {x: 140.7555, y: 14.344063, z: -78.36537}
+    - {x: 142.2165, y: 14.6616, z: -77.04588}
+    - {x: 143.61682, y: 14.974772, z: -75.661156}
+    - {x: 144.95296, y: 15.278528, z: -74.21235}
+    - {x: 146.22073, y: 15.567958, z: -72.700584}
+    - {x: 147.41559, y: 15.838468, z: -71.12718}
+    - {x: 148.53265, y: 16.085938, z: -69.49397}
+    - {x: 149.56705, y: 16.306965, z: -67.80352}
+    - {x: 150.51395, y: 16.499113, z: -66.05911}
+    - {x: 151.36882, y: 16.661087, z: -64.26485}
+    - {x: 152.12749, y: 16.792873, z: -62.4254}
+    - {x: 152.78615, y: 16.895708, z: -60.546024}
+    - {x: 153.34143, y: 16.971954, z: -58.63227}
+    - {x: 153.79008, y: 17.024837, z: -56.689995}
+    - {x: 154.1294, y: 17.058187, z: -54.72524}
+    - {x: 154.35698, y: 17.076073, z: -52.744244}
+    - {x: 154.47061, y: 17.082438, z: -50.75339}
+    - {x: 154.46855, y: 17.080856, z: -48.75929}
+    - {x: 154.34949, y: 17.074339, z: -46.768757}
+    - {x: 154.11266, y: 17.06522, z: -44.78881}
+    - {x: 153.75784, y: 17.055124, z: -42.82658}
+    - {x: 153.28546, y: 17.045015, z: -40.889294}
+    - {x: 152.69643, y: 17.035276, z: -38.984253}
+    - {x: 151.99214, y: 17.025846, z: -37.118736}
+    - {x: 151.17453, y: 17.016338, z: -35.300064}
+    - {x: 150.24597, y: 17.006178, z: -33.535465}
+    - {x: 149.20946, y: 16.994713, z: -31.832035}
+    - {x: 148.06865, y: 16.981318, z: -30.196665}
+    - {x: 146.828, y: 16.965448, z: -28.63572}
+    - {x: 145.49284, y: 16.946701, z: -27.15485}
+    - {x: 144.06935, y: 16.924822, z: -25.758696}
+    - {x: 142.56459, y: 16.899733, z: -24.450626}
+    - {x: 140.98616, y: 16.87151, z: -23.232527}
+    - {x: 139.34198, y: 16.840357, z: -22.10479}
+    - {x: 137.64001, y: 16.80658, z: -21.0664}
+    - {x: 135.88788, y: 16.770554, z: -20.115107}
+    - {x: 134.09273, y: 16.732689, z: -19.247847}
+    - {x: 132.26093, y: 16.693394, z: -18.460966}
+    - {x: 130.3981, y: 16.653053, z: -17.75069}
+    - {x: 128.50906, y: 16.612001, z: -17.113358}
+    - {x: 126.59795, y: 16.57051, z: -16.54568}
+    - {x: 124.66826, y: 16.528776, z: -16.04483}
+    - {x: 122.72294, y: 16.486914, z: -15.608531}
+    - {x: 120.7646, y: 16.444956, z: -15.234999}
+    - {x: 118.79553, y: 16.402847, z: -14.922899}
+    - {x: 116.81784, y: 16.360476, z: -14.671236}
+    - {x: 114.83347, y: 16.317661, z: -14.479271}
+    - {x: 112.844284, y: 16.274183, z: -14.34642}
+    - {x: 110.85205, y: 16.2298, z: -14.272165}
+    - {x: 108.858536, y: 16.184258, z: -14.255956}
+    - {x: 106.86542, y: 16.13732, z: -14.297097}
+    - {x: 104.87429, y: 16.088781, z: -14.394608}
+    - {x: 102.886665, y: 16.038465, z: -14.547046}
+    - {x: 100.90382, y: 15.986249, z: -14.752334}
+    - {x: 98.92684, y: 15.932043, z: -15.00754}
+    - {x: 96.956406, y: 15.875809, z: -15.3087225}
+    - {x: 94.992714, y: 15.817536, z: -15.650795}
+    - {x: 93.0354, y: 15.7572365, z: -16.02746}
+    - {x: 91.083565, y: 15.694937, z: -16.431221}
+    - {x: 89.135735, y: 15.63066, z: -16.853477}
+    - {x: 87.18991, y: 15.564427, z: -17.284723}
+    - {x: 85.243866, y: 15.496241, z: -17.714708}
+    - {x: 83.29532, y: 15.4260845, z: -18.132746}
+    - {x: 81.34208, y: 15.353908, z: -18.528011}
+    - {x: 79.382454, y: 15.279617, z: -18.889791}
+    - {x: 77.41535, y: 15.203055, z: -19.207779}
+    - {x: 75.44043, y: 15.12397, z: -19.472303}
+    - {x: 73.45829, y: 15.042002, z: -19.674484}
+    - {x: 71.470345, y: 14.956639, z: -19.806356}
+    assist: 1
+    passForgiveness: 2.2
   - name: The Parisian Donut
-    objective: "Precision flying between the fa\xE7ades"
-    start: {x: 31, y: 10, z: -8}
+    objective: 'Precision: down the street and through the donut'
+    start: {x: 71.470345, y: 14.956639, z: -19.806356}
     startHeading: 0
     startGrounded: 1
-    gateway: {x: 31, y: 10, z: -8}
-    gatewayForward: {x: 0, y: 0, z: 1}
+    gateway: {x: 71.470345, y: 14.956639, z: -19.806356}
+    gatewayForward: {x: -0.9992734, y: 0, z: 0.038113505}
     gatewayRadius: 9
     required:
-    - position: {x: 30.85, y: 8, z: 8}
-      hint: 
+    - position: {x: 44.062313, y: 12.630177, z: -10.255071}
+      hint: 'Into the street: stay in the middle.'
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.01574263, y: 0.023607329, z: 0.9995974}
-      holeRadius: 4.2
+      axis: {x: -0.70353, y: -0.12135884, z: 0.70022684}
+      holeRadius: 5.2
       assist: 1
       special: 0
       gate: 6
@@ -439,46 +730,31 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
-    - position: {x: 31.5, y: 10, z: 17}
-      hint: 
+      routeDistance: 30
+    - position: {x: 33.591393, y: 9.043229, z: 12.776376}
+      hint: Line up with the hole and fly straight through the donut!
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
+      passThrough: 1
+      axis: {x: -0.15177414, y: -0.14448972, z: 0.9777972}
+      holeRadius: 5.2
       assist: 1
       special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.45
+      length: 0
+      material: Wrought Iron
       motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 32.3, y: 7, z: 27}
-      hint: 'Hum lower: stay low between the buildings.'
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 56
     - position: {x: 32.517292, y: 6.7653036, z: 41.612335}
       hint: Line up with the hole and fly straight through the donut!
-      hasVia: 1
-      via: {x: 32.19654, y: 6.7653036, z: 27.61601}
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.022910671, y: -0, z: 0.9997375}
+      axis: {x: 0.022911059, y: 0, z: 0.9997375}
       holeRadius: 2.15
       assist: 1
       special: 1
@@ -490,13 +766,32 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
-    - position: {x: 30.85, y: 12, z: 55}
+      routeDistance: 85.07021
+    - position: {x: 32.208946, y: 7.551661, z: 62.349144}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.03463414, y: -0.013962587, z: 0.99930257}
+      axis: {x: -0.07550394, y: 0.1023553, z: 0.9918783}
       holeRadius: 4.2
+      assist: 1
+      special: 0
+      gate: 6
+      starInGate: 1
+      frameThickness: 0.45
+      length: 0
+      material: Smooth Stone Trim
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 105.87022
+    - position: {x: 30.828077, y: 10.389443, z: 88.15423}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: -0.039186664, y: 0.12580678, z: 0.9912805}
+      holeRadius: 5.2
       assist: 1
       special: 0
       gate: 1
@@ -507,59 +802,9 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
-    - position: {x: 31.5, y: 7, z: 66}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 30.5, y: 14, z: 78}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 40, y: 27, z: 100}
-      hint: Over the rooftops!
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
+      routeDistance: 131.87021
     bonus:
-    - position: {x: 31, y: 23.5, z: 47}
+    - position: {x: 36.95213, y: 16.400421, z: 0.39331958}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -576,7 +821,8 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
-    - position: {x: 30, y: 4.5, z: 70}
+      routeDistance: 43
+    - position: {x: 32.755566, y: 12.265304, z: 52.009613}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -593,275 +839,184 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
+      routeDistance: 95.470215
     bouncingGummies: 0
     sugarStorm: 0
     accent: {r: 1, g: 0.62, b: 0.78, a: 1}
+    route:
+    - {x: 71.470345, y: 14.956639, z: -19.806356}
+    - {x: 69.47649, y: 14.867089, z: -19.860819}
+    - {x: 67.48232, y: 14.772601, z: -19.8315}
+    - {x: 65.49177, y: 14.672149, z: -19.712961}
+    - {x: 63.509426, y: 14.564565, z: -19.500439}
+    - {x: 61.54056, y: 14.448593, z: -19.189775}
+    - {x: 59.591076, y: 14.322962, z: -18.777382}
+    - {x: 57.667458, y: 14.186466, z: -18.260302}
+    - {x: 55.77673, y: 14.038056, z: -17.63629}
+    - {x: 53.92634, y: 13.876916, z: -16.90398}
+    - {x: 52.123997, y: 13.702521, z: -16.06298}
+    - {x: 50.3775, y: 13.514684, z: -15.1140175}
+    - {x: 48.69453, y: 13.31356, z: -14.058954}
+    - {x: 47.082447, y: 13.099621, z: -12.900789}
+    - {x: 45.54809, y: 12.873631, z: -11.643586}
+    - {x: 44.09761, y: 12.6365795, z: -10.292392}
+    - {x: 42.736282, y: 12.389634, z: -8.853098}
+    - {x: 41.46836, y: 12.13406, z: -7.332309}
+    - {x: 40.296932, y: 11.871172, z: -5.7371984}
+    - {x: 39.22378, y: 11.60226, z: -4.075339}
+    - {x: 38.24929, y: 11.328534, z: -2.3545215}
+    - {x: 37.372387, y: 11.051077, z: -0.5825543}
+    - {x: 36.59055, y: 10.770802, z: 1.2329446}
+    - {x: 35.899887, y: 10.488425, z: 3.0847518}
+    - {x: 35.295303, y: 10.204457, z: 4.9662027}
+    - {x: 34.77066, y: 9.919228, z: 6.8713226}
+    - {x: 34.319046, y: 9.632907, z: 8.794921}
+    - {x: 33.933037, y: 9.345575, z: 10.732623}
+    - {x: 33.604958, y: 9.057337, z: 12.680849}
+    - {x: 33.32721, y: 8.768485, z: 14.636807}
+    - {x: 33.09254, y: 8.479737, z: 16.598425}
+    - {x: 32.894253, y: 8.192346, z: 18.564257}
+    - {x: 32.72607, y: 7.907608, z: 20.533287}
+    - {x: 32.58128, y: 7.6251693, z: 22.504509}
+    - {x: 32.45167, y: 7.3409877, z: 24.47655}
+    - {x: 32.328365, y: 7.0490184, z: 26.447851}
+    - {x: 32.21495, y: 6.7653036, z: 28.419374}
+    - {x: 32.260696, y: 6.7653036, z: 30.415468}
+    - {x: 32.30644, y: 6.7653036, z: 32.411556}
+    - {x: 32.35218, y: 6.7653036, z: 34.40765}
+    - {x: 32.39793, y: 6.7653036, z: 36.403744}
+    - {x: 32.443672, y: 6.7653036, z: 38.399837}
+    - {x: 32.489418, y: 6.7653036, z: 40.395924}
+    - {x: 32.53516, y: 6.7653036, z: 42.39202}
+    - {x: 32.580906, y: 6.7653036, z: 44.38811}
+    - {x: 32.626648, y: 6.7653036, z: 46.38421}
+    - {x: 32.672394, y: 6.7653036, z: 48.3803}
+    - {x: 32.718136, y: 6.7653036, z: 50.376396}
+    - {x: 32.76388, y: 6.7653036, z: 52.372486}
+    - {x: 32.802006, y: 6.772811, z: 54.36808}
+    - {x: 32.6672, y: 6.950797, z: 56.352165}
+    - {x: 32.522053, y: 7.1401443, z: 58.334476}
+    - {x: 32.367992, y: 7.3407297, z: 60.315002}
+    - {x: 32.21304, y: 7.5460467, z: 62.294983}
+    - {x: 32.063396, y: 7.751341, z: 64.275375}
+    - {x: 31.921448, y: 7.9555364, z: 66.25643}
+    - {x: 31.787552, y: 8.15945, z: 68.2381}
+    - {x: 31.66165, y: 8.364215, z: 70.22019}
+    - {x: 31.543745, y: 8.57077, z: 72.20259}
+    - {x: 31.433844, y: 8.779876, z: 74.18518}
+    - {x: 31.331758, y: 8.992253, z: 76.16785}
+    - {x: 31.236975, y: 9.208658, z: 78.15043}
+    - {x: 31.148624, y: 9.429885, z: 80.13279}
+    - {x: 31.065498, y: 9.656707, z: 82.11473}
+    - {x: 30.986124, y: 9.889815, z: 84.09611}
+    - {x: 30.908854, y: 10.129753, z: 86.076744}
+    - {x: 30.831944, y: 10.376876, z: 88.0565}
+    - {x: 30.75365, y: 10.631357, z: 90.0353}
+    - {x: 30.6723, y: 10.893173, z: 92.013}
+    - {x: 30.586357, y: 11.162183, z: 93.98954}
+    - {x: 30.494488, y: 11.438132, z: 95.96487}
+    - {x: 30.395628, y: 11.720703, z: 97.93891}
+    - {x: 30.28902, y: 12.00956, z: 99.91164}
+    - {x: 30.174267, y: 12.304368, z: 101.88302}
+    - {x: 30.051388, y: 12.604826, z: 103.85308}
+    - {x: 29.920876, y: 12.910632, z: 105.821815}
+    - {x: 29.78375, y: 13.22153, z: 107.78931}
+    - {x: 29.641638, y: 13.537266, z: 109.75567}
+    - {x: 29.496788, y: 13.857601, z: 111.72111}
+    - {x: 29.352135, y: 14.182277, z: 113.68583}
+    - {x: 29.211245, y: 14.511033, z: 115.65014}
+    - {x: 29.078259, y: 14.843582, z: 117.614365}
+    - {x: 28.95775, y: 15.179615, z: 119.57882}
+    - {x: 28.854534, y: 15.518793, z: 121.5437}
+    - {x: 28.773407, y: 15.86078, z: 123.50914}
+    - {x: 28.718895, y: 16.205229, z: 125.47506}
+    - {x: 28.694965, y: 16.55182, z: 127.44123}
+    - {x: 28.704817, y: 16.900269, z: 129.40718}
+    assist: 1
+    passForgiveness: 1.6
   - name: The Flying Bakery
-    objective: Fly around the drifting beignet balloons
-    start: {x: 36, y: 22, z: 124}
+    objective: Round the drifting beignet balloon, past moving circles
+    start: {x: 28.704817, y: 16.900269, z: 129.40718}
     startHeading: 0
     startGrounded: 1
-    gateway: {x: 36, y: 22, z: 124}
-    gatewayForward: {x: 0.8, y: 0, z: -0.2}
+    gateway: {x: 28.704817, y: 16.900269, z: 129.40718}
+    gatewayForward: {x: 0.051951844, y: 0, z: 0.9986496}
     gatewayRadius: 9
     required:
-    - position: {x: 57, y: 32, z: 118}
-      hint: Hum a higher note to climb toward the balloons.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 78, y: 55, z: 108}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 95, y: 80, z: 95}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 95, y: 121, z: 125}
-      hint: 'Over the top of the balloon: hum higher.'
+    - position: {x: 32.287655, y: 22.012117, z: 156.65282}
+      hint: 'Hum a higher note: climb round the beignet balloon.'
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.36449385, y: 0.15655439, z: 0.9179515}
-      holeRadius: 5.6
+      axis: {x: 0.20614766, y: 0.19372304, z: 0.95915306}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 1
       starInGate: 1
-      frameThickness: 1.1
-      length: 0
-      material: Beignet Dough
-      motion: 1
-      motionAmount: 1.2
-      motionPeriod: 9
-    - position: {x: 78.5, y: 110.5, z: 148.5}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.539976, y: -0.34202012, z: 0.7690567}
-      holeRadius: 5.6
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 0
-      frameThickness: 1.1
+      frameThickness: 1
       length: 0
       material: Raspberry Jam
       motion: 1
-      motionAmount: 1.2
-      motionPeriod: 9
-    - position: {x: 62, y: 100, z: 172}
-      hint: Hum a lower note to descend.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 41, y: 86, z: 192}
+      motionAmount: 1.6
+      motionPeriod: 7
+      routeDistance: 28
+    - position: {x: 35.740868, y: 31.428871, z: 201.20084}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.6804671, y: -0.34202015, z: 0.6480639}
-      holeRadius: 5.6
+      axis: {x: -0.16852733, y: 0.20790319, z: 0.9635221}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 4
-      starInGate: 0
-      frameThickness: 1.1
+      starInGate: 1
+      frameThickness: 1
       length: 0
       material: Beignet Dough
       motion: 1
-      motionAmount: 1.2
-      motionPeriod: 9
-    - position: {x: 20, y: 72, z: 212}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: 7.84, y: 74.96, z: 232.9}
+      motionAmount: 1.6
+      motionPeriod: 7
+      routeDistance: 74
+    - position: {x: 17.403507, y: 39.972767, z: 242.10965}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.49896562, y: -0.1247414, z: 0.8575972}
-      holeRadius: 5.6
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 0
-      frameThickness: 1.1
-      length: 0
-      material: Raspberry Jam
-      motion: 1
-      motionAmount: 1.2
-      motionPeriod: 9
-    - position: {x: -12, y: 64, z: 267}
-      hint: Show both palms in front of you to slow down for the turn.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -37, y: 72, z: 236}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.6154574, y: 0.19694638, z: -0.76316726}
-      holeRadius: 5.6
-      assist: 1
-      special: 0
-      gate: 4
-      starInGate: 0
-      frameThickness: 1.1
-      length: 0
-      material: Beignet Dough
-      motion: 1
-      motionAmount: 1.2
-      motionPeriod: 9
-    - position: {x: -62, y: 80, z: 205}
-      hint: Stretch your arms out to glide.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -82, y: 92.5, z: 182.5}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.6242978, y: 0.34202012, z: -0.70233506}
-      holeRadius: 5.6
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 0
-      frameThickness: 1.1
-      length: 0
-      material: Raspberry Jam
-      motion: 1
-      motionAmount: 1.2
-      motionPeriod: 9
-    - position: {x: -102, y: 105, z: 160}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.5655678, y: -0.04850191, z: -0.8232744}
-      holeRadius: 5.6
+      axis: {x: -0.5841508, y: 0.15108402, z: 0.7974594}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 1
       starInGate: 1
-      frameThickness: 1.1
+      frameThickness: 1
       length: 0
       material: Raspberry Jam
-      motion: 1
-      motionAmount: 1.2
+      motion: 2
+      motionAmount: 2.2
       motionPeriod: 9
-    - position: {x: -131, y: 62, z: 102}
-      hint: 
+      routeDistance: 120
+    - position: {x: -36.971222, y: 43.958473, z: 259.4078}
+      hint: 'The circles bob: aim for their middle.'
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
+      passThrough: 1
+      axis: {x: -0.85112303, y: -0.096140265, z: -0.51608783}
+      holeRadius: 6.8
       assist: 1
       special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
+      gate: 4
+      starInGate: 1
+      frameThickness: 1
+      length: 0
+      material: Beignet Dough
+      motion: 1
+      motionAmount: 1.6
+      motionPeriod: 7
+      routeDistance: 184
     bonus:
-    - position: {x: 140, y: 95, z: 62}
+    - position: {x: 36.41252, y: 32.152786, z: 178.78464}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -878,7 +1033,8 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
-    - position: {x: 42, y: 128, z: 160}
+      routeDistance: 51
+    - position: {x: -6.4186945, y: 49.52194, z: 262.51395}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -895,93 +1051,153 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
+      routeDistance: 152
     bouncingGummies: 0
     sugarStorm: 0
     accent: {r: 1, g: 0.75, b: 0.45, a: 1}
+    route:
+    - {x: 28.704817, y: 16.900269, z: 129.40718}
+    - {x: 28.750746, y: 17.250347, z: 131.37222}
+    - {x: 28.83397, y: 17.601944, z: 133.33577}
+    - {x: 28.954758, y: 17.955048, z: 135.2971}
+    - {x: 29.112492, y: 18.309729, z: 137.25552}
+    - {x: 29.305851, y: 18.666191, z: 139.21042}
+    - {x: 29.532976, y: 19.024689, z: 141.1613}
+    - {x: 29.79168, y: 19.385557, z: 143.10782}
+    - {x: 30.079597, y: 19.74914, z: 145.04971}
+    - {x: 30.394293, y: 20.11578, z: 146.98688}
+    - {x: 30.733255, y: 20.485767, z: 148.91931}
+    - {x: 31.093924, y: 20.859335, z: 150.84712}
+    - {x: 31.473558, y: 21.236635, z: 152.77055}
+    - {x: 31.869188, y: 21.617743, z: 154.69}
+    - {x: 32.27746, y: 22.002619, z: 156.60605}
+    - {x: 32.694588, y: 22.391176, z: 158.51945}
+    - {x: 33.11634, y: 22.783262, z: 160.43112}
+    - {x: 33.53803, y: 23.178661, z: 162.34212}
+    - {x: 33.954624, y: 23.57714, z: 164.25359}
+    - {x: 34.36086, y: 23.978416, z: 166.16672}
+    - {x: 34.751408, y: 24.38219, z: 168.08257}
+    - {x: 35.1211, y: 24.788176, z: 170.00209}
+    - {x: 35.465076, y: 25.196049, z: 171.926}
+    - {x: 35.778946, y: 25.605515, z: 173.85469}
+    - {x: 36.058918, y: 26.01629, z: 175.78831}
+    - {x: 36.301815, y: 26.4281, z: 177.72673}
+    - {x: 36.50512, y: 26.840723, z: 179.66953}
+    - {x: 36.666866, y: 27.25396, z: 181.61609}
+    - {x: 36.78555, y: 27.66766, z: 183.56564}
+    - {x: 36.860012, y: 28.081726, z: 185.51732}
+    - {x: 36.889317, y: 28.496094, z: 187.47012}
+    - {x: 36.872612, y: 28.910715, z: 189.42302}
+    - {x: 36.80913, y: 29.325579, z: 191.37491}
+    - {x: 36.698082, y: 29.740665, z: 193.32462}
+    - {x: 36.53868, y: 30.155952, z: 195.27094}
+    - {x: 36.33023, y: 30.571358, z: 197.21259}
+    - {x: 36.072144, y: 30.986767, z: 199.14825}
+    - {x: 35.764046, y: 31.402029, z: 201.07663}
+    - {x: 35.405827, y: 31.81691, z: 202.9964}
+    - {x: 34.99774, y: 32.231102, z: 204.90636}
+    - {x: 34.54041, y: 32.64424, z: 206.80534}
+    - {x: 34.03484, y: 33.055866, z: 208.69238}
+    - {x: 33.482414, y: 33.46548, z: 210.56671}
+    - {x: 32.88487, y: 33.87251, z: 212.42769}
+    - {x: 32.24417, y: 34.276363, z: 214.27495}
+    - {x: 31.562513, y: 34.67641, z: 216.10834}
+    - {x: 30.84215, y: 35.072037, z: 217.92784}
+    - {x: 30.08537, y: 35.46264, z: 219.73358}
+    - {x: 29.294357, y: 35.84766, z: 221.52582}
+    - {x: 28.471178, y: 36.22658, z: 223.30481}
+    - {x: 27.6176, y: 36.598995, z: 225.07082}
+    - {x: 26.735071, y: 36.964565, z: 226.82396}
+    - {x: 25.82466, y: 37.323086, z: 228.56425}
+    - {x: 24.88702, y: 37.67441, z: 230.29152}
+    - {x: 23.922348, y: 38.018543, z: 232.0053}
+    - {x: 22.930414, y: 38.35555, z: 233.70485}
+    - {x: 21.910543, y: 38.685604, z: 235.38918}
+    - {x: 20.861721, y: 39.008923, z: 237.05695}
+    - {x: 19.78261, y: 39.325783, z: 238.70654}
+    - {x: 18.671696, y: 39.636482, z: 240.33606}
+    - {x: 17.527365, y: 39.941334, z: 241.9434}
+    - {x: 16.348038, y: 40.240623, z: 243.5263}
+    - {x: 15.132249, y: 40.534588, z: 245.0824}
+    - {x: 13.878734, y: 40.82343, z: 246.60924}
+    - {x: 12.586432, y: 41.10726, z: 248.10434}
+    - {x: 11.254585, y: 41.38612, z: 249.56529}
+    - {x: 9.882652, y: 41.659927, z: 250.98961}
+    - {x: 8.470146, y: 41.928513, z: 252.37474}
+    - {x: 7.0166564, y: 42.19154, z: 253.71793}
+    - {x: 5.5217056, y: 42.448544, z: 255.01596}
+    - {x: 3.9846137, y: 42.698883, z: 256.2652}
+    - {x: 2.4045718, y: 42.941704, z: 257.46112}
+    - {x: 0.78052497, y: 43.17598, z: 258.59842}
+    - {x: -0.8885294, y: 43.400436, z: 259.67062}
+    - {x: -2.603468, y: 43.613625, z: 260.67023}
+    - {x: -4.364679, y: 43.81388, z: 261.58875}
+    - {x: -6.171731, y: 43.99941, z: 262.41684}
+    - {x: -8.022954, y: 44.1683, z: 263.1448}
+    - {x: -9.915207, y: 44.318684, z: 263.7631}
+    - {x: -11.843593, y: 44.448757, z: 264.26297}
+    - {x: -13.801601, y: 44.556927, z: 264.63715}
+    - {x: -15.7812805, y: 44.641907, z: 264.88046}
+    - {x: -17.773724, y: 44.702793, z: 264.9902}
+    - {x: -19.769676, y: 44.739086, z: 264.96646}
+    - {x: -21.760094, y: 44.75065, z: 264.81174}
+    - {x: -23.736622, y: 44.73766, z: 264.5306}
+    - {x: -25.692001, y: 44.7005, z: 264.12927}
+    - {x: -27.62002, y: 44.63966, z: 263.6145}
+    - {x: -29.515608, y: 44.555565, z: 262.9934}
+    - {x: -31.374525, y: 44.448578, z: 262.27295}
+    - {x: -33.193302, y: 44.318897, z: 261.45978}
+    - {x: -34.968964, y: 44.166424, z: 260.5599}
+    - {x: -36.69893, y: 43.990772, z: 259.5789}
+    - {x: -38.38097, y: 43.79125, z: 258.52206}
+    - {x: -40.013435, y: 43.566788, z: 257.3948}
+    - {x: -41.5952, y: 43.31601, z: 256.20273}
+    - {x: -43.125957, y: 43.037266, z: 254.9517}
+    - {x: -44.606316, y: 42.72877, z: 253.64809}
+    - {x: -46.037766, y: 42.388893, z: 252.2985}
+    - {x: -47.422882, y: 42.01645, z: 250.9097}
+    - {x: -48.76507, y: 41.611126, z: 249.48833}
+    - {x: -50.06848, y: 41.17383, z: 248.0406}
+    - {x: -51.339775, y: 40.718933, z: 246.5699}
+    - {x: -52.58636, y: 40.26404, z: 245.07822}
+    - {x: -53.812923, y: 39.80914, z: 243.57}
+    - {x: -55.024067, y: 39.354244, z: 242.04938}
+    - {x: -56.224262, y: 38.89935, z: 240.52011}
+    - {x: -57.417896, y: 38.44445, z: 238.9857}
+    - {x: -58.609352, y: 37.98955, z: 237.4496}
+    - {x: -59.803154, y: 37.534657, z: 235.91534}
+    - {x: -61.004047, y: 37.07976, z: 234.38661}
+    - {x: -62.216957, y: 36.624866, z: 232.86742}
+    - {x: -63.44705, y: 36.169968, z: 231.36208}
+    - {x: -64.69958, y: 35.71507, z: 229.87537}
+    - {x: -65.97972, y: 35.260174, z: 228.41237}
+    - {x: -67.292465, y: 34.80528, z: 226.97855}
+    - {x: -68.64226, y: 34.350384, z: 225.57954}
+    - {x: -70.03283, y: 33.895485, z: 224.22108}
+    - {x: -71.46701, y: 33.440586, z: 222.90874}
+    - {x: -72.94649, y: 32.98569, z: 221.6477}
+    - {x: -74.471756, y: 32.530792, z: 220.44241}
+    - {x: -76.041985, y: 32.075893, z: 219.29634}
+    - {x: -77.655174, y: 31.620996, z: 218.21156}
+    - {x: -79.308304, y: 31.1661, z: 217.18866}
+    assist: 0.85
+    passForgiveness: 1.8
   - name: The Fried-Egg Sunset
-    objective: Master your altitude with your voice
-    start: {x: -50.90551, y: 30, z: 219.79417}
+    objective: 'Ride the wave: rise and fall with your voice'
+    start: {x: -79.308304, y: 31.1661, z: 217.18866}
     startHeading: 0
     startGrounded: 1
-    gateway: {x: -50.90551, y: 30, z: 219.79417}
-    gatewayForward: {x: -0.9913971, y: 0, z: -0.13088852}
+    gateway: {x: -79.308304, y: 31.1661, z: 217.18866}
+    gatewayForward: {x: -0.891654, y: 0, z: -0.45271748}
     gatewayRadius: 9
     required:
-    - position: {x: -78.66463, y: 16, z: 216.1293}
-      hint: Hum a lower note to stay low over the water.
+    - position: {x: -105.69998, y: 22.503054, z: 205.95268}
+      hint: "Hum higher for the crest\u2026"
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.99139524, y: -0.001960846, z: -0.13088813}
-      holeRadius: 5.4
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 1
-      frameThickness: 0.5
-      length: 0
-      material: Soap Bubble
-      motion: 0
-      motionAmount: 0
-      motionPeriod: 0
-    - position: {x: -102.93215, y: 28, z: 212.9254}
-      hint: Hum higher to rise through the ring.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.98292303, y: -0.013212652, z: -0.18354231}
-      holeRadius: 5.4
-      assist: 1
-      special: 0
-      gate: 6
-      starInGate: 1
-      frameThickness: 0.5
-      length: 0
-      material: Finish Ring Gold Glass
-      motion: 0
-      motionAmount: 0
-      motionPeriod: 0
-    - position: {x: -127.32858, y: 14, z: 206.96965}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.9574288, y: 0.0118756285, z: -0.28842512}
-      holeRadius: 5.4
-      assist: 1
-      special: 0
-      gate: 1
-      starInGate: 1
-      frameThickness: 0.5
-      length: 0
-      material: Glass Lemon
-      motion: 0
-      motionAmount: 0
-      motionPeriod: 0
-    - position: {x: -151.54028, y: 30, z: 198.20644}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.92011297, y: 0.01707363, z: -0.39128068}
-      holeRadius: 5.4
-      assist: 1
-      special: 0
-      gate: 6
-      starInGate: 1
-      frameThickness: 0.5
-      length: 0
-      material: Soap Bubble
-      motion: 0
-      motionAmount: 0
-      motionPeriod: 0
-    - position: {x: -175.24406, y: 16, z: 186.61597}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.8738096, y: 0.011705986, z: -0.48612732}
-      holeRadius: 5.4
+      axis: {x: -0.87772626, y: -0.30110148, z: -0.3727392}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 1
@@ -992,13 +1208,14 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
-    - position: {x: -198.11125, y: 32, z: 172.2155}
-      hint: 
+      routeDistance: 30
+    - position: {x: -141.7018, y: 20.694727, z: 186.33224}
+      hint: "\u2026and lower for the trough. Follow the wave."
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.8158284, y: 0.016541468, z: -0.5780575}
-      holeRadius: 5.4
+      axis: {x: -0.7988271, y: 0.27851957, z: -0.5331999}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 6
@@ -1009,13 +1226,14 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
-    - position: {x: -219.81198, y: 18, z: 155.06029}
-      hint: Stretch your arms out and glide down.
+      routeDistance: 72
+    - position: {x: -173.67035, y: 25.591927, z: 160.6568}
+      hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.7496363, y: -0.016902186, z: -0.66163415}
-      holeRadius: 5.4
+      axis: {x: -0.70428795, y: -0.22502829, z: -0.6733058}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 1
@@ -1026,13 +1244,14 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
-    - position: {x: -240.0194, y: 30, z: 135.24399}
+      routeDistance: 114
+    - position: {x: -200.67468, y: 17.00603, z: 130.05486}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.676115, y: -0.012397576, z: -0.73669183}
-      holeRadius: 5.4
+      axis: {x: -0.5961432, y: 0.076669544, z: -0.799209}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 6
@@ -1043,13 +1262,14 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
-    - position: {x: -258.41428, y: 16, z: 112.89843}
+      routeDistance: 156
+    - position: {x: -217.61206, y: 24.123388, z: 92.91211}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.59229684, y: -0.031211842, z: -0.80511504}
-      holeRadius: 5.4
+      axis: {x: -0.09645282, y: 0.11496035, z: -0.98867637}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 1
@@ -1060,13 +1280,14 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
-    - position: {x: -274.68933, y: 26, z: 88.19308}
+      routeDistance: 198
+    - position: {x: -208.08746, y: 25.121908, z: 52.682922}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.54243195, y: 0.16664521, z: -0.82340574}
-      holeRadius: 5.4
+      axis: {x: 0.43029606, y: -0.07417392, z: -0.8996352}
+      holeRadius: 6.8
       assist: 1
       special: 0
       gate: 6
@@ -1077,8 +1298,27 @@ MonoBehaviour:
       motion: 0
       motionAmount: 0
       motionPeriod: 0
+      routeDistance: 240
+    - position: {x: -192.79756, y: 26.421043, z: 13.878678}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.15452372, y: 0.05012692, z: -0.9867166}
+      holeRadius: 6.8
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.5
+      length: 0
+      material: Finish Ring Gold Glass
+      motion: 0
+      motionAmount: 0
+      motionPeriod: 0
+      routeDistance: 282
     bonus:
-    - position: {x: -139.79822, y: 7, z: 207.2594}
+    - position: {x: -124.028404, y: 23.218304, z: 197.02374}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -1095,7 +1335,8 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
-    - position: {x: -242.81058, y: 48, z: 129.10469}
+      routeDistance: 51
+    - position: {x: -211.67226, y: 26.579151, z: 112.69368}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -1112,127 +1353,257 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
+      routeDistance: 177
     bouncingGummies: 0
     sugarStorm: 0
     accent: {r: 1, g: 0.7, b: 0.35, a: 1}
+    route:
+    - {x: -79.308304, y: 31.1661, z: 217.18866}
+    - {x: -80.992966, y: 30.685448, z: 216.2292}
+    - {x: -82.70361, y: 30.180325, z: 215.33018}
+    - {x: -84.435455, y: 29.652487, z: 214.4865}
+    - {x: -86.18402, y: 29.104498, z: 213.69156}
+    - {x: -87.94524, y: 28.53947, z: 212.93753}
+    - {x: -89.715546, y: 27.960615, z: 212.21599}
+    - {x: -91.49183, y: 27.370966, z: 211.51826}
+    - {x: -93.2714, y: 26.773209, z: 210.83598}
+    - {x: -95.05192, y: 26.169582, z: 210.16138}
+    - {x: -96.83139, y: 25.561941, z: 209.48763}
+    - {x: -98.60813, y: 24.951822, z: 208.8089}
+    - {x: -100.380775, y: 24.34059, z: 208.12054}
+    - {x: -102.14833, y: 23.729578, z: 207.41905}
+    - {x: -103.91017, y: 23.120298, z: 206.70184}
+    - {x: -105.6661, y: 22.514658, z: 205.96725}
+    - {x: -107.41631, y: 21.91523, z: 205.21417}
+    - {x: -109.161476, y: 21.325487, z: 204.44197}
+    - {x: -110.90265, y: 20.75008, z: 203.65019}
+    - {x: -112.64126, y: 20.195028, z: 202.83849}
+    - {x: -114.378944, y: 19.667849, z: 202.0065}
+    - {x: -116.11738, y: 19.17753, z: 201.15378}
+    - {x: -117.858, y: 18.734308, z: 200.28001}
+    - {x: -119.60166, y: 18.349222, z: 199.38501}
+    - {x: -121.34835, y: 18.033417, z: 198.46902}
+    - {x: -123.096855, y: 17.797224, z: 197.53276}
+    - {x: -124.844826, y: 17.649136, z: 196.57762}
+    - {x: -126.58885, y: 17.59485, z: 195.60545}
+    - {x: -128.32492, y: 17.63666, z: 194.61856}
+    - {x: -130.04904, y: 17.772812, z: 193.61928}
+    - {x: -131.7578, y: 17.997927, z: 192.60974}
+    - {x: -133.44876, y: 18.30375, z: 191.59152}
+    - {x: -135.1207, y: 18.680037, z: 190.56552}
+    - {x: -136.77353, y: 19.115576, z: 189.53201}
+    - {x: -138.40804, y: 19.599085, z: 188.4907}
+    - {x: -140.02562, y: 20.119883, z: 187.44098}
+    - {x: -141.62791, y: 20.668331, z: 186.38197}
+    - {x: -143.21669, y: 21.235939, z: 185.3127}
+    - {x: -144.79356, y: 21.815304, z: 184.2322}
+    - {x: -146.36008, y: 22.399828, z: 183.13947}
+    - {x: -147.91772, y: 22.98332, z: 182.0336}
+    - {x: -149.46791, y: 23.5596, z: 180.91354}
+    - {x: -151.01201, y: 24.122082, z: 179.77817}
+    - {x: -152.55147, y: 24.663414, z: 178.62634}
+    - {x: -154.08766, y: 25.17533, z: 177.45683}
+    - {x: -155.62183, y: 25.648565, z: 176.26851}
+    - {x: -157.15486, y: 26.073105, z: 175.0605}
+    - {x: -158.68707, y: 26.438559, z: 173.83234}
+    - {x: -160.21808, y: 26.73482, z: 172.58414}
+    - {x: -161.74652, y: 26.952824, z: 171.31686}
+    - {x: -163.27023, y: 27.085413, z: 170.03218}
+    - {x: -164.78632, y: 27.128067, z: 168.73245}
+    - {x: -166.29155, y: 27.079401, z: 167.4204}
+    - {x: -167.78284, y: 26.941338, z: 166.09879}
+    - {x: -169.2575, y: 26.718843, z: 164.77008}
+    - {x: -170.71367, y: 26.419352, z: 163.4361}
+    - {x: -172.15034, y: 26.052, z: 162.09793}
+    - {x: -173.56737, y: 25.626774, z: 160.75597}
+    - {x: -174.96529, y: 25.153782, z: 159.40994}
+    - {x: -176.34506, y: 24.642643, z: 158.05916}
+    - {x: -177.70796, y: 24.10212, z: 156.70267}
+    - {x: -179.05525, y: 23.53996, z: 155.33942}
+    - {x: -180.38824, y: 22.962906, z: 153.96834}
+    - {x: -181.70808, y: 22.37685, z: 152.5884}
+    - {x: -183.01587, y: 21.78712, z: 151.19858}
+    - {x: -184.31265, y: 21.198835, z: 149.79787}
+    - {x: -185.59953, y: 20.617296, z: 148.38527}
+    - {x: -186.87761, y: 20.04835, z: 146.95961}
+    - {x: -188.14812, y: 19.498669, z: 145.51968}
+    - {x: -189.41232, y: 18.975979, z: 144.06424}
+    - {x: -190.67139, y: 18.489082, z: 142.59204}
+    - {x: -191.92635, y: 18.047707, z: 141.1021}
+    - {x: -193.1778, y: 17.662138, z: 139.59383}
+    - {x: -194.42574, y: 17.342617, z: 138.06734}
+    - {x: -195.66934, y: 17.098516, z: 136.52347}
+    - {x: -196.90692, y: 16.93748, z: 134.96394}
+    - {x: -198.13594, y: 16.864569, z: 133.39113}
+    - {x: -199.35326, y: 16.88164, z: 131.80765}
+    - {x: -200.55537, y: 16.98702, z: 130.21596}
+    - {x: -201.7388, y: 17.175575, z: 128.61798}
+    - {x: -202.9003, y: 17.439125, z: 127.014534}
+    - {x: -204.0371, y: 17.76711, z: 125.405266}
+    - {x: -205.14684, y: 18.147379, z: 123.78863}
+    - {x: -206.22766, y: 18.566969, z: 122.16215}
+    - {x: -207.27786, y: 19.0128, z: 120.522644}
+    - {x: -208.29587, y: 19.472303, z: 118.866684}
+    - {x: -209.27995, y: 19.933916, z: 117.19093}
+    - {x: -210.22821, y: 20.38749, z: 115.49245}
+    - {x: -211.13824, y: 20.824606, z: 113.76897}
+    - {x: -212.00735, y: 21.238882, z: 112.01891}
+    - {x: -212.83226, y: 21.6261, z: 110.24149}
+    - {x: -213.60933, y: 21.984228, z: 108.43663}
+    - {x: -214.33447, y: 22.313368, z: 106.604836}
+    - {x: -215.00328, y: 22.615479, z: 104.74714}
+    - {x: -215.61127, y: 22.893991, z: 102.86501}
+    - {x: -216.15385, y: 23.153364, z: 100.960304}
+    - {x: -216.62666, y: 23.398527, z: 99.03521}
+    - {x: -217.02582, y: 23.63433, z: 97.09236}
+    - {x: -217.34808, y: 23.865067, z: 95.134705}
+    - {x: -217.5912, y: 24.09403, z: 93.165436}
+    - {x: -217.75397, y: 24.323206, z: 91.18794}
+    - {x: -217.83638, y: 24.553106, z: 89.20555}
+    - {x: -217.83966, y: 24.782713, z: 87.221405}
+    - {x: -217.766, y: 25.00956, z: 85.23832}
+    - {x: -217.61853, y: 25.229929, z: 83.25862}
+    - {x: -217.40091, y: 25.439129, z: 81.28415}
+    - {x: -217.11714, y: 25.631817, z: 79.31644}
+    - {x: -216.77141, y: 25.802406, z: 77.356606}
+    - {x: -216.36774, y: 25.945454, z: 75.40568}
+    - {x: -215.91, y: 26.056097, z: 73.4646}
+    - {x: -215.40186, y: 26.13044, z: 71.53436}
+    - {x: -214.84662, y: 26.165928, z: 69.61603}
+    - {x: -214.24753, y: 26.161627, z: 67.7106}
+    - {x: -213.60764, y: 26.118414, z: 65.81898}
+    - {x: -212.92986, y: 26.039024, z: 63.94174}
+    - {x: -212.21706, y: 25.927967, z: 62.07915}
+    - {x: -211.47202, y: 25.791319, z: 60.230946}
+    - {x: -210.69743, y: 25.636389, z: 58.396362}
+    - {x: -209.89589, y: 25.471308, z: 56.574284}
+    - {x: -209.07, y: 25.304565, z: 54.763264}
+    - {x: -208.22226, y: 25.144535, z: 52.961777}
+    - {x: -207.3553, y: 24.999006, z: 51.168224}
+    - {x: -206.47195, y: 24.874763, z: 49.38107}
+    - {x: -205.57538, y: 24.777256, z: 47.598824}
+    - {x: -204.66917, y: 24.710339, z: 45.82006}
+    - {x: -203.75755, y: 24.676153, z: 44.04315}
+    - {x: -202.84528, y: 24.67513, z: 42.26624}
+    - {x: -201.9378, y: 24.70611, z: 40.487133}
+    - {x: -201.04121, y: 24.76656, z: 38.70328}
+    - {x: -200.16194, y: 24.852867, z: 36.911884}
+    - {x: -199.30678, y: 24.960665, z: 35.110043}
+    - {x: -198.4824, y: 25.085182, z: 33.29495}
+    - {x: -197.69525, y: 25.221546, z: 31.464275}
+    - {x: -196.9511, y: 25.365088, z: 29.61622}
+    - {x: -196.25475, y: 25.511553, z: 27.749886}
+    - {x: -195.60982, y: 25.657299, z: 25.865063}
+    - {x: -195.0186, y: 25.799387, z: 23.962475}
+    - {x: -194.48187, y: 25.935644, z: 22.04337}
+    - {x: -193.99905, y: 26.064632, z: 20.109474}
+    - {x: -193.56836, y: 26.185604, z: 18.16282}
+    - {x: -193.18697, y: 26.298378, z: 16.205395}
+    - {x: -192.85127, y: 26.403225, z: 14.239193}
+    - {x: -192.55731, y: 26.500755, z: 12.265922}
+    - {x: -192.30089, y: 26.591785, z: 10.287133}
+    - {x: -192.0778, y: 26.67725, z: 8.304042}
+    - {x: -191.8841, y: 26.758133, z: 6.317693}
+    - {x: -191.71603, y: 26.835402, z: 4.328828}
+    - {x: -191.5703, y: 26.909986, z: 2.338128}
+    - {x: -191.44388, y: 26.982782, z: 0.3460645}
+    - {x: -191.33412, y: 27.054647, z: -1.6470711}
+    - {x: -191.2388, y: 27.12643, z: -3.6409037}
+    - {x: -191.15585, y: 27.199015, z: -5.635302}
+    - {x: -191.08353, y: 27.273365, z: -7.6300154}
+    - {x: -191.0203, y: 27.3506, z: -9.624969}
+    - {x: -190.96475, y: 27.432022, z: -11.619927}
+    - {x: -190.91563, y: 27.51922, z: -13.614842}
+    - {x: -190.87178, y: 27.614067, z: -15.609555}
+    - {x: -190.83205, y: 27.71874, z: -17.603823}
+    - {x: -190.79538, y: 27.835674, z: -19.597506}
+    - {x: -190.76076, y: 27.967443, z: -21.590263}
+    - {x: -190.72717, y: 28.116589, z: -23.58185}
+    - {x: -190.69363, y: 28.285374, z: -25.57184}
+    - {x: -190.65918, y: 28.475529, z: -27.5599}
+    - {x: -190.6229, y: 28.68797, z: -29.545649}
+    - {x: -190.58383, y: 28.922613, z: -31.528864}
+    - {x: -190.54132, y: 29.17826, z: -33.509422}
+    - {x: -190.49469, y: 29.452639, z: -35.48735}
+    - {x: -190.4435, y: 29.742588, z: -37.462975}
+    - {x: -190.38744, y: 30.044361, z: -39.436665}
+    - {x: -190.3264, y: 30.35409, z: -41.40899}
+    - {x: -190.26039, y: 30.668127, z: -43.38045}
+    - {x: -190.18936, y: 30.983044, z: -45.351624}
+    - {x: -190.11261, y: 31.207998, z: -47.334843}
+    - {x: -190.02994, y: 31.428253, z: -49.31837}
+    assist: 0.8
+    passForgiveness: 1.8
   - name: The Great Sugar Storm
-    objective: 'Everything together: climb through the sugar storm'
-    start: {x: -205, y: 52, z: 48}
+    objective: 'Everything together: spiral up through the sugar storm'
+    start: {x: -190.02994, y: 31.428253, z: -49.31837}
     startHeading: 0
     startGrounded: 1
-    gateway: {x: -205, y: 52, z: 48}
-    gatewayForward: {x: -0.7175473, y: 0.19134595, z: -0.6697108}
+    gateway: {x: -190.02994, y: 31.428253, z: -49.31837}
+    gatewayForward: {x: 0.053799108, y: 0, z: -0.9985518}
     gatewayRadius: 9
     required:
-    - position: {x: -235, y: 60, z: 20}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -252.5, y: 72.5, z: 7.5}
-      hint: 
+    - position: {x: -165.42865, y: 43.94224, z: -96.23528}
+      hint: 'Climb the spiral: keep humming high and lean into the turn.'
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.7646594, y: 0.34202012, z: -0.54618526}
-      holeRadius: 4.8
+      axis: {x: 0.89027303, y: 0.24409425, z: -0.38448924}
+      holeRadius: 6.4
       assist: 1
       special: 0
       gate: 5
-      starInGate: 0
+      starInGate: 1
       frameThickness: 0.55
       length: 0
       material: Sieve Steel
-      motion: 4
-      motionAmount: 1.5
-      motionPeriod: 0
-    - position: {x: -270, y: 85, z: -5}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
       motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -255, y: 100, z: -22.5}
+      motionAmount: 1.2
+      motionPeriod: 0
+      routeDistance: 58
+    - position: {x: -122.71043, y: 55.53432, z: -92.254135}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.6115439, y: 0.34202015, z: -0.71346784}
-      holeRadius: 4.8
+      axis: {x: 0.8352577, y: 0.26078546, z: 0.4840822}
+      holeRadius: 6.4
       assist: 1
       special: 0
       gate: 3
-      starInGate: 0
+      starInGate: 1
       frameThickness: 0.55
       length: 0
       material: Game Gate Ice
       motion: 4
-      motionAmount: 1.5
+      motionAmount: 1.2
       motionPeriod: 0
-    - position: {x: -240, y: 115, z: -40}
-      hint: 'Hum higher: the storm is thicker up there.'
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -227.5, y: 105, z: -62.5}
+      routeDistance: 104
+    - position: {x: -93.934, y: 67.52588, z: -59.463146}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.45635507, y: -0.34202012, z: -0.82143915}
-      holeRadius: 4.8
+      axis: {x: 0.3556571, y: 0.26083675, z: 0.897481}
+      holeRadius: 6.4
       assist: 1
       special: 0
-      gate: 8
-      starInGate: 0
+      gate: 1
+      starInGate: 1
       frameThickness: 0.55
-      length: 16
+      length: 0
       material: Sieve Steel
-      motion: 4
-      motionAmount: 1.5
+      motion: 0
+      motionAmount: 1.2
       motionPeriod: 0
-    - position: {x: -215, y: 95, z: -85}
+      routeDistance: 150
+    - position: {x: -98.0564, y: 79.4587, z: -17.098814}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.6041516, y: -0.032523796, z: -0.7962054}
-      holeRadius: 4.8
+      axis: {x: -0.5690325, y: 0.2441738, z: 0.7852269}
+      holeRadius: 6.4
       assist: 1
       special: 0
       gate: 5
@@ -1241,100 +1612,16 @@ MonoBehaviour:
       length: 0
       material: Game Gate Ice
       motion: 0
-      motionAmount: 1.5
+      motionAmount: 1.2
       motionPeriod: 0
-    - position: {x: -193.5, y: 102.5, z: -106.5}
+      routeDistance: 196
+    - position: {x: -137.25336, y: 90.66139, z: -0.7762479}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.68652964, y: 0.23948708, z: -0.68652964}
-      holeRadius: 4.8
-      assist: 1
-      special: 0
-      gate: 5
-      starInGate: 0
-      frameThickness: 0.55
-      length: 0
-      material: Game Gate Ice
-      motion: 4
-      motionAmount: 1.5
-      motionPeriod: 0
-    - position: {x: -172, y: 110, z: -128}
-      hint: Show your palms to slow down around the balloon.
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -188.5, y: 126, z: -148}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.5980044, y: 0.34202015, z: -0.7248538}
-      holeRadius: 4.8
-      assist: 1
-      special: 0
-      gate: 3
-      starInGate: 0
-      frameThickness: 0.55
-      length: 0
-      material: Sieve Steel
-      motion: 4
-      motionAmount: 1.5
-      motionPeriod: 0
-    - position: {x: -205, y: 142, z: -168}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -227.5, y: 155, z: -159}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.8724827, y: 0.34202012, z: 0.34899306}
-      holeRadius: 4.8
-      assist: 1
-      special: 0
-      gate: 8
-      starInGate: 0
-      frameThickness: 0.55
-      length: 16
-      material: Game Gate Ice
-      motion: 4
-      motionAmount: 1.5
-      motionPeriod: 0
-    - position: {x: -250, y: 168, z: -150}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 1
-      axis: {x: -0.7703369, y: 0.30772465, z: 0.5584681}
-      holeRadius: 4.8
+      axis: {x: -0.9602034, y: 0.2524984, z: -0.11938991}
+      holeRadius: 6.4
       assist: 1
       special: 0
       gate: 3
@@ -1343,95 +1630,101 @@ MonoBehaviour:
       length: 0
       material: Sieve Steel
       motion: 4
-      motionAmount: 1.5
+      motionAmount: 1.2
       motionPeriod: 0
-    - position: {x: -282, y: 205, z: -110}
-      hint: 'Climb the mountain: hum higher.'
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -298, y: 245, z: -150}
-      hint: 
-      hasVia: 0
-      via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
-      assist: 1
-      special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -272, y: 292, z: -172}
+      routeDistance: 242
+    - position: {x: -174.92613, y: 102.60294, z: -22.44441}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: 0.09683055, y: 0.34202012, z: 0.93469036}
-      holeRadius: 4.8
+      axis: {x: -0.62987274, y: 0.26076654, z: -0.7316155}
+      holeRadius: 6.4
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.55
+      length: 0
+      material: Game Gate Ice
+      motion: 0
+      motionAmount: 1.2
+      motionPeriod: 0
+      routeDistance: 288
+    - position: {x: -189.37346, y: 114.59514, z: -63.138165}
+      hint: 
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.09705629, y: 0.26090494, z: -0.9604732}
+      holeRadius: 6.4
       assist: 1
       special: 0
       gate: 5
       starInGate: 1
       frameThickness: 0.55
       length: 0
-      material: Game Gate Ice
+      material: Sieve Steel
       motion: 0
-      motionAmount: 1.5
+      motionAmount: 1.2
       motionPeriod: 0
-    - position: {x: -300, y: 338, z: -135}
+      routeDistance: 334
+    - position: {x: -163.86263, y: 126.049805, z: -96.86989}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
-      passThrough: 0
-      axis: {x: 0, y: 0, z: 1}
-      holeRadius: 3
+      passThrough: 1
+      axis: {x: 0.9056618, y: 0.24378759, z: -0.3469067}
+      holeRadius: 6.4
       assist: 1
       special: 0
-      gate: 0
-      starInGate: 0
-      frameThickness: 0.6
-      length: 14
-      material: 
-      motion: 0
-      motionAmount: 1.5
-      motionPeriod: 8
-    - position: {x: -307, y: 386, z: -121}
-      hint: The last star, above the sugar clouds!
+      gate: 3
+      starInGate: 1
+      frameThickness: 0.55
+      length: 0
+      material: Game Gate Ice
+      motion: 4
+      motionAmount: 1.2
+      motionPeriod: 0
+      routeDistance: 380
+    - position: {x: -121.269966, y: 137.66608, z: -91.416084}
+      hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
       passThrough: 1
-      axis: {x: -0.42024332, y: 0.34202012, z: 0.84048665}
-      holeRadius: 6.8
+      axis: {x: 0.82248497, y: 0.2607577, z: 0.50549376}
+      holeRadius: 6.4
+      assist: 1
+      special: 0
+      gate: 1
+      starInGate: 1
+      frameThickness: 0.55
+      length: 0
+      material: Sieve Steel
+      motion: 0
+      motionAmount: 1.2
+      motionPeriod: 0
+      routeDistance: 426
+    - position: {x: -90.75606, y: 151.43658, z: -51.776688}
+      hint: The last circle, above the sugar clouds!
+      hasVia: 0
+      via: {x: 0, y: 0, z: 0}
+      passThrough: 1
+      axis: {x: 0.3796878, y: 0.2606661, z: 0.8876319}
+      holeRadius: 9.4
       assist: 1
       special: 1
       gate: 1
       starInGate: 1
       frameThickness: 0.55
       length: 0
-      material: Sieve Steel
+      material: Finish Ring Gold Glass
       motion: 0
-      motionAmount: 1.5
+      motionAmount: 1.2
       motionPeriod: 0
+      routeDistance: 478.82755
     bonus:
-    - position: {x: -190, y: 172, z: -60}
+    - position: {x: -143.59764, y: 55.097027, z: -99.33235}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -1448,7 +1741,8 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
-    - position: {x: -318, y: 300, z: -70}
+      routeDistance: 81
+    - position: {x: -186.37752, y: 114.09886, z: -41.338707}
       hint: 
       hasVia: 0
       via: {x: 0, y: 0, z: 0}
@@ -1465,9 +1759,255 @@ MonoBehaviour:
       motion: 0
       motionAmount: 1.5
       motionPeriod: 8
+      routeDistance: 311
     bouncingGummies: 0
     sugarStorm: 1
     accent: {r: 0.85, g: 0.88, b: 1, a: 1}
+    route:
+    - {x: -190.02994, y: 31.428253, z: -49.31837}
+    - {x: -189.93988, y: 31.652487, z: -51.307438}
+    - {x: -189.8405, y: 31.886662, z: -53.294918}
+    - {x: -189.72845, y: 32.137028, z: -55.279747}
+    - {x: -189.5991, y: 32.40884, z: -57.260696}
+    - {x: -189.44641, y: 32.706097, z: -59.236317}
+    - {x: -189.26299, y: 33.031464, z: -61.20488}
+    - {x: -189.04034, y: 33.386227, z: -63.164295}
+    - {x: -188.76929, y: 33.770287, z: -65.11204}
+    - {x: -188.44028, y: 34.18221, z: -67.0451}
+    - {x: -188.04408, y: 34.619423, z: -68.9599}
+    - {x: -187.57233, y: 35.07848, z: -70.85231}
+    - {x: -187.01802, y: 35.55534, z: -72.717735}
+    - {x: -186.37602, y: 36.04574, z: -74.55123}
+    - {x: -185.64314, y: 36.545475, z: -76.34774}
+    - {x: -184.81831, y: 37.050686, z: -78.10235}
+    - {x: -183.90234, y: 37.558086, z: -79.810486}
+    - {x: -182.89752, y: 38.06508, z: -81.468025}
+    - {x: -181.80731, y: 38.569836, z: -83.07138}
+    - {x: -180.63576, y: 39.07127, z: -84.617386}
+    - {x: -179.3872, y: 39.568974, z: -86.10314}
+    - {x: -178.06593, y: 40.063084, z: -87.52587}
+    - {x: -176.67609, y: 40.55416, z: -88.882774}
+    - {x: -175.22151, y: 41.04298, z: -90.17089}
+    - {x: -173.70584, y: 41.5304, z: -91.387085}
+    - {x: -172.13263, y: 42.017216, z: -92.52808}
+    - {x: -170.50534, y: 42.504044, z: -93.590546}
+    - {x: -168.82771, y: 42.991287, z: -94.571335}
+    - {x: -167.10364, y: 43.479115, z: -95.467636}
+    - {x: -165.33731, y: 43.9675, z: -96.277145}
+    - {x: -163.53322, y: 44.45629, z: -96.9983}
+    - {x: -161.69603, y: 44.94532, z: -97.63022}
+    - {x: -159.83054, y: 45.43447, z: -98.172806}
+    - {x: -157.9415, y: 45.923725, z: -98.62659}
+    - {x: -156.03358, y: 46.41325, z: -98.9926}
+    - {x: -154.11125, y: 46.90339, z: -99.2722}
+    - {x: -152.17873, y: 47.3946, z: -99.46689}
+    - {x: -150.24002, y: 47.88743, z: -99.57807}
+    - {x: -148.2989, y: 48.38245, z: -99.60706}
+    - {x: -146.35896, y: 48.880173, z: -99.55501}
+    - {x: -144.42361, y: 49.38099, z: -99.42288}
+    - {x: -142.49617, y: 49.885124, z: -99.21162}
+    - {x: -140.57979, y: 50.392635, z: -98.92222}
+    - {x: -138.67747, y: 50.903385, z: -98.555885}
+    - {x: -136.79207, y: 51.417103, z: -98.11413}
+    - {x: -134.9261, y: 51.933395, z: -97.59888}
+    - {x: -133.08183, y: 52.451824, z: -97.0125}
+    - {x: -131.2612, y: 52.971912, z: -96.35772}
+    - {x: -129.46574, y: 53.4932, z: -95.63757}
+    - {x: -127.69669, y: 54.015217, z: -94.85527}
+    - {x: -125.954956, y: 54.537514, z: -94.01405}
+    - {x: -124.24126, y: 55.05981, z: -93.11706}
+    - {x: -122.55626, y: 55.582108, z: -92.16723}
+    - {x: -120.900566, y: 56.1044, z: -91.16719}
+    - {x: -119.27477, y: 56.62669, z: -90.119225}
+    - {x: -117.67958, y: 57.148983, z: -89.02524}
+    - {x: -116.11579, y: 57.67128, z: -87.88681}
+    - {x: -114.58433, y: 58.193573, z: -86.70526}
+    - {x: -113.08618, y: 58.71587, z: -85.481735}
+    - {x: -111.622475, y: 59.23816, z: -84.21722}
+    - {x: -110.19432, y: 59.760452, z: -82.91268}
+    - {x: -108.80285, y: 60.28275, z: -81.56909}
+    - {x: -107.44912, y: 60.805042, z: -80.18748}
+    - {x: -106.13418, y: 61.32734, z: -78.7689}
+    - {x: -104.859, y: 61.849632, z: -77.31447}
+    - {x: -103.624565, y: 62.37193, z: -75.825325}
+    - {x: -102.43183, y: 62.894222, z: -74.30257}
+    - {x: -101.281906, y: 63.416515, z: -72.74723}
+    - {x: -100.176025, y: 63.938812, z: -71.16027}
+    - {x: -99.11572, y: 64.461105, z: -69.54252}
+    - {x: -98.102806, y: 64.9834, z: -67.8947}
+    - {x: -97.13944, y: 65.50569, z: -66.21743}
+    - {x: -96.22817, y: 66.027985, z: -64.511314}
+    - {x: -95.37186, y: 66.550285, z: -62.77699}
+    - {x: -94.57361, y: 67.07257, z: -61.01521}
+    - {x: -93.83666, y: 67.594864, z: -59.226948}
+    - {x: -93.16426, y: 68.11716, z: -57.41344}
+    - {x: -92.559494, y: 68.63945, z: -55.576298}
+    - {x: -92.02518, y: 69.16174, z: -53.717457}
+    - {x: -91.563736, y: 69.68404, z: -51.839214}
+    - {x: -91.17717, y: 70.20633, z: -49.944157}
+    - {x: -90.867065, y: 70.72863, z: -48.035107}
+    - {x: -90.63461, y: 71.25092, z: -46.11506}
+    - {x: -90.48081, y: 71.77322, z: -44.18713}
+    - {x: -90.406555, y: 72.29551, z: -42.25451}
+    - {x: -90.41274, y: 72.8178, z: -40.32048}
+    - {x: -90.50039, y: 73.3401, z: -38.38844}
+    - {x: -90.670715, y: 73.8624, z: -36.46195}
+    - {x: -90.92508, y: 74.38469, z: -34.544765}
+    - {x: -91.2649, y: 74.90698, z: -32.64089}
+    - {x: -91.69152, y: 75.429276, z: -30.754595}
+    - {x: -92.20601, y: 75.95157, z: -28.890371}
+    - {x: -92.80899, y: 76.47386, z: -27.05288}
+    - {x: -93.50048, y: 76.99616, z: -25.246855}
+    - {x: -94.27975, y: 77.518456, z: -23.47695}
+    - {x: -95.14536, y: 78.040344, z: -21.747509}
+    - {x: -96.0962, y: 78.55412, z: -20.060946}
+    - {x: -97.13082, y: 79.05245, z: -18.419659}
+    - {x: -98.24556, y: 79.541725, z: -16.82887}
+    - {x: -99.43672, y: 80.025764, z: -15.292801}
+    - {x: -100.70071, y: 80.506775, z: -13.815079}
+    - {x: -102.03406, y: 80.98616, z: -12.3990555}
+    - {x: -103.43341, y: 81.464966, z: -11.0480385}
+    - {x: -104.89555, y: 81.944016, z: -9.765349}
+    - {x: -106.417366, y: 82.42397, z: -8.554411}
+    - {x: -107.99567, y: 82.9053, z: -7.4186916}
+    - {x: -109.62718, y: 83.38823, z: -6.361588}
+    - {x: -111.308395, y: 83.8728, z: -5.3862762}
+    - {x: -113.035484, y: 84.35887, z: -4.495546}
+    - {x: -114.80432, y: 84.846146, z: -3.691634}
+    - {x: -116.61048, y: 85.33429, z: -2.976085}
+    - {x: -118.44935, y: 85.82298, z: -2.3497083}
+    - {x: -120.31616, y: 86.31201, z: -1.8125921}
+    - {x: -122.206215, y: 86.801315, z: -1.3641887}
+    - {x: -124.11485, y: 87.291016, z: -1.0034688}
+    - {x: -126.03766, y: 87.78142, z: -0.72910005}
+    - {x: -127.970406, y: 88.27295, z: -0.53963006}
+    - {x: -129.90912, y: 88.76616, z: -0.4336397}
+    - {x: -131.85002, y: 89.2616, z: -0.40983966}
+    - {x: -133.78954, y: 89.75974, z: -0.4671052}
+    - {x: -135.72424, y: 90.26097, z: -0.6044448}
+    - {x: -137.65086, y: 90.76549, z: -0.8209097}
+    - {x: -139.56622, y: 91.27333, z: -1.1154722}
+    - {x: -141.46732, y: 91.78437, z: -1.486902}
+    - {x: -143.35135, y: 92.29833, z: -1.9336417}
+    - {x: -145.21579, y: 92.81481, z: -2.4537334}
+    - {x: -147.05838, y: 93.33338, z: -3.044806}
+    - {x: -148.87724, y: 93.85358, z: -3.704097}
+    - {x: -150.67085, y: 94.37494, z: -4.428563}
+    - {x: -152.43796, y: 94.896996, z: -5.2149763}
+    - {x: -154.17772, y: 95.41927, z: -6.060119}
+    - {x: -155.88936, y: 95.94157, z: -6.960868}
+    - {x: -157.57225, y: 96.46387, z: -7.9143033}
+    - {x: -159.22578, y: 96.98616, z: -8.9178}
+    - {x: -160.84937, y: 97.50845, z: -9.969107}
+    - {x: -162.44228, y: 98.03075, z: -11.066335}
+    - {x: -164.00372, y: 98.55304, z: -12.207915}
+    - {x: -165.53276, y: 99.07533, z: -13.392527}
+    - {x: -167.0284, y: 99.597626, z: -14.61906}
+    - {x: -168.48953, y: 100.11993, z: -15.886518}
+    - {x: -169.91502, y: 100.64222, z: -17.193909}
+    - {x: -171.30377, y: 101.16451, z: -18.540272}
+    - {x: -172.65471, y: 101.686806, z: -19.924591}
+    - {x: -173.96678, y: 102.2091, z: -21.34578}
+    - {x: -175.23903, y: 102.73139, z: -22.802729}
+    - {x: -176.47049, y: 103.25369, z: -24.294315}
+    - {x: -177.66016, y: 103.775986, z: -25.819448}
+    - {x: -178.80695, y: 104.29828, z: -27.37707}
+    - {x: -179.90956, y: 104.82057, z: -28.96626}
+    - {x: -180.96649, y: 105.342865, z: -30.586195}
+    - {x: -181.97588, y: 105.86516, z: -32.23616}
+    - {x: -182.93552, y: 106.38746, z: -33.91554}
+    - {x: -183.84288, y: 106.90976, z: -35.62373}
+    - {x: -184.69505, y: 107.43205, z: -37.360085}
+    - {x: -185.48895, y: 107.95435, z: -39.123817}
+    - {x: -186.2213, y: 108.47665, z: -40.91395}
+    - {x: -186.8889, y: 108.99894, z: -42.729214}
+    - {x: -187.48866, y: 109.52124, z: -44.567993}
+    - {x: -188.0178, y: 110.04353, z: -46.4283}
+    - {x: -188.47394, y: 110.56583, z: -48.307827}
+    - {x: -188.85513, y: 111.08812, z: -50.203983}
+    - {x: -189.15984, y: 111.61042, z: -52.113922}
+    - {x: -189.38681, y: 112.13271, z: -54.034637}
+    - {x: -189.53511, y: 112.655, z: -55.963013}
+    - {x: -189.60391, y: 113.17729, z: -57.895866}
+    - {x: -189.59225, y: 113.699585, z: -59.829903}
+    - {x: -189.49911, y: 114.221886, z: -61.761734}
+    - {x: -189.32329, y: 114.74419, z: -63.68779}
+    - {x: -189.0634, y: 115.26648, z: -65.6043}
+    - {x: -188.71799, y: 115.78877, z: -67.50723}
+    - {x: -188.28572, y: 116.31107, z: -69.39231}
+    - {x: -187.76553, y: 116.83336, z: -71.25503}
+    - {x: -187.15681, y: 117.35565, z: -73.09071}
+    - {x: -186.45955, y: 117.877945, z: -74.89462}
+    - {x: -185.67451, y: 118.40024, z: -76.66211}
+    - {x: -184.80322, y: 118.92254, z: -78.388725}
+    - {x: -183.84645, y: 119.43353, z: -80.07293}
+    - {x: -182.80624, y: 119.9305, z: -81.711235}
+    - {x: -181.68617, y: 120.418724, z: -83.29876}
+    - {x: -180.48994, y: 120.90204, z: -84.83128}
+    - {x: -179.22118, y: 121.38248, z: -86.30528}
+    - {x: -177.88336, y: 121.86138, z: -87.71743}
+    - {x: -176.47981, y: 122.339775, z: -89.06448}
+    - {x: -175.01375, y: 122.81849, z: -90.3431}
+    - {x: -173.4883, y: 123.29818, z: -91.54986}
+    - {x: -171.90657, y: 123.77929, z: -92.68127}
+    - {x: -170.27188, y: 124.26206, z: -93.73389}
+    - {x: -168.58769, y: 124.74651, z: -94.70454}
+    - {x: -166.85783, y: 125.23247, z: -95.59041}
+    - {x: -165.08643, y: 125.71961, z: -96.38925}
+    - {x: -163.27788, y: 126.20757, z: -97.09954}
+    - {x: -161.43686, y: 126.69604, z: -97.720505}
+    - {x: -159.56813, y: 127.18476, z: -98.25211}
+    - {x: -157.67645, y: 127.67369, z: -98.69497}
+    - {x: -155.76643, y: 128.16296, z: -99.05018}
+    - {x: -153.84251, y: 128.6529, z: -99.31913}
+    - {x: -151.90894, y: 129.14398, z: -99.503334}
+    - {x: -149.96964, y: 129.6368, z: -99.60424}
+    - {x: -148.02838, y: 130.13187, z: -99.623116}
+    - {x: -146.08871, y: 130.62973, z: -99.56109}
+    - {x: -144.15408, y: 131.13075, z: -99.41908}
+    - {x: -142.2277, y: 131.6352, z: -99.19802}
+    - {x: -140.31284, y: 132.14299, z: -98.89886}
+    - {x: -138.41245, y: 132.65407, z: -98.52281}
+    - {x: -136.52931, y: 133.16808, z: -98.07142}
+    - {x: -134.66597, y: 133.68463, z: -97.54665}
+    - {x: -132.82468, y: 134.20325, z: -96.950905}
+    - {x: -131.00728, y: 134.72345, z: -96.28701}
+    - {x: -129.21532, y: 135.2448, z: -95.55807}
+    - {x: -127.44991, y: 135.76683, z: -94.76735}
+    - {x: -125.711945, y: 136.28911, z: -93.91816}
+    - {x: -124.00213, y: 136.8114, z: -93.01364}
+    - {x: -122.32106, y: 137.33371, z: -92.05674}
+    - {x: -120.66933, y: 137.856, z: -91.04999}
+    - {x: -119.0476, y: 138.3783, z: -89.9956}
+    - {x: -117.45666, y: 138.90059, z: -88.8953}
+    - {x: -115.89744, y: 139.42288, z: -87.75049}
+    - {x: -114.37108, y: 139.94518, z: -86.562225}
+    - {x: -112.87889, y: 140.46747, z: -85.33128}
+    - {x: -111.422424, y: 140.98976, z: -84.0583}
+    - {x: -110.003334, y: 141.51205, z: -82.743774}
+    - {x: -108.62338, y: 142.03436, z: -81.388214}
+    - {x: -107.28439, y: 142.55666, z: -79.992165}
+    - {x: -105.98817, y: 143.07895, z: -78.556335}
+    - {x: -104.736336, y: 143.60126, z: -77.08161}
+    - {x: -103.53032, y: 144.12355, z: -75.569214}
+    - {x: -102.371086, y: 144.64584, z: -74.02065}
+    - {x: -101.25907, y: 145.16814, z: -72.43785}
+    - {x: -100.19397, y: 145.69043, z: -70.823105}
+    - {x: -99.17467, y: 146.21272, z: -69.17903}
+    - {x: -98.1992, y: 146.73502, z: -67.50858}
+    - {x: -97.26472, y: 147.2573, z: -65.81488}
+    - {x: -96.367584, y: 147.77959, z: -64.1011}
+    - {x: -95.503586, y: 148.30188, z: -62.370358}
+    - {x: -94.668106, y: 148.82417, z: -60.625656}
+    - {x: -93.85639, y: 149.34645, z: -58.869785}
+    - {x: -93.06376, y: 149.86874, z: -57.105213}
+    - {x: -92.285736, y: 150.39104, z: -55.334156}
+    - {x: -91.51821, y: 150.91333, z: -53.55852}
+    - {x: -90.757454, y: 151.43562, z: -51.77997}
+    - {x: -90, y: 151.95792, z: -50}
+    assist: 0.75
+    passForgiveness: 1.5
   requiredPoints: 100
   bonusPoints: 50
   collectRadius: 4.6
+  layoutVersion: 3

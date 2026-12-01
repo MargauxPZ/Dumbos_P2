@@ -122,18 +122,19 @@ namespace WhenElephantsFly.EditorTools
             if (!director || !flight || !director.levels) { Check(false, "game set up in the scene (Rebuild World)"); Finish(); return; }
             var problems = GameSetup.Validate(director.levels, flight);
             Check(problems.Count == 0, "every collectible clear of scenery, above the floor and inside the flight area" + (problems.Count > 0 ? ":\n  " + string.Join("\n  ", problems) : ""));
-            var counts = director.levels.levels.Select(l => l.required.Count(s => !s.IsGate || s.starInGate)).ToArray();
-            Check(counts.SequenceEqual(new[] { 5, 7, 8, 10, 10, 12 }), $"stars per level 5/7/8/10/10/12 ({string.Join("/", counts)})");
-            var gates = director.levels.levels.Select(l => l.required.Count(s => s.IsGate)).ToArray();
-            Check(gates.All(g => g >= 2) && gates.Sum() >= 20, $"every level has aerial gates ({string.Join("/", gates)}, {gates.Sum()} in all)");
-            Check(director.levels.levels.SelectMany(l => l.required).Where(s => s.IsGate).All(s => s.holeRadius >= 4.2f),
-                  "every gate opening is at least 4.2 m in radius (1.6 m body, ears fold through openings)");
+            var counts = director.levels.levels.Select(l => l.required.Count).ToArray();
+            Check(counts.All(n => n >= 4), $"every level has at least 4 circles ({string.Join("/", counts)}, {counts.Sum()} in all)");
+            Check(director.levels.levels.All(l => l.route != null && l.route.Count > 20), "every level has a flight line");
             Check(director.levels.levels.SelectMany(l => l.required).Where(s => s.IsGate).All(s => Mathf.Abs(s.axis.normalized.y) <= Mathf.Sin(20.5f * Mathf.Deg2Rad)),
-                  "every gate's opening is within 20° of upright (the elephant can't fly straight up through it)");
+                  "every circle is within 20° of upright (the elephant can't fly straight up through it)");
+            TestCourse(director, flight);
             var savedPos = flight.travel.position; var savedRot = flight.travel.rotation;
             try
             {
                 TestRules(director, flight);
+                TestMissAndReturn(director, flight);
+                TestLost(director, flight);
+                TestHumanPilot(director, flight);
                 TestPlaythrough(director, flight);
             }
             finally
@@ -201,10 +202,10 @@ namespace WhenElephantsFly.EditorTools
         static void TestRules(GameDirector d, ElephantFlight flight)
         {
             Fresh(d, flight);
-            Check(d.LevelIndex == 0 && d.Mode == GameMode.Playing && d.StarsTotal == 5, $"a new game starts at level 1 with 5 stars ({d.StarsTotal}) and {d.GatesTotal} gates");
+            Check(d.LevelIndex == 0 && d.Mode == GameMode.Playing && d.StarsTotal == d.levels.levels[0].required.Count, $"a new game starts at level 1 with its {d.StarsTotal} circles");
             Check(d.glow && d.glow.game == d && d.GlowTarget.HasValue, "Glow is the game's guide and has an objective");
-            // Skipping ahead: flying to a level-3 collectible does nothing while level 1 is on.
-            var donut = d.levels.levels[2].required[3].position;
+            // Skipping ahead: flying through a level-3 circle does nothing while level 1 is on.
+            var donut = d.levels.levels[2].required.First(x => x.special).position;
             Visit(d, flight, donut + Vector3.forward * 20, true); Visit(d, flight, donut);
             Check(d.RequiredCollected == 0 && d.Progress.Level(2).required.Count == 0 && d.LevelIndex == 0, "later levels can't be collected early (no skipping)");
             d.ReplayLevel(3);
@@ -218,46 +219,213 @@ namespace WhenElephantsFly.EditorTools
             int score = d.Score;
             Visit(d, flight, first + new Vector3(60, 30, 60), true);
             d.Recover("test");
-            Check(d.Score == score && Vector3.Distance(flight.travel.position, first) < 3, $"recovery returns to the last star and keeps the points ({Vector3.Distance(flight.travel.position, first):F1} m)");
-            Check(d.NextRequired == d.Required[1], "after recovery Glow's objective is still the next star");
+            var route = d.Route; float s0 = d.SpotDistance(d.Required[0]) + 12;
+            var safe = route.Evaluate(s0) - Vector3.up * flight.bodyCentre; var along = route.Tangent(s0);
+            float headingErr = Mathf.Abs(Mathf.DeltaAngle(flight.Heading, Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg));
+            Check(d.Score == score && Vector3.Distance(flight.travel.position, safe) < 3 && headingErr < 5,
+                  $"recovery returns to the flight line just past the last circle, facing along it, keeping the points ({Vector3.Distance(flight.travel.position, safe):F1} m, {headingErr:F0}°)");
+            Check(d.NextRequired == d.Required[1], "after recovery Glow's objective is still the next circle");
             TestGates(d, flight);
         }
 
         static void TestGates(GameDirector d, ElephantFlight flight)
         {
-            // Find a level with a plain gate (not a star in a gate) and start it.
+            d.Progress.unlocked = d.LevelCount;
+            d.ReplayLevel(1);
+            var gate = d.Required[0];
+            var axis = gate.Axis; var c = gate.Position; float r = gate.spot.holeRadius, give = d.Forgiveness(gate);
+            var side = Vector3.Cross(axis, Vector3.up).normalized;
+            if (side.sqrMagnitude < .1f) side = Vector3.right;
+            // Past the outside of the frame: no.
+            Visit(d, flight, c - axis * 6 + side * (r + give + 2.5f), true); Visit(d, flight, c + axis * 6 + side * (r + give + 2.5f));
+            Check(!gate.Collected, $"flying past the outside of a circle doesn't count (level 2, circle 1, opening {r:F1} m)");
+            // A miss leaves it the objective, and Glow's way still goes through its centre.
+            var path = new System.Collections.Generic.List<Vector3>();
+            bool led = d.NextRequired == gate && d.GlowPath(path) && PolylineDistance(path, c) < 1.2f;
+            Check(led, "after a miss, Glow's way still goes through the circle's centre");
+            // Slightly off-centre (over the frame's edge, within the forgiving margin): yes.
+            Visit(d, flight, c - axis * 6 + side * (r + give * .5f), true); Visit(d, flight, c + axis * 6 + side * (r + give * .5f));
+            Check(gate.Collected, $"a slightly off-centre pass counts ({r + give * .5f:F1} m from the centre, opening {r:F1} m + {give:F1} m forgiveness)");
+            int score = d.Score;
+            Visit(d, flight, c - axis * 6, true); Visit(d, flight, c + axis * 6);
+            Check(d.Score == score, "a completed circle doesn't score again");
+            Check(gate.CurrentRole == GameCollectible.Role.Done && d.Required[1].CurrentRole == GameCollectible.Role.Current
+                  && (d.Required.Count < 3 || d.Required[2].CurrentRole == GameCollectible.Role.Next) && (d.Required.Count < 4 || d.Required[3].CurrentRole == GameCollectible.Role.Later),
+                  "circle hierarchy: done, current (bright, pulsing), next (softer), later ones (dim)");
+            d.ReplayLevel(0);
+        }
+
+        static float PolylineDistance(System.Collections.Generic.List<Vector3> pts, Vector3 p)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; i + 1 < pts.Count; i++)
+            {
+                var ab = pts[i + 1] - pts[i];
+                float t = ab.sqrMagnitude < 1e-6f ? 0 : Mathf.Clamp01(Vector3.Dot(p - pts[i], ab) / ab.sqrMagnitude);
+                best = Mathf.Min(best, Vector3.Distance(p, pts[i] + ab * t));
+            }
+            return best;
+        }
+
+        // ---------------- the course itself (geometry against the elephant's limits) ----------------
+
+        static void TestCourse(GameDirector d, ElephantFlight flight)
+        {
+            var sb = new StringBuilder();
             for (int li = 0; li < d.LevelCount; li++)
             {
-                int gi = d.levels.levels[li].required.FindIndex(s => s.IsGate && !s.starInGate);
-                if (gi < 0) continue;
-                d.Progress.unlocked = d.LevelCount;
-                d.ReplayLevel(li);
-                var gate = d.Required[gi];
-                var axis = gate.Axis; var c = gate.Position; float r = gate.spot.holeRadius;
-                var side = Vector3.Cross(axis, Vector3.up).normalized;
-                if (side.sqrMagnitude < .1f) side = Vector3.right;
-                // Past the outside of the frame: no.
-                Visit(d, flight, c - axis * 6 + side * (r + 2.5f), true); Visit(d, flight, c + axis * 6 + side * (r + 2.5f));
-                Check(!gate.Collected, $"flying past the outside of a gate doesn't count (level {li + 1} gate {gi + 1})");
-                // Through the frame's edge, just outside the opening: no.
-                Visit(d, flight, c - axis * 6 + side * (r + .6f), true); Visit(d, flight, c + axis * 6 + side * (r + .6f));
-                Check(!gate.Collected, "crossing just outside the opening doesn't count");
-                // A miss leaves it the objective, and Glow's route still leads through its centre.
-                var path = new System.Collections.Generic.List<Vector3>();
-                bool led = false;
-                if (d.NextRequired == gate && d.GlowPath(path)) led = path.Exists(p => Vector3.Distance(p, c) < .01f);
-                else if (d.NextRequired != gate) led = true;   // an earlier objective comes first: fine
-                Check(led, "after a miss, Glow's route still goes through the gate's centre");
-                // Through the centre: yes, once.
-                Visit(d, flight, c - axis * 6 + side * (r * .5f), true); Visit(d, flight, c + axis * 6 + side * (r * .5f));
-                Check(gate.Collected, "flying through the opening completes the gate");
-                int score = d.Score;
-                Visit(d, flight, c - axis * 6, true); Visit(d, flight, c + axis * 6);
-                Check(d.Score == score, "a completed gate doesn't score again");
-                d.ReplayLevel(0);
-                return;
+                var lv = d.levels.levels[li]; var route = lv.Route; var c = GameCourse.Levels[li];
+                var m = GameCourse.Measure(lv, route, flight, li);
+                sb.AppendLine($"  L{li + 1}: {m.length:F0} m, {m.gates} circles, spacing {m.minSpacing:F0}–{m.maxSpacing:F0} m, openings ≥ {m.minHole:F1} m, turn radius ≥ {m.minRadius:F0} m, " +
+                              $"slope ≤ {Mathf.Atan(m.maxSlope) * Mathf.Rad2Deg:F0}°, curve into circles ≥ {m.tightestApproach:F0} m, next circle ≤ {m.worstNextAngle:F0}° off, {m.blockedSamples} blocked");
+                Check(m.blockedSamples == 0, $"L{li + 1}: the flight line is clear of scenery for the elephant's body all the way");
+                Check(m.minRadius >= c.minTurnRadius - 1.5f, $"L{li + 1}: no turn tighter than {c.minTurnRadius} m ({m.minRadius:F0} m; the elephant manages ~11.5 m)");
+                Check(m.maxSlope <= c.maxSlope + .02f, $"L{li + 1}: climbs and descents within {Mathf.Atan(c.maxSlope) * Mathf.Rad2Deg:F0}° ({Mathf.Atan(m.maxSlope) * Mathf.Rad2Deg:F0}°; the elephant manages ~27°)");
+                Check(m.tightestApproach >= c.approachRadius * .78f - 1, $"L{li + 1}: no sharp turn just before a circle (curve into circles ≥ {m.tightestApproach:F0} m)");
+                Check(m.maxSpacing <= c.maxSpacing + 6 && m.minSpacing >= c.minSpacing - 12, $"L{li + 1}: circles neither crowded nor far apart ({m.minSpacing:F0}–{m.maxSpacing:F0} m)");
+                Check(m.hiddenNext == 0, $"L{li + 1}: each circle can be seen from the one before (nothing in between)");
+                bool special = li == 2;
+                Check(lv.required.Where(x => x.IsGate).All(x => x.holeRadius >= c.hole - 1.01f), $"L{li + 1}: openings at least {c.hole - 1:F1} m in radius{(special ? " (the donut is the level's one precision opening)" : "")}");
             }
-            Check(false, "a plain gate exists for the gate tests");
+            var l1 = d.levels.levels[0];
+            Check(l1.required[0].routeDistance < 26 && l1.required.Take(3).All(x => x.holeRadius >= 6.5f), $"the first circle comes right after take-off ({l1.required[0].routeDistance:F0} m along) and the first ones are big");
+            report.AppendLine("course:\n" + sb);
+        }
+
+        // ---------------- missing a circle, getting lost ----------------
+
+        static void Fly(GameDirector d, ElephantFlight flight, FlightIntent intent, float seconds)
+        {
+            for (float t = 0; t < seconds; t += 1 / 40f) { flight.Step(1 / 40f, intent); d.glow.GameUpdate(1 / 40f); d.Step(1 / 40f); }
+        }
+
+        static void TestMissAndReturn(GameDirector d, ElephantFlight flight)
+        {
+            Fresh(d, flight);
+            d.Progress.unlocked = d.LevelCount;
+            d.ReplayLevel(1);
+            var first = d.Required[0];
+            Visit(d, flight, first.Position - first.Axis * 6, true); Visit(d, flight, first.Position + first.Axis * 6);
+            var gate = d.Required[1]; var after = d.Required.Count > 2 ? d.Required[2] : null;
+            var route = d.Route; float gs = d.SpotDistance(gate);
+            int score = d.Score, misses = d.MissCount;
+            // Fly past it well outside the opening (22 m to the side, straight, no steering).
+            var t0 = route.Tangent(gs - 30); var side = Vector3.Cross(Vector3.up, t0).normalized;
+            var start = route.Evaluate(gs - 30) + side * 22;
+            flight.Teleport(start - Vector3.up * flight.bodyCentre, Mathf.Atan2(t0.x, t0.z) * Mathf.Rad2Deg, FlightState.Gliding, 10); d.Teleported(); d.glow.SnapNow();
+            var straight = SimulatedFlightInput.Synth(-1, 1.2f, 55, 85, true, 0, 0, false, 0);
+            for (float t = 0; t < 7 && !d.Missed; t += 1 / 40f) Fly(d, flight, straight, 1 / 40f);
+            Check(d.Missed && !gate.Collected && d.NextRequired == gate && d.Score == score && d.MissCount == misses + 1,
+                  "flying past a circle: it stays the objective, nothing is lost, the miss is noticed");
+            Check(after == null || after.CurrentRole != GameCollectible.Role.Current, "after a miss the next circle is not activated");
+            var path = new System.Collections.Generic.List<Vector3>();
+            d.GlowPath(path);
+            var loop = new GameRoute(GameRoute.Resample(path, 2));
+            float minR = 9999, minAt = 0; for (float x = 6; x < loop.Length - 6; x += 2) { float rr = loop.TurnRadius(x, 6); if (rr < minR) { minR = rr; minAt = x; } }
+            float firstTurn = loop.HeadingChange(0, 12);
+            if (minR < 13) Debug.Log("GAME_LOOP " + string.Join(" ", path.Select(q => $"({q.x:F0},{q.z:F0})")));
+            Check(PolylineDistance(path, gate.Position) < 1.2f && minR >= 13 && firstTurn < 35,
+                  $"Glow shows a flyable return loop back through the missed circle (tightest {minR:F0} m at {minAt:F0}/{loop.Length:F0} m, first 12 m turn {firstTurn:F0}°: no about-turn on the spot)" + (minR < 13 ? $" around {loop.Evaluate(minAt - 6)} {loop.Evaluate(minAt)} {loop.Evaluate(minAt + 6)}, circle {gate.Position}" : ""));
+            // Follow Glow round (the simulated player only sees Glow).
+            var pilot = new GameAutopilot(d, flight);
+            float time = 0;
+            while (!gate.Collected && time < 90) { var i = pilot.Intent(time); flight.Step(1 / 40f, i); d.glow.GameUpdate(1 / 40f); d.Step(1 / 40f); time += 1 / 40f; }
+            Check(gate.Collected && d.Score == score + d.levels.requiredPoints, $"following Glow round the loop, the missed circle is completed ({time:F0} s)");
+            // Optional return: miss again, then hover (palms up) to go back to the last circle.
+            var g2 = d.NextRequired;
+            if (g2)
+            {
+                float s2 = d.SpotDistance(g2); var t2 = route.Tangent(s2); var side2 = Vector3.Cross(Vector3.up, t2).normalized;
+                flight.Teleport(g2.Position - t2 * 25 + side2 * 21 - Vector3.up * flight.bodyCentre, Mathf.Atan2(t2.x, t2.z) * Mathf.Rad2Deg, FlightState.Gliding, 10); d.Teleported();
+                for (float t = 0; t < 7 && !d.Missed; t += 1 / 40f) Fly(d, flight, straight, 1 / 40f);
+                bool wasMissed = d.Missed || d.Lost; int recov = d.Progress.Level(d.LevelIndex).recoveries;
+                int before = d.Score;
+                var hover = SimulatedFlightInput.Synth(-1, 1.2f, 55, 85, false, 0, 0, true, 0);
+                Fly(d, flight, hover, d.returnHoldSeconds + 4);
+                float s1 = d.SpotDistance(gate) + 12;
+                Check(!d.Missed && d.Score == before && Vector3.Distance(flight.travel.position + Vector3.up * flight.bodyCentre, route.Evaluate(s1)) < 4,
+                      $"when missed, hovering with both palms up returns to the last circle (points kept; missed {wasMissed}, recovered {d.Progress.Level(d.LevelIndex).recoveries > recov}, {flight.State}, {Vector3.Distance(flight.travel.position + Vector3.up * flight.bodyCentre, route.Evaluate(s1)):F1} m)");
+            }
+        }
+
+        static void TestLost(GameDirector d, ElephantFlight flight)
+        {
+            Fresh(d, flight);
+            d.Progress.unlocked = d.LevelCount;
+            d.ReplayLevel(4);
+            var route = d.Route;
+            var p = route.Evaluate(60); var t = route.Tangent(60); var side = Vector3.Cross(Vector3.up, t).normalized;
+            var far = p + side * 45 + Vector3.up * 4;
+            flight.Teleport(far - Vector3.up * flight.bodyCentre, Mathf.Atan2(-side.x, -side.z) * Mathf.Rad2Deg + 90, FlightState.Hovering, 0); d.Teleported(); d.glow.SnapNow();
+            var hover = SimulatedFlightInput.Synth(-1, 1.2f, 55, 85, false, 0, 0, true, 0);
+            Fly(d, flight, hover, 3);
+            float glowDist = Vector3.Distance(d.glow.transform.position, d.ElephantCentre);
+            Check(d.Lost && glowDist < 22, $"far from the line, it's noticed and Glow comes back to the elephant ({glowDist:F0} m away)");
+            var path = new System.Collections.Generic.List<Vector3>(); d.GlowPath(path);
+            Check(path.Count > 2 && Vector3.Distance(path[0], d.ElephantCentre) < 8 && Vector3.Distance(path[path.Count - 1], d.NextRequired.Position) < 16,
+                  "when lost, Glow's way starts at the elephant and leads back to the next circle");
+            var pilot = new GameAutopilot(d, flight); float time = 0; var target = d.NextRequired;
+            while (!target.Collected && time < 90) { var i = pilot.Intent(time); flight.Step(1 / 40f, i); d.glow.GameUpdate(1 / 40f); d.Step(1 / 40f); time += 1 / 40f; }
+            Check(target.Collected, $"following Glow from there reaches the next circle ({time:F0} s)");
+        }
+
+        // ---------------- an imperfect, human-like player: with and without assistance ----------------
+
+        struct LevelRun { public int circles, firstTry, misses, bumps, recoveries; public float seconds; public bool complete; }
+
+        static LevelRun PlayLevel(GameDirector d, ElephantFlight flight, int li, float assist, int seed)
+        {
+            Fresh(d, flight);
+            d.Progress.unlocked = d.LevelCount;
+            d.assistStrength = assist; d.smoothSmallErrors = assist > 0;
+            d.ReplayLevel(li); d.glow.SnapNow();
+            var pilot = new GameAutopilot(d, flight, imperfect: true, seed: seed);
+            var run = new LevelRun(); var missed = new System.Collections.Generic.HashSet<GameCollectible>();
+            void Count(string kind, string detail)
+            {
+                if (kind == "missed") { run.misses++; if (d.NextRequired) missed.Add(d.NextRequired); }
+                if (kind == "recover") run.recoveries++;
+            }
+            d.Event += Count;
+            int c0 = flight.Collisions; float t = 0;
+            var drifts = Object.FindObjectsByType<DreamBalloonDrift>(FindObjectsSortMode.None);
+            var trace = new StringBuilder();
+            void Log(string kind, string detail) { if (kind == "collision" || kind == "missed" || kind == "lost" || kind == "recover" || kind == "gate") trace.AppendLine($"    {t:F1}s {kind} {detail} at {d.ElephantCentre} s={d.RouteS:F0} off={d.RouteOffset:F1} next={(d.NextRequired ? d.NextRequired.index + 1 : 0)}"); }
+            d.Event += Log;
+            while (d.Mode == GameMode.Playing && t < 300)
+            {
+                var i = pilot.Intent(t);
+                flight.Step(1 / 40f, i); d.glow.GameUpdate(1 / 40f); d.Step(1 / 40f);
+                if (Mathf.Repeat(t, 3) < 1 / 40f) trace.AppendLine($"    {t:F0}s {d.ElephantCentre} {flight.State} v={flight.Speed:F1} vy={flight.VerticalSpeed:F1} s={d.RouteS:F0} off={d.RouteOffset:F1} glow={d.glow.transform.position} missed={d.Missed} lost={d.Lost} intent bank={i.bank:F2} pitch={i.pitch:F2}");
+                if (Mathf.Repeat(t, .5f) < 1 / 40f) { foreach (var b in drifts) b.Apply(t); Physics.SyncTransforms(); }
+                t += 1 / 40f;
+            }
+            d.Event -= Count; d.Event -= Log;
+            if (d.Mode == GameMode.Playing) report.AppendLine($"  trace L{li + 1} assist {assist}:\n{trace}");
+            run.circles = d.Required.Count; run.complete = d.Mode != GameMode.Playing; run.seconds = t;
+            run.firstTry = d.Required.Count(c => c.Collected && !missed.Contains(c));
+            run.bumps = flight.Collisions - c0;
+            d.assistStrength = 1; d.smoothSmallErrors = true;
+            return run;
+        }
+
+        static void TestHumanPilot(GameDirector d, ElephantFlight flight)
+        {
+            var sb = new StringBuilder("imperfect player (simulated: late, coarse, wandering input):\n");
+            int on = 0, off = 0, total = 0, completeOn = 0;
+            for (int li = 0; li < d.LevelCount; li++)
+            {
+                var a = PlayLevel(d, flight, li, 1, 11 + li);
+                var b = PlayLevel(d, flight, li, 0, 11 + li);
+                on += a.firstTry; off += b.firstTry; total += a.circles; if (a.complete) completeOn++;
+                sb.AppendLine($"  L{li + 1}: with assist {a.firstTry}/{a.circles} first try, {a.misses} misses, {a.bumps} bumps, {a.recoveries} recoveries, {a.seconds:F0} s{(a.complete ? "" : " NOT COMPLETE")}" +
+                              $"   //   without {b.firstTry}/{b.circles} first try, {b.misses} misses, {b.bumps} bumps, {b.seconds:F0} s{(b.complete ? "" : " NOT COMPLETE")}");
+            }
+            report.AppendLine(sb.ToString());
+            Debug.Log("GAME_TEST " + sb);
+            Check(completeOn == d.LevelCount, $"the imperfect player completes every level with assistance ({completeOn}/{d.LevelCount})");
+            Check(on >= total * .85f, $"with assistance, most circles are passed on the first try ({on}/{total})");
+            Check(on >= off, $"assistance helps (first-try circles {on} with, {off} without)");
         }
 
         // ---------------- full playthrough ----------------
@@ -274,11 +442,12 @@ namespace WhenElephantsFly.EditorTools
             var times = new float[d.LevelCount]; var collisions = new int[d.LevelCount]; var recov = new int[d.LevelCount];
             int c0 = flight.Collisions; int failedLevel = -1;
             var trace = new StringBuilder("t,level,mode,collected,x,y,z,state,speed,glow_x,glow_y,glow_z\n");
-            int recoveries = 0;
+            int recoveries = 0, missesTotal = 0;
             var bumpLog = new StringBuilder();
             void Count(string kind, string detail)
             {
                 if (kind == "recover") { recoveries++; bumpLog.AppendLine($"  L{d.LevelIndex + 1} recover ({detail}) at {d.ElephantCentre} t={t:F1}"); }
+                if (kind == "missed") { missesTotal++; bumpLog.AppendLine($"  L{d.LevelIndex + 1} missed circle {detail} t={t:F1}"); }
                 if (kind == "collision") bumpLog.AppendLine($"  L{d.LevelIndex + 1} bump {detail} at {d.ElephantCentre} star {(d.NextRequired ? d.NextRequired.index + 1 : 0)} t={t:F1}");
             }
             d.Event += Count;
@@ -331,6 +500,7 @@ namespace WhenElephantsFly.EditorTools
             Check(d.Score == expected, $"score matches the collectibles exactly ({d.Score} = {expected})");
             float guided = guideSamples > 0 ? guidedSteps / (float)guideSamples : 0;
             Check(guided > .85f, $"Glow points toward the objective {guided * 100:F0}% of the time when it is far (detours around scenery excepted)");
+            Check(missesTotal == 0, $"following Glow, no circle is missed ({missesTotal} misses)");
         }
     }
 }

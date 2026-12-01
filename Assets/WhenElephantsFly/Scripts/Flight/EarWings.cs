@@ -146,7 +146,8 @@ namespace WhenElephantsFly.Flight
         public void Step(float dt)
         {
             if (!Valid(left) || !Valid(right)) return;
-            if (!ready) { Prepare(left); Prepare(right); ready = true; }
+            // After a script reload in the editor the private "ready" survives but the working arrays do not: prepare again.
+            if (!ready || left.angle == null || right.angle == null || left.angle.Length != left.bones.Length || right.angle.Length != right.bones.Length) { Prepare(left); Prepare(right); ready = true; }
             dt = Mathf.Clamp(dt, 0, .05f);
             time += dt;
             float before = left.angle[0].z + right.angle[0].z;
@@ -160,7 +161,8 @@ namespace WhenElephantsFly.Flight
         public void Snap()
         {
             if (!Valid(left) || !Valid(right)) return;
-            if (!ready) { Prepare(left); Prepare(right); ready = true; }
+            // After a script reload in the editor the private "ready" survives but the working arrays do not: prepare again.
+            if (!ready || left.angle == null || right.angle == null || left.angle.Length != left.bones.Length || right.angle.Length != right.bones.Length) { Prepare(left); Prepare(right); ready = true; }
             foreach (var (e, arm) in new[] { (left, leftArm), (right, rightArm) })
             {
                 var target = new Vector3[e.bones.Length];

@@ -22,8 +22,28 @@ namespace WhenElephantsFly.Game
 
         // Gates
         Renderer frame, skin;
-        Transform veil;
+        Transform veil, aura;
         Material completedFrame;
+        MaterialPropertyBlock block;
+        // The frame's own look, scaled by the role's brightness (works across the worlds' shaders).
+        static readonly string[] ColourProps = { "_BaseColor", "_DeepColor", "_Tint", "_Color" };
+        static readonly string[] AmountProps = { "_Transmission", "_Glow" };
+        readonly System.Collections.Generic.List<(string name, Color c)> colours = new System.Collections.Generic.List<(string, Color)>();
+        readonly System.Collections.Generic.List<(string name, float v)> amounts = new System.Collections.Generic.List<(string, float)>();
+        float brightness = 1, roleChangedAt;
+
+        /// <summary>Where a circle stands in the course: the one to fly through now, the one after, later ones, done.</summary>
+        public enum Role { Current, Next, Later, Done }
+        public Role CurrentRole { get; private set; } = Role.Next;
+
+        /// <summary>Set by the director every frame; the look eases between roles.</summary>
+        public void SetRole(Role role)
+        {
+            if (Collected) role = Role.Done;
+            if (role == CurrentRole) return;
+            CurrentRole = role;
+            roleChangedAt = Application.isPlaying ? Time.time : (float)UnityEditorTime();
+        }
 
         /// <summary>How gates look (set by the director before creating them).</summary>
         public struct GateLook
@@ -88,7 +108,7 @@ namespace WhenElephantsFly.Game
         static void DestroyNow(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 
         /// <summary>Stills and tests in edit mode: skip the fade-in and orient the halo now.</summary>
-        public void ShowNow() { bornAt = -100; Update(); }
+        public void ShowNow() { bornAt = -100; roleChangedAt = -100; Update(); }
 
         public void Collect()
         {
@@ -121,11 +141,21 @@ namespace WhenElephantsFly.Game
                 skin = GameFx.Visual("Glass Skin", transform, GameFx.TunnelSkin(s.holeRadius + s.frameThickness, s.length), Look.glass).GetComponent<Renderer>();
             if (Look.veil)
             {
-                // A soft glow across the opening: "this one is still to do", and where to aim.
+                // A soft glow across the opening: "this one is next", and where to aim.
                 if (!quadMesh) quadMesh = GameFx.Quad();
                 veil = GameFx.Visual("Opening Glow", transform, quadMesh, Look.veil).transform;
                 veil.localScale = Vector3.one * s.holeRadius * 2.1f;
+                // And a wide aura round the whole frame, pulsing, only on the circle to fly through now.
+                aura = GameFx.Visual("Beacon Aura", transform, quadMesh, Look.veil).transform;
+                aura.localScale = Vector3.one * (s.holeRadius + s.frameThickness) * 3f;
+                aura.localPosition = Vector3.forward * .3f;
             }
+            if (mat)
+            {
+                foreach (var n in ColourProps) if (mat.HasProperty(n)) colours.Add((n, mat.GetColor(n)));
+                foreach (var n in AmountProps) if (mat.HasProperty(n)) amounts.Add((n, mat.GetFloat(n)));
+            }
+            block = new MaterialPropertyBlock();
         }
 
         void UpdateGate(float t)
@@ -143,13 +173,47 @@ namespace WhenElephantsFly.Game
             transform.SetPositionAndRotation(pos, rot);
             float appear = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - bornAt) / 1.2f));
             transform.localScale = Vector3.one * Mathf.Lerp(.6f, 1, appear);
+            var role = CurrentRole;
+            float pulse = .5f + .5f * Mathf.Sin(t * 3.2f);
+            float target = role == Role.Current ? 1.3f + pulse * .25f : role == Role.Next ? .85f : role == Role.Later ? .38f : 1;
+            brightness = Mathf.Lerp(brightness, target, 1 - Mathf.Exp(-Mathf.Max(0, t - roleChangedAt + .02f) * 4));
+            if (role == Role.Current) transform.localScale *= 1 + pulse * .025f;
+            else if (role == Role.Later) transform.localScale *= .94f;
+            if (frame && !Collected && (colours.Count > 0 || amounts.Count > 0))
+            {
+                frame.GetPropertyBlock(block);
+                foreach (var (n, c0) in colours) { var c = c0 * brightness; c.a = c0.a; block.SetColor(n, c); }
+                foreach (var (n, v) in amounts) block.SetFloat(n, v * Mathf.Min(1.3f, brightness));
+                frame.SetPropertyBlock(block);
+            }
+            else if (frame && Collected) frame.SetPropertyBlock(null);
             if (veil)
             {
                 float done = Collected ? Mathf.Clamp01((t - collectedAt) / 1.5f) : 0;
-                veil.gameObject.SetActive(done < 1);
+                bool lit = role == Role.Current || role == Role.Next || (Collected && done < 1);
+                veil.gameObject.SetActive(lit);
                 veil.localScale = Vector3.one * s.holeRadius * 2.1f * (1 + Mathf.Sin(t * 2 + phase) * .04f + done * .6f);   // a membrane in the opening
+                veil.GetComponent<Renderer>().GetPropertyBlock(block);
+                block.SetFloat("_Intensity", Collected ? .9f * (1 - done) : role == Role.Current ? .75f + pulse * .55f : .3f);
+                veil.GetComponent<Renderer>().SetPropertyBlock(block);
             }
-            if (core) core.localRotation = Quaternion.Euler(0, t * 55 + phase * 30, 0);
+            if (aura)
+            {
+                aura.gameObject.SetActive(role == Role.Current && !Collected);
+                if (aura.gameObject.activeSelf)
+                {
+                    var cam = Camera.main;
+                    aura.GetComponent<Renderer>().GetPropertyBlock(block);
+                    block.SetFloat("_Intensity", .22f + pulse * .3f);
+                    aura.GetComponent<Renderer>().SetPropertyBlock(block);
+                }
+            }
+            if (core)
+            {
+                core.localRotation = Quaternion.Euler(0, t * 55 + phase * 30, 0);
+                core.localScale = Vector3.one * 1.1f * (role == Role.Current ? 1.25f + pulse * .15f : role == Role.Next ? 1 : .7f);
+            }
+            if (halo) halo.gameObject.SetActive(!Collected && role != Role.Later);
         }
 
         void Update()
