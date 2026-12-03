@@ -23285,10 +23285,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WhenElephantsFly.DreamSoundscape
   probe: {fileID: 2103336723}
   layers:
-  - name: Music Pad (everywhere)
-    clip: {fileID: 8300000, guid: f2b93c3515dea46ba9195eafb5904458, type: 3}
+  - name: Circus March (everywhere)
+    clip: {fileID: 8300000, guid: 6db4ef5e4758429ab8b75f82ef7c2c2f, type: 3}
     zone: {fileID: 0}
-    volume: 0.5
+    volume: 0.35
     music: 1
     source: {fileID: 0}
     current: 0

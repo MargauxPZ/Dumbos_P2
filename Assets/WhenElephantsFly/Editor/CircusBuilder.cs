@@ -74,6 +74,10 @@ namespace WhenElephantsFly.EditorTools
             }
             var sound = Object.FindAnyObjectByType<DreamSoundscape>();
             if (sound) sound.layers.RemoveAll(l => !l.name.StartsWith("Music Pad"));
+            // The big top plays a circus march instead of the dream pad (public domain, see ThirdParty/CREDITS.md).
+            var march = AssetDatabase.LoadAssetAtPath<AudioClip>(DreamWorldBuilder.Root + "/Audio/Circus March.ogg");
+            if (sound && march)
+                foreach (var l in sound.layers) { l.name = "Circus March (everywhere)"; l.clip = march; l.volume = .35f; }
 
             // ---- the tent, centred on the king pole beside the start (the climb turns left round it) ----
             var start = travel.position;
