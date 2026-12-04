@@ -16,6 +16,7 @@ circus tent, flapping its ears like wings.
 | --- | --- |
 | 🪞 Group reflection | [below](#group-reflection) |
 | 🎬 Performance video | https://youtu.be/7jrBwVkZ3K0 |
+| 📁 Team Drive folder (recording + who-drives-what mapping) | [Dumbos_P2 on Google Drive](https://drive.google.com/drive/folders/1F6TLF3TquU8UzcGE0Xzlx6XcSxeiIXAh) |
 | 📓 Project journal (process, diagrams, screenshots, reflections) | [Dumboooo: DigiPhant project journal (Notion)](https://app.notion.com/p/426c86e2c491813591ecc064c7daf3a3) |
 | 🎥 First demo flight | https://youtu.be/1H27CWwBsLc |
 | Setup record (versions, mappings, calibration, changes, checks) | [`DIGIPHANT_SETUP.md`](DIGIPHANT_SETUP.md) |
