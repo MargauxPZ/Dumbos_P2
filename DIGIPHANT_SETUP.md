@@ -65,11 +65,21 @@ after a pull.
 The bridge splits the unmirrored camera image into three vertical zones. If two people share a zone, the one
 nearest the camera (widest shoulders) counts.
 
-| Player | Zone | Body → elephant |
+**As performed at the final presentation (voice flight on):**
+
+| Player | Zone | Input → elephant |
 | --- | --- | --- |
-| Left turner | left third | lean to your left → bank and turn left (leaning the other way does nothing) |
-| Flapper + singer | centre | flap both arms → ears flap, take off after ~3 strokes, forward speed and lift · arms out → glide · both open palms at shoulder height → brake to a hover · hum high / middle / low → climb / hold / descend, hum low near the ground → land |
-| Right turner | right third | lean to your right → bank and turn right |
+| Left player | left third | full-body lean to your left, arms still → bank and turn left (leaning the other way does nothing) |
+| Centre player | centre, microphone (no pose tracking) | hum → the ears flap and the elephant flies forward · higher notes → rise · lower notes → descend · hum low near the platform → land |
+| Right player | right third | full-body lean to your right, arms still → bank and turn right |
+
+To set this up, open the Shift+Tab window and turn on **voice flight**. The setting is saved per computer. In
+voice flight, a pitch above your middle note flaps the ears, faster the higher it goes; below the middle note the
+ears glide and the elephant descends.
+
+**The project's other mode (arms):** the centre player also flaps both arms. Flapping makes the ears flap, takes
+off after about 3 strokes and gives forward speed and lift. Arms held out → glide. Both open palms at shoulder
+height → brake to a hover. Humming still controls height.
 
 If both turners lean at once, the turns cancel out. Priorities when inputs combine, in order:
 1. collisions;
@@ -80,8 +90,6 @@ If both turners lean at once, the turns cancel out. Priorities when inputs combi
 
 Missing input settles into a calm glide. Full details are in `Assets/WhenElephantsFly/FLIGHT.md`.
 
-Optional **voice flight** (toggled in the Shift+Tab window): the arms no longer flap, and humming above your middle
-note flaps the ears, faster the higher you go.
 
 ### Calibration, stop / restart, recovery
 
@@ -147,6 +155,8 @@ their licences in `Assets/WhenElephantsFly/ThirdParty/CREDITS.md`.
   - flight tests 64/64 and game tests 84/84 pass in that fresh copy.
 
 **Live (with people):**
+- Final presentation: the circus was played live by the three of us (two side players leaning, the centre player
+  humming). Turning was harder than expected (see Known limitations). This wasn't a logged, measured session.
 - The camera bridge starts from Unity in Terminal and loads the pose and hand models on the M1 GPU (2026-12-03,
   after fixing a Terminal set to "Open using Rosetta").
 - Forward and back thumb walking was confirmed in the dream world. Sideways turning was loosened afterwards and not
@@ -158,8 +168,8 @@ their licences in `Assets/WhenElephantsFly/ThirdParty/CREDITS.md`.
   the elephant too much. A 3° lean starts a turn (`sideLeanDeadZone`), 14° is a full turn (`fullSideLean`), and the
   maximum turn rate is 50°/s (`maxTurnRate`). These values need calibrating with the real players: a wider dead zone,
   a longer lean range, and a gentler turn response.
-- Live input isn't measured: flap detection, turner leans and pitch tracking haven't been checked against real
-  players in a logged session. All automated checks use simulated input.
+- Live input isn't measured: the game was demonstrated live, but lean reading and pitch tracking haven't been
+  checked against real players in a logged session. All automated checks use simulated input.
 - The voice can be confused by loud music through the speakers. Keep the music low (it's at 0.35), mute it with M,
   or use headphones.
 - macOS permissions depend on the app that launches each part: camera → Terminal, mic → Unity or the mic bridge.

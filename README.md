@@ -3,9 +3,10 @@
 **Team Dumbos**: Fernando Fine, Sonika Yadav, Margaux Plater-Zyberk
 TDF DesComp, Project 2: DigiPhant (Digital Twins), Dec 2026
 
-Three people control one flying elephant together using their bodies and voices. MediaPipe tracks the
-players through a webcam, a microphone reads the singer's pitch, and the elephant flies through a circus
-big top with its ears as wings.
+**Dumbo takes flight:** in this episode of Dumbo, it takes three to fly. Three players coordinate their
+bodies and voices to guide an elephant through the circus. The two side players lean to steer, which MediaPipe
+reads through a webcam. The centre player hums into a microphone: humming moves the elephant forward, and higher
+or lower notes make it rise or descend. The elephant flies through nine hoops in a big top, with its ears as wings.
 
 ![Inside the big top: the elephant on the ring floor, the first hoops and Glow's trail ahead](docs/images/circus-inside.jpg)
 
@@ -25,18 +26,20 @@ big top with its ears as wings.
 
 ## Group reflection
 
-**One tested improvement: redesigning the flight paths so the game is playable.**
-Our first levels had sculptural gates placed for how they looked. When we played them, people couldn't tell where
-to fly, circles came right after sharp turns, and the openings were small for an elephant with ears 10 m wide. We
-redesigned each level as one smooth line, checked against what the elephant can physically do (turn radius,
-climb angle, speed). We made the circles bigger and visible from the previous one, added Glow's light trail,
-and added an optional, gentle flight assistance. We tested this with a deliberately clumsy simulated player (late
-reactions, coarse tilts and humming):
+**One tested improvement: an optional flight assist.**
+We added a flight assist that helps the elephant line up with the hoops and slows it down as it approaches one,
+but never flies for you. We deliberately kept it **off by default**: the challenge was for the three of us to
+learn how to fly together, not to rely on the game to correct our movements (Shift+G turns it on).
 
-- with the new paths and the assistance, it passed **all 40 circles on the first try**;
-- with the assistance off, it passed only about 23 and didn't finish 4 levels.
+We tested it with a deliberately clumsy simulated player that reacts late and tilts and hums in coarse steps.
+Across the six dream-world levels:
 
-That result is checked automatically in our game tests (84 checks), next to 64 flight checks.
+- with the assist on, it passed **all 40 circles on the first try**;
+- with the assist off, it passed only about 23 and didn't finish 4 levels.
+
+That comparison is part of our automated game tests (84 checks), alongside 64 simulated flight checks. The assist
+came together with a redesign of the flight paths: one smooth line per level, built around what the elephant can
+physically do, with bigger hoops and a glowing trail to follow.
 
 **One remaining limitation: turning was harder than expected (seen in the final presentation).**
 During the live performance, steering was the hardest part. Small changes in a turner's body inclination were
@@ -57,8 +60,22 @@ We could also add an in-game step that measures each turner's own comfortable le
 
 ## The performance scene
 
-**`Assets/WhenElephantsFly/Scenes/Circus.unity`** (the big top) is the scene we performed. It has three
-players, nine hoops winding up around the king pole, and a landing on the high platform.
+**`Assets/WhenElephantsFly/Scenes/Circus.unity`** (the big top) is the scene we performed live with three
+players at our final presentation. It has one continuous flight path around the centre pole with nine hoops.
+A hoop disappears once you fly through it and the score updates, and you finish by landing on the raised platform.
+
+How we played it:
+
+| Player | Where | Input | Elephant |
+| --- | --- | --- | --- |
+| Left player | left camera zone | full-body lean to the left (arms still) | banks and turns left |
+| Centre player | centre, microphone | hums (pitch, not volume; no pose tracking) | humming moves it forward, high notes make it rise and low notes make it descend |
+| Right player | right camera zone | full-body lean to the right (arms still) | banks and turns right |
+
+The players get feedback from the camera zones, the voice and veer bars, the elephant's motion and Glow's
+trail of light. No audio is recorded; only the flight telemetry is saved (CSV + events). For the centre player
+we used **voice flight** (Shift+Tab window). In the project's other mode, the centre player also flaps their arms
+to fly forward (see `FLIGHT.md`).
 
 | The whole tent | The elephant in its circus costume |
 | --- | --- |
