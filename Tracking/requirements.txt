@@ -1,0 +1,5 @@
+# Tracking environment for this project (DigiPhantStarter/Tracking/.venv), installed by Tools/setup_tracking.sh.
+# Same pins as the course starter (Tracking/requirements.txt at 4e6dab5); nothing added.
+# mediapipe also installs numpy and sounddevice (sounddevice is used by Tools/mic_bridge.py).
+mediapipe==0.10.35
+opencv-contrib-python==4.14.0.94

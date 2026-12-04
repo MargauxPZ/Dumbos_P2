@@ -34,6 +34,16 @@
 # Course starter: clone it separately (see DIGIPHANT_SETUP.md)
 /DigiPhantStarter/
 
+# Supplied heavy assets: restored from the pinned starter / downloaded by Tools/setup_tracking.sh
+/Assets/Elephant/
+/Assets/Elephant.meta
+/Tracking/*.task
+**/.venv/
+**/__pycache__/
+/Recordings/
+/recordings/
+/Build/
+
 # Python environments and caches
 .venv/
 __pycache__/
