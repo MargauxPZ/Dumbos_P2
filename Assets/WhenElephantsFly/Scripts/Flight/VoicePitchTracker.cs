@@ -1,5 +1,9 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -30,6 +34,10 @@ namespace WhenElephantsFly.Flight
         public string device = "";
         [Tooltip("Interface input used when the device delivers several channels (0 = input 1).")]
         [Min(0)] public int inputChannel = 0;
+        [Tooltip("Take the audio from Tools/mic_bridge.py over UDP instead of Unity's Microphone (works around Unity being denied the mic).")]
+        public bool fromBridge = true;
+        [Tooltip("UDP port mic_bridge.py sends to (bridge base port + 5).")]
+        public int bridgePort = 5060;
         [Tooltip("Log the microphone level to the Console every 2 s (for checking the input).")]
         public bool logLevels = true;
         float nextLevelLog;
@@ -80,6 +88,23 @@ namespace WhenElephantsFly.Flight
 
         public string ActiveDevice { get; private set; }
 
+        // ---- diagnostics (MicDebugOverlay) ----
+        [Tooltip("Debug: > 0 replaces the input with a sine of this frequency, to check analysis apart from capture.")]
+        public float testToneHz;
+        public float[] LastWindow => buffer;               // latest raw window, before analysis
+        public float Peak { get; private set; }
+        public AudioClip Clip => clip;
+        public int MicPosition { get; private set; } = -1;
+        public float[] ChannelPeaks { get; private set; } = new float[0];
+        public long BridgePackets => Interlocked.Read(ref bridgePackets);
+        public int BridgeRate => bridgeRate;
+        public double BridgeLastPacketAge => Time.realtimeSinceStartupAsDouble - lastPacket;
+        public string LastError { get; private set; } = "";
+        long bridgePackets; volatile int bridgeRate;
+        double tonePhase;
+
+        public void Restart() { StopMicrophone(); listen = true; StartMicrophone(); }
+
         AudioClip clip;
         string activeDevice;
         float[] buffer, half, interleaved;
@@ -99,7 +124,9 @@ namespace WhenElephantsFly.Flight
 
         public void StartMicrophone()
         {
-            if (Microphone.devices.Length == 0) { Status = "no microphone"; return; }
+            LastError = "";
+            if (fromBridge) { StartBridge(); return; }
+            if (Microphone.devices.Length == 0) { Status = "no microphone"; LastError = "Microphone.devices is empty"; return; }
             string dev = activeDevice = FindDevice(device);
             Microphone.GetDeviceCaps(dev, out int minF, out int maxF);
             int rate = sampleRate;
@@ -110,6 +137,7 @@ namespace WhenElephantsFly.Flight
             Listening = clip != null;
             ActiveDevice = dev ?? "system default";
             Status = Listening ? "listening" : "microphone unavailable";
+            if (!Listening) LastError = $"Microphone.Start({ActiveDevice}, {rate} Hz) returned null";
             Debug.Log($"[Voice] microphone: {ActiveDevice} ({(clip != null ? clip.channels : 0)} ch, {rate} Hz, input {inputChannel + 1})");
         }
 
@@ -125,26 +153,112 @@ namespace WhenElephantsFly.Flight
         public void StopMicrophone()
         {
             if (clip != null) Microphone.End(activeDevice);
-            clip = null; Listening = false;
+            clip = null; Listening = false; MicPosition = -1; Status = "off";
+            bridgeRunning = false;
+            try { bridgeSocket?.Close(); } catch { }
+            bridgeSocket = null;
+        }
+
+        // ---- mic bridge: mono float32 samples over UDP from Tools/mic_bridge.py ----
+        UdpClient bridgeSocket; volatile bool bridgeRunning;
+        readonly object ringGate = new object();
+        float[] ring; int ringHead; long ringTotal, ringRead; double lastPacket = -10;
+
+        void StartBridge()
+        {
+            buffer = new float[window];
+            ring = new float[Mathf.Max(window * 4, 16384)]; ringHead = 0; ringTotal = ringRead = 0;
+            try
+            {
+                bridgeSocket = new UdpClient(new IPEndPoint(IPAddress.Loopback, bridgePort));
+                bridgeRunning = true;
+                new Thread(ReceiveBridge) { IsBackground = true, Name = "Mic bridge" }.Start();
+                Listening = true;
+                ActiveDevice = $"mic bridge (udp {bridgePort})";
+                Status = "waiting for mic bridge";
+                Debug.Log($"[Voice] listening for Tools/mic_bridge.py on udp {bridgePort}");
+            }
+            catch (Exception e) { Status = "mic bridge port busy"; LastError = e.Message; Debug.LogWarning($"[Voice] cannot open udp {bridgePort}: {e.Message}"); }
+        }
+
+        void ReceiveBridge()
+        {
+            var any = new IPEndPoint(IPAddress.Any, 0);
+            while (bridgeRunning)
+            {
+                try
+                {
+                    var bytes = bridgeSocket.Receive(ref any);
+                    if (bytes.Length < 8) continue;
+                    int rate = BitConverter.ToInt32(bytes, 0), n = (bytes.Length - 4) / 4;
+                    lock (ringGate)
+                    {
+                        sampleRate = rate; bridgeRate = rate;
+                        for (int i = 0; i < n; i++) { ring[ringHead] = BitConverter.ToSingle(bytes, 4 + 4 * i); ringHead = (ringHead + 1) % ring.Length; }
+                        ringTotal += n;
+                    }
+                    Interlocked.Increment(ref bridgePackets);
+                }
+                catch (SocketException) { }
+                catch (ObjectDisposedException) { return; }
+                catch (Exception) { }
+            }
+        }
+
+        bool ReadBridge()
+        {
+            lock (ringGate)
+            {
+                if (ringTotal > ringRead) { ringRead = ringTotal; lastPacket = Time.realtimeSinceStartupAsDouble; }
+                if (ringTotal < window) return false;
+                for (int i = 0; i < window; i++) buffer[i] = ring[(ringHead - window + i + ring.Length) % ring.Length];
+            }
+            return Time.realtimeSinceStartupAsDouble - lastPacket < .5;
         }
 
         void Update()
         {
             var k = Keyboard.current;
             if (k != null && k.vKey.wasPressedThisFrame && calibrating == null && Listening) calibrating = StartCoroutine(CalibrateRoutine());
-            if (!Listening || clip == null) { Present = false; Hold(Time.realtimeSinceStartupAsDouble, Time.deltaTime); return; }
-            int pos = Microphone.GetPosition(activeDevice);
-            if (pos < window) return;                          // ring buffer just wrapped; skip a frame
-            int ch = clip.channels;
-            if (ch <= 1) clip.GetData(buffer, pos - window);
+            if (testToneHz > 0)
+            {
+                if (buffer == null || buffer.Length != window) buffer = new float[window];
+                double step = 2 * Math.PI * testToneHz / sampleRate;
+                for (int i = 0; i < window; i++) { buffer[i] = .2f * (float)Math.Sin(tonePhase); tonePhase += step; }
+                tonePhase %= 2 * Math.PI;
+            }
+            else if (fromBridge)
+            {
+                if (!Listening || !ReadBridge())
+                {
+                    if (Listening) Status = "waiting for mic bridge";
+                    Present = false; Hold(Time.realtimeSinceStartupAsDouble, Time.deltaTime); return;
+                }
+            }
             else
             {
-                // Multi-input interface: GetData is interleaved; keep only the chosen input.
-                if (interleaved == null || interleaved.Length != window * ch) interleaved = new float[window * ch];
-                clip.GetData(interleaved, pos - window);
-                int c = Mathf.Min(inputChannel, ch - 1);
-                for (int i = 0; i < window; i++) buffer[i] = interleaved[i * ch + c];
+                if (!Listening || clip == null) { Present = false; Hold(Time.realtimeSinceStartupAsDouble, Time.deltaTime); return; }
+                int pos = MicPosition = Microphone.GetPosition(activeDevice);
+                if (pos < window) return;                          // ring buffer just wrapped; skip a frame
+                int ch = clip.channels;
+                if (ChannelPeaks.Length != ch) ChannelPeaks = new float[ch];
+                if (ch <= 1) { clip.GetData(buffer, pos - window); ChannelPeaks[0] = PeakOf(buffer); }
+                else
+                {
+                    // Multi-input interface: GetData is interleaved; keep only the chosen input.
+                    if (interleaved == null || interleaved.Length != window * ch) interleaved = new float[window * ch];
+                    clip.GetData(interleaved, pos - window);
+                    int c = Mathf.Min(inputChannel, ch - 1);
+                    for (int i = 0; i < window; i++) buffer[i] = interleaved[i * ch + c];
+                    for (int cc = 0; cc < ch; cc++)
+                    {
+                        float p = 0;
+                        for (int i = 0; i < window; i++) p = Mathf.Max(p, Mathf.Abs(interleaved[i * ch + cc]));
+                        ChannelPeaks[cc] = p;
+                    }
+                }
             }
+            Peak = PeakOf(buffer);
             // Halve the rate above 30 kHz (pairwise average): a quarter of the YIN cost, still ample for voices.
             if (sampleRate > 30000)
             {
@@ -156,10 +270,11 @@ namespace WhenElephantsFly.Flight
             if (logLevels && Time.unscaledTime >= nextLevelLog)
             {
                 nextLevelLog = Time.unscaledTime + 2;
-                float peak = 0; foreach (var x in buffer) peak = Mathf.Max(peak, Mathf.Abs(x));
-                Debug.Log($"[Voice] level rms {Rms:F4} peak {peak:F4} (needs rms > {Mathf.Max(minRms, noiseRms * noiseMargin):F4})  status {Status}  pitch {RawHz:F0} Hz conf {Confidence:F2}");
+                Debug.Log($"[Voice] level rms {Rms:F4} peak {Peak:F4} (needs rms > {Mathf.Max(minRms, noiseRms * noiseMargin):F4})  status {Status}  pitch {RawHz:F0} Hz conf {Confidence:F2}");
             }
         }
+
+        static float PeakOf(float[] x) { float p = 0; foreach (var v in x) p = Mathf.Max(p, Mathf.Abs(v)); return p; }
 
         /// <summary>Analyses one window of samples taken at <paramref name="time"/> seconds (public for tests).</summary>
         public void Analyse(float[] samples, int rate, double time)

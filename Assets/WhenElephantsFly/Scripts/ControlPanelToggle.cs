@@ -23,7 +23,7 @@ namespace WhenElephantsFly
         void Update()
         {
             if (!controller || Keyboard.current == null) return;
-            if (Keyboard.current[toggleKey].wasPressedThisFrame) controller.showControls = !controller.showControls;
+            if (Keyboard.current[toggleKey].wasPressedThisFrame && !Keyboard.current.shiftKey.isPressed) controller.showControls = !controller.showControls;
         }
     }
 }

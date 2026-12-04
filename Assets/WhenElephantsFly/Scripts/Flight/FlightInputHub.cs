@@ -16,6 +16,21 @@ namespace WhenElephantsFly.Flight
         public BodyFlightTracker body;
         public VoicePitchTracker voice;
         public SimulatedFlightInput keyboard;
+        [Tooltip("Voice flight: the arms no longer flap; a pitch above the dead zone (right side of the meter) flaps the ears, faster the higher it goes. Toggled in the Shift+Tab window.")]
+        public bool voiceFlap;
+        [Tooltip("Flap rate (strokes per second) at the dead-zone edge and at the top of the range, in voice flight.")]
+        public Vector2 voiceFlapRate = new Vector2(.9f, 1.6f);
+
+        const string VoiceFlapPref = "flight.voiceflap";
+        float voicePhase; int voiceBeats;
+
+        public bool VoiceFlap
+        {
+            get => voiceFlap;
+            set { voiceFlap = value; PlayerPrefs.SetInt(VoiceFlapPref, value ? 1 : 0); }
+        }
+
+        void Awake() => voiceFlap = PlayerPrefs.GetInt(VoiceFlapPref, voiceFlap ? 1 : 0) == 1;
 
         public FlightIntent Current { get; private set; } = FlightIntent.Idle;
         public string BodySource { get; private set; } = "none";
@@ -64,7 +79,31 @@ namespace WhenElephantsFly.Flight
                 VoiceSource = voice.InGrace ? "voice (breath)" : "voice";
             }
             else VoiceSource = "none";
+            if (voiceFlap) FlapFromVoice(ref i, Time.deltaTime);
             return i;
+        }
+
+        /// <summary>Voice flight: replaces the arm flap with strokes driven by a high pitch; otherwise the ears glide.</summary>
+        void FlapFromVoice(ref FlightIntent i, float dt)
+        {
+            float drive = i.voice ? Mathf.Clamp01(i.vertical) : 0;
+            if (drive <= 0)
+            {
+                i.flap = 0; i.flapRate = 0; i.flapCycles = 0; i.flapBeats = 0;
+                i.glide = Mathf.Max(i.glide, 1);
+                voicePhase = 0; voiceBeats = 0;
+                return;
+            }
+            float rate = Mathf.Lerp(voiceFlapRate.x, voiceFlapRate.y, drive);
+            if (voiceBeats == 0) voiceBeats = 1;                     // first stroke starts at once
+            voicePhase += rate * dt;
+            while (voicePhase >= 1) { voicePhase -= 1; voiceBeats++; }
+            i.flap = Mathf.Lerp(.5f, 1, drive);
+            i.flapRate = rate;
+            i.flapCycles = voiceBeats;
+            i.flapBeats = voiceBeats;
+            i.glide = 0;
+            i.gesture = "voice flap";
         }
     }
 }
