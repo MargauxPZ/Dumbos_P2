@@ -1,6 +1,6 @@
 # When Elephants Fly 🐘
 
-**Team Dumbos**: Fernando Fine, Sonika Yadav, Margaux Plater-Zyberk
+**Team Dumbos**: Fernando Fine, Sonika Yadav, Margaux Plater-Zyberk<br>
 TDF DesComp, Project 2: DigiPhant (Digital Twins), Dec 2026
 
 **Dumbo takes flight:** in this episode of Dumbo, it takes three to fly. Three players coordinate their
