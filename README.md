@@ -13,6 +13,7 @@ big top with its ears as wings.
 
 | What | Where |
 | --- | --- |
+| 🪞 Group reflection | [below](#group-reflection) |
 | 🎬 Performance video | https://youtu.be/7jrBwVkZ3K0 |
 | 📓 Project journal (process, diagrams, screenshots, reflections) | [Dumboooo: DigiPhant project journal (Notion)](https://app.notion.com/p/426c86e2c491813591ecc064c7daf3a3) |
 | 🎥 First demo flight | https://youtu.be/1H27CWwBsLc |
@@ -21,6 +22,38 @@ big top with its ears as wings.
 | How the worlds are built (scenes, technical decisions) | [`Assets/WhenElephantsFly/README.md`](Assets/WhenElephantsFly/README.md) |
 | Design notes and the six reference images | [`docs/`](docs/) |
 | Third-party assets and licences | [`Assets/WhenElephantsFly/ThirdParty/CREDITS.md`](Assets/WhenElephantsFly/ThirdParty/CREDITS.md) |
+
+## Group reflection
+
+**One tested improvement: redesigning the flight paths so the game is playable.**
+Our first levels had sculptural gates placed for how they looked. When we played them, people couldn't tell where
+to fly, circles came right after sharp turns, and the openings were small for an elephant with ears 10 m wide. We
+redesigned each level as one smooth line, checked against what the elephant can physically do (turn radius,
+climb angle, speed). We made the circles bigger and visible from the previous one, added Glow's light trail,
+and added an optional, gentle flight assistance. We tested this with a deliberately clumsy simulated player (late
+reactions, coarse tilts and humming):
+
+- with the new paths and the assistance, it passed **all 40 circles on the first try**;
+- with the assistance off, it passed only about 23 and didn't finish 4 levels.
+
+That result is checked automatically in our game tests (84 checks), next to 64 flight checks.
+
+**One remaining limitation: turning was harder than expected (seen in the final presentation).**
+During the live performance, steering was the hardest part. Small changes in a turner's body inclination were
+enough to make the elephant difficult to steer. At the moment:
+
+- a lean of only 3° from neutral starts a turn;
+- 14° already gives a full-strength turn, up to 50° per second.
+
+Our automated tests only checked these values with simulated players, not with real bodies. We should have spent more time calibrating two
+things with the three of us in front of the camera:
+
+- **how much lean is needed to turn:** a wider dead zone and a longer lean range in `BodyFlightTracker`
+  (`sideLeanDeadZone`, `fullSideLean`);
+- **how sharply the elephant responds:** a lower maximum turn rate or more smoothing in `ElephantFlight`
+  (`maxTurnRate`).
+
+We could also add an in-game step that measures each turner's own comfortable lean range.
 
 ## The performance scene
 
@@ -105,39 +138,6 @@ guide is in `DIGIPHANT_SETUP.md`.
 
 **Teammates:** run `./Tools/setup_tracking.sh` once after pulling. The elephant model is no longer stored in
 Git, so this step brings it back.
-
-## Group reflection
-
-**One tested improvement: redesigning the flight paths so the game is playable.**
-Our first levels had sculptural gates placed for how they looked. When we played them, people couldn't tell where
-to fly, circles came right after sharp turns, and the openings were small for an elephant with ears 10 m wide. We
-redesigned each level as one smooth line, checked against what the elephant can physically do (turn radius,
-climb angle, speed). We made the circles bigger and visible from the previous one, added Glow's light trail,
-and added an optional, gentle flight assistance. We tested this with a deliberately clumsy simulated player (late
-reactions, coarse tilts and humming):
-
-- with the new paths and the assistance, it passed **all 40 circles on the first try**;
-- with the assistance off, it passed only about 23 and didn't finish 4 levels.
-
-That result is checked automatically in our game tests (84 checks), next to 64 flight checks.
-
-**One remaining limitation: turning was harder than expected (seen in the final presentation).**
-During the live performance, steering was the hardest part. Small changes in a turner's body inclination were
-enough to make the elephant difficult to steer. At the moment:
-
-- a lean of only 3° from neutral starts a turn;
-- 14° already gives a full-strength turn, up to 50° per second.
-
-In practice the turners' natural sway kept triggering turns, and it was hard to make small corrections. Our automated
-tests only checked these values with simulated players, not with real bodies. We should have spent more time calibrating two
-things with the three of us in front of the camera:
-
-- **how much lean is needed to turn:** a wider dead zone and a longer lean range in `BodyFlightTracker`
-  (`sideLeanDeadZone`, `fullSideLean`);
-- **how sharply the elephant responds:** a lower maximum turn rate or more smoothing in `ElephantFlight`
-  (`maxTurnRate`).
-
-We could also add an in-game step that measures each turner's own comfortable lean range.
 
 ## Working on it as a team
 
