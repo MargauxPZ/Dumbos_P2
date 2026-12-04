@@ -81,11 +81,11 @@ You need Unity 6000.6.10f1 (Unity Hub), Git and [Git LFS](https://git-lfs.com), 
 from python.org.
 
 ```bash
-git clone https://github.com/MargauxPZ/TrialTeam_P2.git
+git clone https://github.com/MargauxPZ/Dumbos_P2.git
 ```
 
 ```bash
-cd TrialTeam_P2 && git lfs pull
+cd Dumbos_P2 && git lfs pull
 ```
 
 ```bash

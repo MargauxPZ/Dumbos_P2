@@ -1,4 +1,4 @@
-# DigiPhant setup record: TrialTeam_P2 (Team Dumbos)
+# DigiPhant setup record: Dumbos_P2 (Team Dumbos)
 
 Last updated: 2026-12-04
 
@@ -29,7 +29,7 @@ Last updated: 2026-12-04
 ### Rebuild from a fresh clone
 
 ```bash
-git clone https://github.com/MargauxPZ/TrialTeam_P2.git && cd TrialTeam_P2 && git lfs pull
+git clone https://github.com/MargauxPZ/Dumbos_P2.git && cd Dumbos_P2 && git lfs pull
 ```
 
 ```bash
